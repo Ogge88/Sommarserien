@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sommarserien i Dart</title>
+  <!-- Tailwind CSS för modern styling -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* Enkla animationer för sidbyten */
+    .fade-in {
+      animation: fadeIn 0.25s ease-in-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans min-h-screen flex flex-col">
+
+  <!-- TOPPMENY (NAVBAR) -->
+  <header class="bg-slate-900/90 backdrop-blur border-b border-slate-800 sticky top-0 z-50">
+    <div class="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between">
+      <!-- Logotyp / Hemknapp -->
+      <button onclick="showView('home')" class="flex items-center gap-3 text-left group">
+        <div class="w-10 h-10 rounded-full bg-emerald-600 flex items-center justify-center border-2 border-red-500 shadow-lg group-hover:scale-105 transition">
+          <span class="text-xl">🎯</span>
+        </div>
+        <div>
+          <h1 class="font-bold text-lg tracking-tight text-white leading-none">Sommarserien</h1>
+          <span class="text-xs text-emerald-400 font-medium tracking-wider uppercase">Dart</span>
+        </div>
+      </button>
+
+      <!-- Admin-knapp i menyn -->
+      <nav class="flex items-center gap-3">
+        <button onclick="showView('home')" class="hidden sm:inline-block text-sm text-slate-300 hover:text-white px-3 py-2 transition">
+          Startsida
+        </button>
+        <button onclick="showView('admin')" class="text-sm font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-4 py-2 rounded-lg transition flex items-center gap-2">
+          <span>🔒</span> Admin
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- HUVUDINNEHÅLL -->
+  <main class="flex-grow max-w-5xl w-full mx-auto px-4 py-10">
+
+    <!-- ================= 1. STARTSIDA ================= -->
+    <section id="view-home" class="fade-in">
+      <!-- Hero-sektion -->
+      <div class="bg-gradient-to-br from-slate-900 via-emerald-950/60 to-slate-900 border border-emerald-900/50 rounded-2xl p-8 md:p-12 text-center shadow-2xl">
+        <span class="inline-block px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-semibold uppercase tracking-wider mb-4">
+          Säsongen 2027
+        </span>
+        <h2 class="text-3xl md:text-5xl font-extrabold text-white tracking-tight mb-4">
+          Välkommen till <span class="text-emerald-400">Sommarserien</span> i Dart
+        </h2>
+        <p class="text-slate-300 max-w-2xl mx-auto text-base md:text-lg mb-8 leading-relaxed">
+          Den årliga sommarserien där vi samlas, kastar pilar och har trevligt tillsammans under hela sommaren. 
+          Oavsett om du är nybörjare eller van ligaspelare är du varmt välkommen att delta!
+        </p>
+
+        <!-- HUVUDKNAPPARNA -->
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+          <button onclick="showView('table')" class="w-full sm:w-auto px-8 py-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-lg shadow-lg shadow-emerald-900/40 transition transform hover:-translate-y-0.5 flex items-center justify-center gap-2">
+            <span>📊</span> Se tabell &amp; resultat
+          </button>
+          
+          <button onclick="showView('register')" class="w-full sm:w-auto px-8 py-4 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-lg shadow-lg shadow-red-900/40 transition transform hover:-translate-y-0.5 flex items-center justify-center gap-2">
+            <span>✍️</span> Anmäl spelare
+          </button>
+        </div>
+      </div>
+
+      <!-- Informationskort -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-6">
+          <div class="text-2xl mb-3">📅</div>
+          <h3 class="font-bold text-white text-lg mb-2">När spelar vi?</h3>
+          <p class="text-slate-400 text-sm leading-relaxed">
+            Matcherna spelas under sommarveckorna. Du och din motståndare kommer själva överens om en tid som passar er bäst inom spelomgången.
+          </p>
+        </div>
+
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-6">
+          <div class="text-2xl mb-3">🏆</div>
+          <h3 class="font-bold text-white text-lg mb-2">Spelformat</h3>
+          <p class="text-slate-400 text-sm leading-relaxed">
+            Vi spelar 501 Double Out, bäst av 5 eller 7 leg beroende på grupp. Fullständiga regler presenteras inför seriestart.
+          </p>
+        </div>
+
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-6">
+          <div class="text-2xl mb-3">🤝</div>
+          <h3 class="font-bold text-white text-lg mb-2">Alla är välkomna</h3>
+          <p class="text-slate-400 text-sm leading-relaxed">
+            Det viktigaste är gemenskapen. Anmäl dig redan idag för att säkra din plats i årets upplaga av Sommarserien!
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 2. TABELL & RESULTAT ================= -->
+    <section id="view-table" class="hidden fade-in">
+      <div class="flex items-center justify-between mb-6">
+        <h2 class="text-2xl md:text-3xl font-bold text-white">📊 Tabell &amp; Resultat</h2>
+        <button onclick="showView('home')" class="text-sm text-slate-400 hover:text-white transition">
+          ← Tillbaka till start
+        </button>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-8 text-center">
+        <div class="text-4xl mb-4">🎯</div>
+        <h3 class="text-xl font-bold text-white mb-2">Tabellen publiceras snart</h3>
+        <p class="text-slate-400 max-w-md mx-auto">
+          Här kommer tabeller, spelschema och rapporterade resultat att visas så fort serien drar igång.
+        </p>
+      </div>
+    </section>
+
+    <!-- ================= 3. ANMÄL SPELARE ================= -->
+    <section id="view-register" class="hidden fade-in">
+      <div class="flex items-center justify-between mb-6">
+        <h2 class="text-2xl md:text-3xl font-bold text-white">✍️ Anmäl spelare</h2>
+        <button onclick="showView('home')" class="text-sm text-slate-400 hover:text-white transition">
+          ← Tillbaka till start
+        </button>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 md:p-8 max-w-xl mx-auto">
+        <p class="text-slate-300 text-sm mb-6">
+          Fyll i dina uppgifter nedan för att anmäla dig till Sommarserien i dart.
+        </p>
+
+        <form id="register-form" onsubmit="handleRegister(event)" class="space-y-4">
+          <div>
+            <label class="block text-sm font-medium text-slate-300 mb-1">För- och efternamn</label>
+            <input type="text" id="player-name" required placeholder="T.ex. Anna Andersson"
+              class="w-full bg-slate-950 border border-slate-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-emerald-500">
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-slate-300 mb-1">E-postadress</label>
+            <input type="email" id="player-email" required placeholder="anna@exempel.se"
+              class="w-full bg-slate-950 border border-slate-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-emerald-500">
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-slate-300 mb-1">Telefonnummer</label>
+            <input type="tel" id="player-phone" placeholder="070-123 45 67"
+              class="w-full bg-slate-950 border border-slate-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-emerald-500">
+          </div>
+
+          <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 rounded-lg transition mt-2">
+            Skicka anmälan
+          </button>
+        </form>
+
+        <!-- Bekräftelsemeddelande -->
+        <div id="register-success" class="hidden mt-6 p-4 rounded-lg bg-emerald-950/60 border border-emerald-500/40 text-emerald-300 text-sm text-center">
+          ✅ Tack för din anmälan! (Obs: Just nu sparas inte anmälan i någon databas, det kopplar vi på i nästa steg om du vill.)
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 4. ADMIN ================= -->
+    <section id="view-admin" class="hidden fade-in">
+      <div class="flex items-center justify-between mb-6">
+        <h2 class="text-2xl md:text-3xl font-bold text-white">🔒 Adminpanel</h2>
+        <button onclick="showView('home')" class="text-sm text-slate-400 hover:text-white transition">
+          ← Tillbaka till start
+        </button>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 md:p-8 max-w-md mx-auto">
+        <h3 class="text-lg font-bold text-white mb-2">Logga in som administratör</h3>
+        <p class="text-slate-400 text-sm mb-6">
+          Här kommer du framöver kunna hantera anmälda spelare, lottning och registrera matchresultat.
+        </p>
+
+        <form onsubmit="event.preventDefault(); alert('Inloggning är inte kopplad än – det fixar vi när du vill bygga ut adminpanelen!');" class="space-y-4">
+          <div>
+            <label class="block text-sm font-medium text-slate-300 mb-1">Lösenord</label>
+            <input type="password" required placeholder="••••••••"
+              class="w-full bg-slate-950 border border-slate-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-emerald-500">
+          </div>
+          <button type="submit" class="w-full bg-slate-700 hover:bg-slate-600 text-white font-bold py-3 rounded-lg transition">
+            Logga in
+          </button>
+        </form>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- SIDFOT -->
+  <footer class="border-t border-slate-800 bg-slate-900/50 py-6 mt-12">
+    <div class="max-w-5xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-500">
+      <p>© 2027 Sommarserien i Dart</p>
+      <button onclick="showView('admin')" class="hover:text-slate-300 transition underline underline-offset-4">
+        Admin
+      </button>
+    </div>
+  </footer>
+
+  <!-- JAVASCRIPT FÖR ATT VÄXLA VYER -->
+  <script>
+    function showView(viewName) {
+      // Dölj alla vyer
+      const views = ['home', 'table', 'register', 'admin'];
+      views.forEach(v => {
+        document.getElementById('view-' + v).classList.add('hidden');
+      });
+
+      // Visa vald vy
+      const target = document.getElementById('view-' + viewName);
+      if (target) {
+        target.classList.remove('hidden');
+      }
+
+      // Scrolla upp till toppen
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function handleRegister(event) {
+      event.preventDefault();
+      document.getElementById('register-form').reset();
+      document.getElementById('register-success').classList.remove('hidden');
+    }
+  </script>
+
+</body>
+</html>
