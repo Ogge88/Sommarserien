@@ -290,15 +290,25 @@
 
         <!-- Del C: Skapade spelare (Databas) -->
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
-          <div class="flex items-center justify-between mb-4">
-            <h3 class="text-xl font-bold text-emerald-400">Skapade spelare (Databas)</h3>
-            <span id="created-count" class="text-xs font-bold bg-emerald-500/20 text-emerald-300 px-2.5 py-1 rounded-full border border-emerald-500/30">0 st</span>
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <div class="flex items-center gap-3">
+              <h3 class="text-xl font-bold text-emerald-400">Skapade spelare (Databas)</h3>
+              <span id="created-count" class="text-xs font-bold bg-emerald-500/20 text-emerald-300 px-2.5 py-1 rounded-full border border-emerald-500/30">0 st</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="seedTestPlayers()" class="text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1.5 rounded-lg transition">
+                🧪 Fyll på 35 testspelare
+              </button>
+              <button onclick="clearAllPlayers()" class="text-xs bg-slate-800 hover:bg-red-950 text-red-400 px-3 py-1.5 rounded-lg border border-slate-700 hover:border-red-500/40 transition">
+                Rensa alla
+              </button>
+            </div>
           </div>
           <p class="text-sm text-slate-400 mb-6">
             Här kan du redigera namn och e-post eller radera spelare från listan.
           </p>
 
-          <div id="created-list" class="space-y-2"></div>
+          <div id="created-list" class="space-y-2 max-h-[500px] overflow-y-auto pr-1"></div>
         </div>
 
         <!-- Del D: Skicka e-post till listan -->
@@ -396,7 +406,45 @@
     const STORAGE_KEY_REGISTRATIONS = 'sommarserien_registrations';
     const STORAGE_KEY_PLAYERS = 'sommarserien_players';
 
-    // Hjälpfunktion för att få fullständigt namn (bakåtkompatibel med ev. gammal sparad data)
+    const TEST_PLAYERS = [
+      { firstName: 'Erik', lastName: 'Andersson', email: 'erik.andersson@test.se' },
+      { firstName: 'Anna', lastName: 'Johansson', email: 'anna.johansson@test.se' },
+      { firstName: 'Lars', lastName: 'Karlsson', email: 'lars.karlsson@test.se' },
+      { firstName: 'Maria', lastName: 'Nilsson', email: 'maria.nilsson@test.se' },
+      { firstName: 'Anders', lastName: 'Eriksson', email: 'anders.eriksson@test.se' },
+      { firstName: 'Karin', lastName: 'Larsson', email: 'karin.larsson@test.se' },
+      { firstName: 'Johan', lastName: 'Olsson', email: 'johan.olsson@test.se' },
+      { firstName: 'Sara', lastName: 'Persson', email: 'sara.persson@test.se' },
+      { firstName: 'Per', lastName: 'Svensson', email: 'per.svensson@test.se' },
+      { firstName: 'Emma', lastName: 'Gustafsson', email: 'emma.gustafsson@test.se' },
+      { firstName: 'Mikael', lastName: 'Pettersson', email: 'mikael.pettersson@test.se' },
+      { firstName: 'Lina', lastName: 'Jonsson', email: 'lina.jonsson@test.se' },
+      { firstName: 'Henrik', lastName: 'Jansson', email: 'henrik.jansson@test.se' },
+      { firstName: 'Sofia', lastName: 'Hansson', email: 'sofia.hansson@test.se' },
+      { firstName: 'Daniel', lastName: 'Bengtsson', email: 'daniel.bengtsson@test.se' },
+      { firstName: 'Elin', lastName: 'Jönsson', email: 'elin.jonsson@test.se' },
+      { firstName: 'Martin', lastName: 'Lindberg', email: 'martin.lindberg@test.se' },
+      { firstName: 'Julia', lastName: 'Jakobsson', email: 'julia.jakobsson@test.se' },
+      { firstName: 'Fredrik', lastName: 'Magnusson', email: 'fredrik.magnusson@test.se' },
+      { firstName: 'Hanna', lastName: 'Olofsson', email: 'hanna.olofsson@test.se' },
+      { firstName: 'Andreas', lastName: 'Lindström', email: 'andreas.lindstrom@test.se' },
+      { firstName: 'Malin', lastName: 'Lindqvist', email: 'malin.lindqvist@test.se' },
+      { firstName: 'Stefan', lastName: 'Lindgren', email: 'stefan.lindgren@test.se' },
+      { firstName: 'Ida', lastName: 'Berg', email: 'ida.berg@test.se' },
+      { firstName: 'Mattias', lastName: 'Axelsson', email: 'mattias.axelsson@test.se' },
+      { firstName: 'Frida', lastName: 'Bergström', email: 'frida.bergstrom@test.se' },
+      { firstName: 'Jonas', lastName: 'Lundberg', email: 'jonas.lundberg@test.se' },
+      { firstName: 'Johanna', lastName: 'Lind', email: 'johanna.lind@test.se' },
+      { firstName: 'Niklas', lastName: 'Lundgren', email: 'niklas.lundgren@test.se' },
+      { firstName: 'Klara', lastName: 'Lundqvist', email: 'klara.lundqvist@test.se' },
+      { firstName: 'Patrik', lastName: 'Mattsson', email: 'patrik.mattsson@test.se' },
+      { firstName: 'Olivia', lastName: 'Berglund', email: 'olivia.berglund@test.se' },
+      { firstName: 'Simon', lastName: 'Fredriksson', email: 'simon.fredriksson@test.se' },
+      { firstName: 'Maja', lastName: 'Sandberg', email: 'maja.sandberg@test.se' },
+      { firstName: 'Viktor', lastName: 'Henriksson', email: 'viktor.henriksson@test.se' }
+    ];
+
+    // Hjälpfunktion för att få fullständigt namn
     function getFullName(person) {
       if (person.firstName || person.lastName) {
         return `${person.firstName || ''} ${person.lastName || ''}`.trim();
@@ -427,6 +475,38 @@
     }
     function savePlayers(data) {
       localStorage.setItem(STORAGE_KEY_PLAYERS, JSON.stringify(data));
+    }
+
+    // Fyll på med 35 testspelare (undviker dubbletter på e-post)
+    function seedTestPlayers() {
+      const players = getPlayers();
+      const existingEmails = new Set(players.map(p => (p.email || '').toLowerCase()));
+      const now = new Date().toLocaleString('sv-SE', { dateStyle: 'short', timeStyle: 'short' });
+      let added = 0;
+
+      TEST_PLAYERS.forEach((tp, index) => {
+        if (!existingEmails.has(tp.email.toLowerCase())) {
+          players.push({
+            id: `test-${Date.now()}-${index}`,
+            firstName: tp.firstName,
+            lastName: tp.lastName,
+            email: tp.email,
+            paidAt: `Testspelare (${now})`
+          });
+          added++;
+        }
+      });
+
+      savePlayers(players);
+      renderAdminLists();
+      alert(added > 0 ? `Lade till ${added} testspelare!` : 'Alla 35 testspelare finns redan i listan.');
+    }
+
+    // Rensa alla spelare
+    function clearAllPlayers() {
+      if (!confirm('Är du säker på att du vill radera ALLA skapade spelare?')) return;
+      savePlayers([]);
+      renderAdminLists();
     }
 
     // Växla vy
@@ -642,7 +722,6 @@
       if (target === 'pending' || target === 'all') {
         list = list.concat(pending.map(r => r.email));
       }
-      // Ta bort tomma värden och dubbletter
       return [...new Set(list.filter(Boolean))];
     }
 
@@ -734,7 +813,7 @@
               <span class="text-sm text-slate-400 ml-2">(${escapeHtml(p.email)})</span>
               <span class="block sm:inline-block sm:ml-2 text-xs text-emerald-400/80">${escapeHtml(p.paidAt || '')}</span>
             </div>
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-2 shrink-0">
               <button onclick="openEditModal('${p.id}')" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-md border border-slate-700 transition">
                 ✏️ Redigera
               </button>
