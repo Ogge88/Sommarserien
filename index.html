@@ -19,7 +19,7 @@
 
   <!-- TOPPMENY (NAVBAR) -->
   <header class="bg-slate-900/90 backdrop-blur border-b border-slate-800 sticky top-0 z-50">
-    <div class="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
       <button onclick="showView('home')" class="flex items-center gap-3 text-left group">
         <div class="w-10 h-10 rounded-full bg-emerald-600 flex items-center justify-center border-2 border-red-500 shadow-lg group-hover:scale-105 transition">
           <span class="text-xl">🎯</span>
@@ -30,9 +30,15 @@
         </div>
       </button>
 
-      <nav class="flex items-center gap-3">
-        <button onclick="showView('home')" class="hidden sm:inline-block text-sm text-slate-300 hover:text-white px-3 py-2 transition">
+      <nav class="flex items-center gap-2 sm:gap-3">
+        <button onclick="showView('home')" class="hidden md:inline-block text-sm text-slate-300 hover:text-white px-3 py-2 transition">
           Startsida
+        </button>
+        <button onclick="showView('active-round')" class="hidden sm:inline-block text-sm text-emerald-400 hover:text-emerald-300 px-3 py-2 transition font-medium">
+          Aktiv omgång
+        </button>
+        <button onclick="showView('table')" class="hidden sm:inline-block text-sm text-slate-300 hover:text-white px-3 py-2 transition">
+          Tabell
         </button>
         <button onclick="showView('admin')" class="text-sm font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-4 py-2 rounded-lg transition flex items-center gap-2">
           <span>🔒</span> Admin
@@ -42,7 +48,7 @@
   </header>
 
   <!-- HUVUDINNEHÅLL -->
-  <main class="flex-grow max-w-5xl w-full mx-auto px-4 py-10">
+  <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-8 md:py-10">
 
     <!-- ================= 1. STARTSIDA ================= -->
     <section id="view-home" class="fade-in">
@@ -54,11 +60,16 @@
           Välkommen till <span class="text-emerald-400">Sommarserien</span> i Dart
         </h2>
         <p class="text-slate-300 max-w-2xl mx-auto text-base md:text-lg mb-8 leading-relaxed">
-          Den årliga sommarserien där vi samlas, kastar pilar och har trevligt tillsammans under hela sommaren. 
-          Oavsett om du är nybörjare eller van ligaspelare är du varmt välkommen att delta!
+          Den årliga sommarserien där vi spelar poolspel i divisioner om 5 spelare (bäst av 3 legs).
+          Rapportera dina matcher direkt i mobilen under aktiv spelomgång och följ totaltabellen!
         </p>
 
-        <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+        <div class="flex flex-col sm:flex-row flex-wrap items-center justify-center gap-4">
+          <button onclick="showView('active-round')" class="w-full sm:w-auto px-8 py-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-lg shadow-lg shadow-amber-900/30 transition transform hover:-translate-y-0.5 flex items-center justify-center gap-2">
+            <span>🎯</span> Aktiv spelomgång
+            <span id="home-active-badge" class="hidden ml-1 text-xs bg-slate-950 text-amber-300 px-2 py-0.5 rounded-full"></span>
+          </button>
+
           <button onclick="showView('table')" class="w-full sm:w-auto px-8 py-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-lg shadow-lg shadow-emerald-900/40 transition transform hover:-translate-y-0.5 flex items-center justify-center gap-2">
             <span>📊</span> Se tabell &amp; resultat
           </button>
@@ -71,50 +82,133 @@
 
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
         <div class="bg-slate-900 border border-slate-800 rounded-xl p-6">
-          <div class="text-2xl mb-3">📅</div>
-          <h3 class="font-bold text-white text-lg mb-2">När spelar vi?</h3>
-          <p class="text-slate-400 text-sm leading-relaxed">
-            Matcherna spelas under sommarveckorna. Du och din motståndare kommer själva överens om en tid som passar er bäst inom spelomgången.
-          </p>
-        </div>
-
-        <div class="bg-slate-900 border border-slate-800 rounded-xl p-6">
           <div class="text-2xl mb-3">🏆</div>
-          <h3 class="font-bold text-white text-lg mb-2">Spelformat</h3>
-          <p class="text-slate-400 text-sm leading-relaxed">
-            Vi spelar 501 Double Out, bäst av 5 eller 7 leg beroende på grupp. Fullständiga regler presenteras inför seriestart.
-          </p>
+          <h3 class="font-bold text-white text-lg mb-2">Matchpoäng (Bäst av 3 legs)</h3>
+          <ul class="text-slate-400 text-sm space-y-1">
+            <li>• <strong class="text-emerald-400">2–0 vinst:</strong> 3 poäng</li>
+            <li>• <strong class="text-emerald-400">2–1 vinst:</strong> 2 poäng</li>
+            <li>• <strong class="text-amber-400">1–2 förlust:</strong> 1 poäng</li>
+            <li>• <strong class="text-slate-500">0–2 förlust:</strong> 0 poäng</li>
+          </ul>
+          <p class="text-xs text-slate-500 mt-2">Vid lika poäng avgör inbördes möte.</p>
         </div>
 
         <div class="bg-slate-900 border border-slate-800 rounded-xl p-6">
-          <div class="text-2xl mb-3">🤝</div>
-          <h3 class="font-bold text-white text-lg mb-2">Alla är välkomna</h3>
+          <div class="text-2xl mb-3">📈</div>
+          <h3 class="font-bold text-white text-lg mb-2">Placeringspoäng till totalen</h3>
+          <ul class="text-slate-400 text-sm space-y-1">
+            <li>• <strong class="text-white">5 spelare:</strong> 7 – 5 – 3 – 2 – 1</li>
+            <li>• <strong class="text-white">4 spelare:</strong> 7 – 5 – 3 – 2</li>
+            <li>• <strong class="text-white">6 spelare:</strong> 7 – 5 – 3 – 2 – 1 – 1</li>
+          </ul>
+          <p class="text-xs text-slate-500 mt-2">Totalpoängen avgör seedningen nästa omgång.</p>
+        </div>
+
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-6">
+          <div class="text-2xl mb-3">🎲</div>
+          <h3 class="font-bold text-white text-lg mb-2">Seedning &amp; divisioner</h3>
           <p class="text-slate-400 text-sm leading-relaxed">
-            Det viktigaste är gemenskapen. Anmäl dig redan idag för att säkra din plats i årets upplaga av Sommarserien!
+            Första omgången slumpas. Från omgång 2 och framåt delas divisionerna upp utifrån totalpoäng (vid lika poäng: förnamn A–Ö). De 5 bästa spelar i Division 1 osv.
           </p>
         </div>
       </div>
     </section>
 
-    <!-- ================= 2. TABELL & RESULTAT ================= -->
-    <section id="view-table" class="hidden fade-in">
-      <div class="flex items-center justify-between mb-6">
+    <!-- ================= 2. AKTIV SPELOMGÅNG ================= -->
+    <section id="view-active-round" class="hidden fade-in">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+        <div>
+          <h2 class="text-2xl md:text-3xl font-bold text-white flex items-center gap-2">
+            <span>🎯</span> <span id="active-round-title">Aktiv spelomgång</span>
+          </h2>
+          <p id="active-round-subtitle" class="text-sm text-slate-400 mt-1"></p>
+        </div>
+        <button onclick="showView('home')" class="text-sm text-slate-400 hover:text-white transition">
+          ← Tillbaka till start
+        </button>
+      </div>
+
+      <!-- Om ingen aktiv omgång finns -->
+      <div id="no-active-round" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-10 text-center">
+        <div class="text-4xl mb-4">😴</div>
+        <h3 class="text-xl font-bold text-white mb-2">Ingen aktiv spelomgång just nu</h3>
+        <p class="text-slate-400 max-w-md mx-auto mb-6">
+          När administratören skapar nästa omgång dyker alla divisioner och matchlistor upp här så att spelarna kan rapportera sina resultat.
+        </p>
+        <button onclick="showView('table')" class="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm transition">
+          Se totaltabell &amp; historik
+        </button>
+      </div>
+
+      <!-- Om aktiv omgång finns -->
+      <div id="active-round-content" class="hidden space-y-6">
+        <!-- Divisionsflikar -->
+        <div id="active-div-tabs" class="flex flex-wrap gap-2"></div>
+
+        <!-- Vald division -->
+        <div id="active-div-body" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Matchlista (7/12) -->
+          <div class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-2xl p-5 md:p-6">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-lg font-bold text-white" id="active-div-matches-title">Matcher</h3>
+              <span class="text-xs text-slate-400">Klicka på resultatet för att spara</span>
+            </div>
+            <div id="active-matches-list" class="space-y-3"></div>
+          </div>
+
+          <!-- Divisionstabell (5/12) -->
+          <div class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-5 md:p-6 h-fit">
+            <h3 class="text-lg font-bold text-emerald-400 mb-4" id="active-div-table-title">Tabell</h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm text-left">
+                <thead>
+                  <tr class="text-xs text-slate-400 uppercase border-b border-slate-800">
+                    <th class="py-2 pr-2">#</th>
+                    <th class="py-2 px-2">Spelare</th>
+                    <th class="py-2 px-1 text-center" title="Spelade matcher">M</th>
+                    <th class="py-2 px-1 text-center" title="Vunna-Förlorade legs">Legs</th>
+                    <th class="py-2 px-2 text-center" title="Matchpoäng">P</th>
+                    <th class="py-2 pl-1 text-right" title="Preliminära placeringspoäng till totalen">Tot</th>
+                  </tr>
+                </thead>
+                <tbody id="active-div-standings" class="divide-y divide-slate-800/70"></tbody>
+              </table>
+            </div>
+            <p class="text-[11px] text-slate-500 mt-4">
+              Vid lika matchpoäng avgör inbördes möte. Kolumnen <strong>Tot</strong> visar placeringspoängen som sparas när omgången avslutas.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 3. TABELL & RESULTAT ================= -->
+    <section id="view-table" class="hidden fade-in space-y-8">
+      <div class="flex items-center justify-between">
         <h2 class="text-2xl md:text-3xl font-bold text-white">📊 Tabell &amp; Resultat</h2>
         <button onclick="showView('home')" class="text-sm text-slate-400 hover:text-white transition">
           ← Tillbaka till start
         </button>
       </div>
 
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-8 text-center">
-        <div class="text-4xl mb-4">🎯</div>
-        <h3 class="text-xl font-bold text-white mb-2">Tabellen publiceras snart</h3>
-        <p class="text-slate-400 max-w-md mx-auto">
-          Här kommer tabeller, spelschema och rapporterade resultat att visas så fort serien drar igång.
-        </p>
+      <!-- Totaltabell -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <h3 class="text-xl font-bold text-emerald-400">🏆 Totaltabell (Samtliga avslutade omgångar)</h3>
+          <span id="total-rounds-badge" class="text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 px-2.5 py-1 rounded-full">0 omgångar</span>
+        </div>
+
+        <div id="overall-table-container" class="overflow-x-auto"></div>
+      </div>
+
+      <!-- Historik avslutade omgångar -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
+        <h3 class="text-xl font-bold text-white mb-4">📜 Tidigare omgångar</h3>
+        <div id="history-list" class="space-y-4"></div>
       </div>
     </section>
 
-    <!-- ================= 3. ANMÄL SPELARE ================= -->
+    <!-- ================= 4. ANMÄL SPELARE ================= -->
     <section id="view-register" class="hidden fade-in">
       <div class="flex items-center justify-between mb-6">
         <h2 class="text-2xl md:text-3xl font-bold text-white">✍️ Anmäl spelare</h2>
@@ -125,8 +219,6 @@
 
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 md:p-8 max-w-2xl mx-auto">
         <form id="register-form" onsubmit="handleRegister(event)" class="space-y-6">
-          
-          <!-- Steg 1: Spelaruppgifter -->
           <div class="space-y-4">
             <h3 class="text-lg font-bold text-emerald-400 border-b border-slate-800 pb-2">1. Dina uppgifter</h3>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -135,14 +227,12 @@
                 <input type="text" id="player-firstname" required placeholder="T.ex. Anna" oninput="updateSwishQR()"
                   class="w-full bg-slate-950 border border-slate-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-emerald-500">
               </div>
-
               <div>
                 <label for="player-lastname" class="block text-sm font-medium text-slate-300 mb-1">Efternamn *</label>
                 <input type="text" id="player-lastname" required placeholder="T.ex. Andersson" oninput="updateSwishQR()"
                   class="w-full bg-slate-950 border border-slate-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-emerald-500">
               </div>
             </div>
-
             <div>
               <label for="player-email" class="block text-sm font-medium text-slate-300 mb-1">E-postadress *</label>
               <input type="email" id="player-email" required placeholder="anna@exempel.se"
@@ -150,27 +240,18 @@
             </div>
           </div>
 
-          <!-- Steg 2: Swish-betalning -->
           <div class="space-y-4 pt-2">
             <h3 class="text-lg font-bold text-emerald-400 border-b border-slate-800 pb-2">2. Betala med Swish</h3>
-            
             <div class="bg-slate-950 border border-slate-800 rounded-xl p-5 flex flex-col sm:flex-row items-center gap-6">
-              <!-- QR-kod -->
               <div class="bg-white p-3 rounded-xl shrink-0 shadow-lg text-center">
-                <img id="swish-qr-img" 
-                     src="" 
-                     alt="Swish QR-kod till Torslanda Dartklubb" 
-                     class="w-40 h-40 object-contain mx-auto">
+                <img id="swish-qr-img" src="" alt="Swish QR-kod till Torslanda Dartklubb" class="w-40 h-40 object-contain mx-auto">
                 <p class="text-[11px] font-bold text-slate-800 mt-1 uppercase tracking-wider">Skanna med Swish</p>
               </div>
-
-              <!-- Swish-uppgifter -->
               <div class="text-center sm:text-left space-y-3 flex-grow">
                 <div>
                   <span class="text-xs text-slate-400 uppercase tracking-wider font-semibold">Mottagare</span>
                   <p class="text-lg font-bold text-white">Torslanda Dartklubb</p>
                 </div>
-
                 <div>
                   <span class="text-xs text-slate-400 uppercase tracking-wider font-semibold">Swish-nummer</span>
                   <div class="flex items-center justify-center sm:justify-start gap-2 mt-1">
@@ -181,7 +262,6 @@
                   </div>
                   <p id="copy-feedback" class="text-xs text-emerald-400 mt-1 hidden">✓ Numret kopierat!</p>
                 </div>
-
                 <p class="text-xs text-slate-400 leading-relaxed">
                   Märk gärna betalningen med ditt <strong>För- &amp; Efternamn</strong> så att Swish-administratören enkelt kan pricka av din betalning.
                 </p>
@@ -194,7 +274,6 @@
           </button>
         </form>
 
-        <!-- Bekräftelsemeddelande -->
         <div id="register-success" class="hidden mt-6 p-6 rounded-xl bg-emerald-950/60 border border-emerald-500/40 text-center space-y-3">
           <div class="text-3xl">✅</div>
           <h4 class="text-lg font-bold text-emerald-300">Tack för din anmälan!</h4>
@@ -208,7 +287,7 @@
       </div>
     </section>
 
-    <!-- ================= 4. ADMIN ================= -->
+    <!-- ================= 5. ADMIN ================= -->
     <section id="view-admin" class="hidden fade-in">
       <div class="flex items-center justify-between mb-6">
         <h2 class="text-2xl md:text-3xl font-bold text-white">🔒 Adminpanel</h2>
@@ -221,7 +300,7 @@
       <div id="admin-login-box" class="bg-slate-900 border border-slate-800 rounded-2xl p-6 md:p-8 max-w-md mx-auto">
         <h3 class="text-lg font-bold text-white mb-2">Logga in som administratör</h3>
         <p class="text-slate-400 text-sm mb-6">
-          Tillfälligt lösenord för att testa: <code class="bg-slate-800 px-1.5 py-0.5 rounded text-emerald-400">admin</code>
+          Tillfälligt lösenord: <code class="bg-slate-800 px-1.5 py-0.5 rounded text-emerald-400">admin</code>
         </p>
 
         <form onsubmit="handleAdminLogin(event)" class="space-y-4">
@@ -237,7 +316,7 @@
         </form>
       </div>
 
-      <!-- Admin-innehåll (visas efter inloggning) -->
+      <!-- Admin-innehåll -->
       <div id="admin-dashboard" class="hidden space-y-8">
         
         <div class="flex items-center justify-between bg-slate-900 border border-slate-800 rounded-xl px-5 py-3">
@@ -247,6 +326,61 @@
           </button>
         </div>
 
+        <!-- NYTT: Del 0 – Hantera / Skapa ny omgång -->
+        <div class="bg-slate-900 border border-amber-500/40 rounded-2xl p-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <h3 class="text-xl font-bold text-amber-400">🎲 Skapa &amp; hantera spelomgång</h3>
+            <span id="admin-round-status-badge" class="text-xs font-bold px-2.5 py-1 rounded-full"></span>
+          </div>
+
+          <!-- Om en omgång är aktiv just nu -->
+          <div id="admin-active-round-box" class="hidden bg-slate-950 border border-amber-500/30 rounded-xl p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p class="font-bold text-white text-lg" id="admin-active-round-label"></p>
+                <p class="text-sm text-slate-400" id="admin-active-round-progress"></p>
+              </div>
+              <button onclick="showView('active-round')" class="text-xs bg-slate-800 hover:bg-slate-700 text-white px-3 py-2 rounded-lg border border-slate-700 transition">
+                Gå till aktiv spelomgång →
+              </button>
+            </div>
+            <div class="flex flex-wrap items-center gap-3 pt-2 border-t border-slate-800">
+              <button onclick="finishActiveRound()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-5 py-2.5 rounded-lg text-sm transition">
+                ✅ Avsluta omgång &amp; spara poäng till totalen
+              </button>
+              <button onclick="cancelActiveRound()" class="bg-slate-800 hover:bg-red-950 text-red-400 border border-slate-700 hover:border-red-500/40 px-4 py-2.5 rounded-lg text-sm transition">
+                Avbryt / radera pågående omgång
+              </button>
+            </div>
+          </div>
+
+          <!-- Om ingen omgång är aktiv: kryssa i spelare för ny omgång -->
+          <div id="admin-create-round-box" class="space-y-4">
+            <p class="text-sm text-slate-300" id="admin-create-round-hint"></p>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-950 border border-slate-800 rounded-lg px-4 py-2.5">
+              <span class="text-sm text-slate-300">
+                Valda spelare: <strong id="selected-round-count" class="text-emerald-400">0</strong> st
+                <span id="pool-preview-text" class="text-xs text-slate-400 ml-2"></span>
+              </span>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="selectAllForRound(true)" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-md border border-slate-700 transition">
+                  Välj alla
+                </button>
+                <button type="button" onclick="selectAllForRound(false)" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1.5 rounded-md border border-slate-700 transition">
+                  Avmarkera alla
+                </button>
+              </div>
+            </div>
+
+            <div id="round-players-checklist" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 max-h-72 overflow-y-auto pr-1"></div>
+
+            <button onclick="createNewRound()" class="w-full sm:w-auto bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold px-6 py-3 rounded-xl text-sm shadow-lg transition">
+              Skapa omgång &amp; lotta/seeda divisioner
+            </button>
+          </div>
+        </div>
+
         <!-- Del A: Inkomna anmälningar -->
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
           <div class="flex items-center justify-between mb-4">
@@ -254,19 +388,15 @@
             <span id="pending-count" class="text-xs font-bold bg-amber-500/20 text-amber-300 px-2.5 py-1 rounded-full border border-amber-500/30">0 st</span>
           </div>
           <p class="text-sm text-slate-400 mb-6">
-            Kontrollera att spelaren har swishat till Torslanda Dartklubb (1237008295). Bocka i rutan och tryck på <strong>Skapa spelare</strong> för att lägga in personen i databasen.
+            Kontrollera att spelaren har swishat till Torslanda Dartklubb (1237008295). Bocka i rutan och tryck på <strong>Skapa spelare</strong>.
           </p>
-
           <div id="pending-list" class="space-y-3"></div>
         </div>
 
         <!-- Del B: Lägg till spelare manuellt -->
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
           <h3 class="text-xl font-bold text-white mb-2">➕ Lägg till spelare manuellt</h3>
-          <p class="text-sm text-slate-400 mb-4">
-            Lägg in en spelare direkt i databasen utan att gå via anmälningssidan.
-          </p>
-          <form onsubmit="handleManualAddPlayer(event)" class="grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
+          <form onsubmit="handleManualAddPlayer(event)" class="grid grid-cols-1 md:grid-cols-4 gap-3 items-end mt-4">
             <div>
               <label for="manual-firstname" class="block text-xs font-medium text-slate-300 mb-1">Förnamn *</label>
               <input type="text" id="manual-firstname" required placeholder="Förnamn"
@@ -304,21 +434,13 @@
               </button>
             </div>
           </div>
-          <p class="text-sm text-slate-400 mb-6">
-            Här kan du redigera namn och e-post eller radera spelare från listan.
-          </p>
-
-          <div id="created-list" class="space-y-2 max-h-[500px] overflow-y-auto pr-1"></div>
+          <div id="created-list" class="space-y-2 max-h-[420px] overflow-y-auto pr-1"></div>
         </div>
 
         <!-- Del D: Skicka e-post till listan -->
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
           <h3 class="text-xl font-bold text-white mb-2">✉️ Skicka e-post till spelare</h3>
-          <p class="text-sm text-slate-400 mb-5">
-            Skriv ditt meddelande nedan. När du klickar på <strong>Öppna i e-postprogram</strong> läggs alla valda mottagare in som hemlig kopia (BCC) så ingen ser de andras adresser.
-          </p>
-
-          <form onsubmit="handleSendBulkEmail(event)" class="space-y-4">
+          <form onsubmit="handleSendBulkEmail(event)" class="space-y-4 mt-4">
             <div>
               <label for="email-recipients" class="block text-sm font-medium text-slate-300 mb-1">Mottagare</label>
               <select id="email-recipients" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-4 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
@@ -327,19 +449,16 @@
                 <option value="all">Alla (både skapade och väntande)</option>
               </select>
             </div>
-
             <div>
               <label for="email-subject" class="block text-sm font-medium text-slate-300 mb-1">Ämne *</label>
               <input type="text" id="email-subject" required placeholder="T.ex. Information om Sommarserien i dart"
                 class="w-full bg-slate-950 border border-slate-700 rounded-lg px-4 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
             </div>
-
             <div>
               <label for="email-body" class="block text-sm font-medium text-slate-300 mb-1">Meddelande *</label>
-              <textarea id="email-body" rows="5" required placeholder="Hej alla spelare!&#10;&#10;Här kommer information inför seriestart..."
+              <textarea id="email-body" rows="4" required placeholder="Hej alla spelare!..."
                 class="w-full bg-slate-950 border border-slate-700 rounded-lg px-4 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500"></textarea>
             </div>
-
             <div class="flex flex-wrap items-center gap-3">
               <button type="submit" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5 px-5 rounded-lg text-sm transition">
                 Öppna i e-postprogram (BCC)
@@ -392,7 +511,7 @@
 
   <!-- SIDFOT -->
   <footer class="border-t border-slate-800 bg-slate-900/50 py-6 mt-12">
-    <div class="max-w-5xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-500">
+    <div class="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-500">
       <p>© 2027 Sommarserien i Dart • Torslanda Dartklubb</p>
       <button onclick="showView('admin')" class="hover:text-slate-300 transition underline underline-offset-4">
         Admin
@@ -403,8 +522,34 @@
   <!-- JAVASCRIPT -->
   <script>
     const SWISH_NUMBER = '1237008295';
-    const STORAGE_KEY_REGISTRATIONS = 'sommarserien_registrations';
-    const STORAGE_KEY_PLAYERS = 'sommarserien_players';
+    const KEY_REGISTRATIONS = 'sommarserien_registrations';
+    const KEY_PLAYERS = 'sommarserien_players';
+    const KEY_ACTIVE_ROUND = 'sommarserien_active_round';
+    const KEY_HISTORY = 'sommarserien_history';
+
+    let currentActiveDivIndex = 0;
+
+    // Exakt matchordning per gruppstorlek (1-baserade index)
+    const MATCH_ORDERS = {
+      4: [[1,3],[2,4],[1,4],[2,3],[1,2],[3,4]],
+      5: [[1,3],[2,4],[3,5],[4,1],[5,2],[3,4],[5,1],[2,3],[4,5],[1,2]],
+      6: [[1,4],[2,5],[3,6],[1,5],[2,6],[3,4],[1,6],[2,4],[3,5],[1,2],[4,5],[3,6],[1,3],[2,4],[5,6]].slice(0, 15)
+    };
+    // Korrekt 15-matchers unik round-robin för 6 spelare (inga dubbletter)
+    MATCH_ORDERS[6] = [
+      [1,6],[2,5],[3,4],
+      [1,5],[4,6],[2,3],
+      [1,4],[3,5],[2,6],
+      [1,3],[2,4],[5,6],
+      [1,2],[3,6],[4,5]
+    ];
+
+    // Placeringspoäng per gruppstorlek
+    const PLACEMENT_POINTS = {
+      4: [7, 5, 3, 2],
+      5: [7, 5, 3, 2, 1],
+      6: [7, 5, 3, 2, 1, 1]
+    };
 
     const TEST_PLAYERS = [
       { firstName: 'Erik', lastName: 'Andersson', email: 'erik.andersson@test.se' },
@@ -444,40 +589,604 @@
       { firstName: 'Viktor', lastName: 'Henriksson', email: 'viktor.henriksson@test.se' }
     ];
 
-    // Hjälpfunktion för att få fullständigt namn
+    // ---- LOCALSTORAGE HJÄLPARE ----
+    const loadJSON = (key, fallback) => {
+      try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
+    };
+    const saveJSON = (key, val) => localStorage.setItem(key, JSON.stringify(val));
+
+    const getRegistrations = () => loadJSON(KEY_REGISTRATIONS, []);
+    const saveRegistrations = d => saveJSON(KEY_REGISTRATIONS, d);
+    const getPlayers = () => loadJSON(KEY_PLAYERS, []);
+    const savePlayers = d => saveJSON(KEY_PLAYERS, d);
+    const getActiveRound = () => loadJSON(KEY_ACTIVE_ROUND, null);
+    const saveActiveRound = d => d === null ? localStorage.removeItem(KEY_ACTIVE_ROUND) : saveJSON(KEY_ACTIVE_ROUND, d);
+    const getHistory = () => loadJSON(KEY_HISTORY, []);
+    const saveHistory = d => saveJSON(KEY_HISTORY, d);
+
     function getFullName(person) {
-      if (person.firstName || person.lastName) {
-        return `${person.firstName || ''} ${person.lastName || ''}`.trim();
-      }
+      if (person.firstName || person.lastName) return `${person.firstName || ''} ${person.lastName || ''}`.trim();
       return person.name || '';
     }
-
     function splitName(person) {
-      if (person.firstName || person.lastName) {
-        return { firstName: person.firstName || '', lastName: person.lastName || '' };
-      }
+      if (person.firstName || person.lastName) return { firstName: person.firstName || '', lastName: person.lastName || '' };
       const parts = (person.name || '').trim().split(/\s+/);
-      return {
-        firstName: parts[0] || '',
-        lastName: parts.slice(1).join(' ') || ''
+      return { firstName: parts[0] || '', lastName: parts.slice(1).join(' ') || '' };
+    }
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text ?? '';
+      return div.innerHTML;
+    }
+
+    // ---- NAVIGATION ----
+    function showView(viewName) {
+      ['home', 'active-round', 'table', 'register', 'admin'].forEach(v => {
+        document.getElementById('view-' + v).classList.add('hidden');
+      });
+      document.getElementById('view-' + viewName).classList.remove('hidden');
+
+      updateHomeBadge();
+      if (viewName === 'register') updateSwishQR();
+      if (viewName === 'active-round') renderActiveRoundView();
+      if (viewName === 'table') renderTableView();
+      if (viewName === 'admin') renderAdminAll();
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateHomeBadge() {
+      const active = getActiveRound();
+      const badge = document.getElementById('home-active-badge');
+      if (active) {
+        badge.textContent = `Omgång ${active.roundNumber}`;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    // ---- POOLBERÄKNING (5 i grund, 4 bra, 6 undantag) ----
+    function calculatePoolSizes(n) {
+      if (n < 4) return null;
+      // Försök hitta enbart 5:or och 4:or (maximera antal 5:or)
+      for (let fives = Math.floor(n / 5); fives >= 0; fives--) {
+        const rem = n - fives * 5;
+        if (rem % 4 === 0) {
+          const fours = rem / 4;
+          return [...Array(fives).fill(5), ...Array(fours).fill(4)];
+        }
+      }
+      // Enda undantagsfallen under 20 (t.ex. 6, 7, 11) – tillåt 6:a
+      for (let sixes = 1; sixes <= Math.floor(n / 6); sixes++) {
+        for (let fives = Math.floor((n - sixes * 6) / 5); fives >= 0; fives--) {
+          const rem = n - sixes * 6 - fives * 5;
+          if (rem % 4 === 0) {
+            const fours = rem / 4;
+            return [...Array(fives).fill(5), ...Array(fours).fill(4), ...Array(sixes).fill(6)];
+          }
+        }
+      }
+      return [n];
+    }
+
+    // ---- TOTALPOÄNG FRÅN HISTORIK ----
+    function getTotalPointsMap() {
+      const history = getHistory();
+      const totals = {}; // playerId -> { total, rounds: { roundNum: pts }, played: 0 }
+      history.forEach(round => {
+        round.divisions.forEach(div => {
+          div.standings.forEach(st => {
+            if (!totals[st.playerId]) {
+              totals[st.playerId] = { total: 0, rounds: {}, played: 0 };
+            }
+            totals[st.playerId].total += st.placementPoints;
+            totals[st.playerId].rounds[round.roundNumber] = st.placementPoints;
+            totals[st.playerId].played += 1;
+          });
+        });
+      });
+      return totals;
+    }
+
+    // ---- BERÄKNA TABELL FÖR EN DIVISION (inkl. inbördes möte) ----
+    function computeDivisionStandings(division) {
+      const stats = {};
+      division.players.forEach(p => {
+        stats[p.id] = {
+          playerId: p.id,
+          name: p.name,
+          firstName: p.firstName || p.name.split(' ')[0] || '',
+          played: 0,
+          legsFor: 0,
+          legsAgainst: 0,
+          points: 0
+        };
+      });
+
+      const h2h = {}; // "idA|idB" -> legsDiff / result (positive if A won against B)
+      division.matches.forEach(m => {
+        if (!m.result) return;
+        const [a, b] = m.result.split('-').map(Number); // t.ex. 2-0, 2-1, 1-2, 0-2
+        const s1 = stats[m.p1.id];
+        const s2 = stats[m.p2.id];
+        if (!s1 || !s2) return;
+
+        s1.played++; s2.played++;
+        s1.legsFor += a; s1.legsAgainst += b;
+        s2.legsFor += b; s2.legsAgainst += a;
+
+        if (a === 2 && b === 0) { s1.points += 3; s2.points += 0; }
+        else if (a === 2 && b === 1) { s1.points += 2; s2.points += 1; }
+        else if (a === 1 && b === 2) { s1.points += 1; s2.points += 2; }
+        else if (a === 0 && b === 2) { s1.points += 0; s2.points += 3; }
+
+        h2h[`${m.p1.id}|${m.p2.id}`] = a > b ? 1 : -1;
+        h2h[`${m.p2.id}|${m.p1.id}`] = b > a ? 1 : -1;
+      });
+
+      const list = Object.values(stats);
+      list.sort((x, y) => {
+        // 1. Flest matchpoäng
+        if (y.points !== x.points) return y.points - x.points;
+        // 2. Inbördes möte
+        const direct = h2h[`${x.playerId}|${y.playerId}`];
+        if (direct !== undefined) return -direct;
+        // 3. Legskillnad
+        const diffX = x.legsFor - x.legsAgainst;
+        const diffY = y.legsFor - y.legsAgainst;
+        if (diffY !== diffX) return diffY - diffX;
+        // 4. Bokstavsordning förnamn
+        return x.firstName.localeCompare(y.firstName, 'sv');
+      });
+
+      const size = division.players.length;
+      const scale = PLACEMENT_POINTS[size] || list.map((_, i) => Math.max(1, 7 - i));
+      return list.map((row, idx) => ({
+        ...row,
+        rank: idx + 1,
+        placementPoints: scale[idx] ?? 1
+      }));
+    }
+
+    // ---- SKAPA NY OMGÅNG (ADMIN) ----
+    function renderRoundChecklist() {
+      const players = getPlayers();
+      const history = getHistory();
+      const active = getActiveRound();
+      const statusBadge = document.getElementById('admin-round-status-badge');
+      const activeBox = document.getElementById('admin-active-round-box');
+      const createBox = document.getElementById('admin-create-round-box');
+
+      if (active) {
+        statusBadge.textContent = `Aktiv: Omgång ${active.roundNumber}`;
+        statusBadge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30';
+        activeBox.classList.remove('hidden');
+        createBox.classList.add('hidden');
+
+        let totalM = 0, doneM = 0;
+        active.divisions.forEach(d => d.matches.forEach(m => { totalM++; if (m.result) doneM++; }));
+        document.getElementById('admin-active-round-label').textContent = `Omgång ${active.roundNumber} (${active.divisions.length} divisioner)`;
+        document.getElementById('admin-active-round-progress').textContent = `${doneM} av ${totalM} matcher rapporterade`;
+        return;
+      }
+
+      statusBadge.textContent = `Nästa: Omgång ${history.length + 1}`;
+      statusBadge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+      activeBox.classList.add('hidden');
+      createBox.classList.remove('hidden');
+
+      const hint = document.getElementById('admin-create-round-hint');
+      hint.innerHTML = history.length === 0
+        ? 'Detta är <strong>Omgång 1</strong> – poolerna kommer att <strong>slumpas helt</strong>.'
+        : `Detta är <strong>Omgång ${history.length + 1}</strong> – spelarna seedas efter <strong>totalpoäng</strong> från tidigare omgångar (vid lika poäng: förnamn A–Ö). Nya spelare placeras sist.`;
+
+      const totals = getTotalPointsMap();
+      const sortedPlayers = [...players].sort((a, b) => {
+        const ptA = totals[a.id]?.total || 0;
+        const ptB = totals[b.id]?.total || 0;
+        if (ptB !== ptA) return ptB - ptA;
+        return splitName(a).firstName.localeCompare(splitName(b).firstName, 'sv');
+      });
+
+      const container = document.getElementById('round-players-checklist');
+      if (sortedPlayers.length === 0) {
+        container.innerHTML = `<p class="col-span-full text-sm text-slate-500 italic bg-slate-950/50 border border-slate-800 rounded-lg p-4 text-center">Inga spelare i databasen än. Lägg till spelare eller klicka på "Fyll på 35 testspelare".</p>`;
+      } else {
+        container.innerHTML = sortedPlayers.map(p => {
+          const pts = totals[p.id]?.total || 0;
+          return `
+            <label class="flex items-center gap-2.5 bg-slate-950 border border-slate-800 hover:border-slate-700 rounded-lg px-3 py-2 cursor-pointer select-none">
+              <input type="checkbox" class="round-player-checkbox w-4 h-4 accent-emerald-500" value="${p.id}" onchange="updateRoundSelectionCount()" checked>
+              <span class="text-sm text-white truncate flex-grow">${escapeHtml(getFullName(p))}</span>
+              <span class="text-[11px] font-mono ${pts > 0 ? 'text-emerald-400' : 'text-slate-500'}">${pts}p</span>
+            </label>
+          `;
+        }).join('');
+      }
+      updateRoundSelectionCount();
+    }
+
+    function selectAllForRound(checked) {
+      document.querySelectorAll('.round-player-checkbox').forEach(cb => cb.checked = checked);
+      updateRoundSelectionCount();
+    }
+
+    function updateRoundSelectionCount() {
+      const checked = document.querySelectorAll('.round-player-checkbox:checked').length;
+      document.getElementById('selected-round-count').textContent = checked;
+      const preview = document.getElementById('pool-preview-text');
+      if (checked < 4) {
+        preview.textContent = '(Minst 4 spelare krävs)';
+      } else {
+        const sizes = calculatePoolSizes(checked);
+        preview.textContent = `→ ${sizes.length} divisioner (${sizes.join(', ')} spelare)`;
+      }
+    }
+
+    function createNewRound() {
+      const selectedIds = Array.from(document.querySelectorAll('.round-player-checkbox:checked')).map(cb => cb.value);
+      if (selectedIds.length < 4) {
+        alert('Välj minst 4 spelare för att skapa en omgång.');
+        return;
+      }
+
+      const allPlayers = getPlayers();
+      const selectedPlayers = selectedIds
+        .map(id => allPlayers.find(p => p.id === id))
+        .filter(Boolean)
+        .map(p => ({ id: p.id, name: getFullName(p), firstName: splitName(p).firstName }));
+
+      const history = getHistory();
+      const roundNumber = history.length + 1;
+      const totals = getTotalPointsMap();
+
+      let ordered;
+      if (roundNumber === 1) {
+        // Omgång 1: Slumpa helt (Fisher-Yates)
+        ordered = [...selectedPlayers];
+        for (let i = ordered.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [ordered[i], ordered[j]] = [ordered[j], ordered[i]];
+        }
+      } else {
+        // Omgång 2+: Totalpoäng först, sedan förnamn A-Ö (nya spelare med 0p hamnar sist)
+        ordered = [...selectedPlayers].sort((a, b) => {
+          const ptA = totals[a.id]?.total || 0;
+          const ptB = totals[b.id]?.total || 0;
+          if (ptB !== ptA) return ptB - ptA;
+          return a.firstName.localeCompare(b.firstName, 'sv');
+        });
+      }
+
+      const poolSizes = calculatePoolSizes(ordered.length);
+      const divisions = [];
+      let cursor = 0;
+
+      poolSizes.forEach((size, idx) => {
+        const groupPlayers = ordered.slice(cursor, cursor + size);
+        cursor += size;
+        const order = MATCH_ORDERS[size] || [];
+        const matches = order.map(([i, j], mIdx) => ({
+          id: `d${idx + 1}-m${mIdx + 1}`,
+          orderIndex: mIdx + 1,
+          p1: groupPlayers[i - 1],
+          p2: groupPlayers[j - 1],
+          result: null
+        }));
+
+        divisions.push({
+          divNumber: idx + 1,
+          players: groupPlayers,
+          matches
+        });
+      });
+
+      const activeRound = {
+        roundNumber,
+        createdAt: new Date().toLocaleString('sv-SE', { dateStyle: 'short', timeStyle: 'short' }),
+        seeded: roundNumber > 1,
+        divisions
       };
+      saveActiveRound(activeRound);
+      currentActiveDivIndex = 0;
+      renderAdminAll();
+      updateHomeBadge();
+      alert(`Omgång ${roundNumber} skapad med ${divisions.length} divisioner!`);
     }
 
-    // Hämta/spara data i webbläsarens lokalminne
-    function getRegistrations() {
-      return JSON.parse(localStorage.getItem(STORAGE_KEY_REGISTRATIONS) || '[]');
-    }
-    function saveRegistrations(data) {
-      localStorage.setItem(STORAGE_KEY_REGISTRATIONS, JSON.stringify(data));
-    }
-    function getPlayers() {
-      return JSON.parse(localStorage.getItem(STORAGE_KEY_PLAYERS) || '[]');
-    }
-    function savePlayers(data) {
-      localStorage.setItem(STORAGE_KEY_PLAYERS, JSON.stringify(data));
+    function finishActiveRound() {
+      const active = getActiveRound();
+      if (!active) return;
+
+      let unplayed = 0;
+      active.divisions.forEach(d => d.matches.forEach(m => { if (!m.result) unplayed++; }));
+      if (unplayed > 0) {
+        if (!confirm(`Det finns fortfarande ${unplayed} ospelade matcher. Vill du ändå avsluta Omgång ${active.roundNumber} och spara poängen till totaltabellen?`)) return;
+      } else {
+        if (!confirm(`Avsluta Omgång ${active.roundNumber} och spara alla placeringspoäng till totaltabellen?`)) return;
+      }
+
+      const completedRound = {
+        roundNumber: active.roundNumber,
+        finishedAt: new Date().toLocaleString('sv-SE', { dateStyle: 'short', timeStyle: 'short' }),
+        seeded: active.seeded,
+        divisions: active.divisions.map(d => ({
+          divNumber: d.divNumber,
+          players: d.players,
+          matches: d.matches,
+          standings: computeDivisionStandings(d)
+        }))
+      };
+
+      const history = getHistory();
+      history.push(completedRound);
+      saveHistory(history);
+      saveActiveRound(null);
+
+      renderAdminAll();
+      updateHomeBadge();
+      alert(`Omgång ${completedRound.roundNumber} är avslutad! Poängen är nu sparade i totaltabellen.`);
     }
 
-    // Fyll på med 35 testspelare (undviker dubbletter på e-post)
+    function cancelActiveRound() {
+      if (!confirm('Är du säker på att du vill radera den pågående omgången utan att spara poängen?')) return;
+      saveActiveRound(null);
+      renderAdminAll();
+      updateHomeBadge();
+    }
+
+    // ---- AKTIV SPELOMGÅNG (SPELARVY) ----
+    function renderActiveRoundView() {
+      const active = getActiveRound();
+      const noBox = document.getElementById('no-active-round');
+      const content = document.getElementById('active-round-content');
+
+      if (!active) {
+        document.getElementById('active-round-title').textContent = 'Aktiv spelomgång';
+        document.getElementById('active-round-subtitle').textContent = '';
+        noBox.classList.remove('hidden');
+        content.classList.add('hidden');
+        return;
+      }
+
+      noBox.classList.add('hidden');
+      content.classList.remove('hidden');
+      document.getElementById('active-round-title').textContent = `Aktiv spelomgång – Omgång ${active.roundNumber}`;
+      document.getElementById('active-round-subtitle').textContent = active.seeded
+        ? 'Seedade divisioner baserat på totalpoäng • Bäst av 3 legs'
+        : 'Lottade divisioner (Omgång 1) • Bäst av 3 legs';
+
+      if (currentActiveDivIndex >= active.divisions.length) currentActiveDivIndex = 0;
+
+      // Flikar
+      document.getElementById('active-div-tabs').innerHTML = active.divisions.map((div, idx) => {
+        const done = div.matches.filter(m => m.result).length;
+        const isActive = idx === currentActiveDivIndex;
+        return `
+          <button onclick="selectActiveDivision(${idx})"
+            class="px-4 py-2 rounded-xl text-sm font-bold border transition ${isActive ? 'bg-emerald-600 border-emerald-500 text-white shadow' : 'bg-slate-900 border-slate-800 text-slate-300 hover:bg-slate-800'}">
+            Division ${div.divNumber}
+            <span class="ml-1.5 text-xs ${isActive ? 'text-emerald-100' : 'text-slate-500'}">${done}/${div.matches.length}</span>
+          </button>
+        `;
+      }).join('');
+
+      const div = active.divisions[currentActiveDivIndex];
+      document.getElementById('active-div-matches-title').textContent = `Matcher – Division ${div.divNumber}`;
+      document.getElementById('active-div-table-title').textContent = `Tabell – Division ${div.divNumber}`;
+
+      // Matcher
+      const scoreOptions = ['2-0', '2-1', '1-2', '0-2'];
+      document.getElementById('active-matches-list').innerHTML = div.matches.map(m => `
+        <div class="bg-slate-950 border ${m.result ? 'border-emerald-900/60' : 'border-slate-800'} rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="text-xs font-mono text-slate-500 w-5 shrink-0">${m.orderIndex}.</span>
+            <span class="text-sm font-semibold text-white truncate">${escapeHtml(m.p1.name)}</span>
+            <span class="text-xs text-slate-500 shrink-0">vs</span>
+            <span class="text-sm font-semibold text-white truncate">${escapeHtml(m.p2.name)}</span>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            ${scoreOptions.map(score => {
+              const selected = m.result === score;
+              return `
+                <button onclick="setMatchResult(${currentActiveDivIndex}, '${m.id}', '${score}')"
+                  class="px-2.5 py-1.5 rounded-lg text-xs font-mono font-bold border transition ${selected ? 'bg-emerald-600 border-emerald-400 text-white' : 'bg-slate-900 border-slate-700 text-slate-300 hover:bg-slate-800'}">
+                  ${score}
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `).join('');
+
+      // Tabell
+      const standings = computeDivisionStandings(div);
+      document.getElementById('active-div-standings').innerHTML = standings.map(row => `
+        <tr class="hover:bg-slate-800/40">
+          <td class="py-2.5 pr-2 font-mono text-xs text-slate-400">${row.rank}</td>
+          <td class="py-2.5 px-2 font-semibold text-white truncate max-w-[140px]">${escapeHtml(row.name)}</td>
+          <td class="py-2.5 px-1 text-center text-slate-400">${row.played}</td>
+          <td class="py-2.5 px-1 text-center font-mono text-xs text-slate-300">${row.legsFor}-${row.legsAgainst}</td>
+          <td class="py-2.5 px-2 text-center font-bold text-emerald-400">${row.points}</td>
+          <td class="py-2.5 pl-1 text-right font-mono text-xs text-amber-300">${row.placementPoints}p</td>
+        </tr>
+      `).join('');
+    }
+
+    function selectActiveDivision(idx) {
+      currentActiveDivIndex = idx;
+      renderActiveRoundView();
+    }
+
+    function setMatchResult(divIdx, matchId, score) {
+      const active = getActiveRound();
+      if (!active) return;
+      const match = active.divisions[divIdx].matches.find(m => m.id === matchId);
+      if (!match) return;
+      // Klicka på samma resultat igen för att rensa
+      match.result = match.result === score ? null : score;
+      saveActiveRound(active);
+      renderActiveRoundView();
+    }
+
+    // ---- TOTALTABELL & HISTORIK ----
+    function renderTableView() {
+      const history = getHistory();
+      const players = getPlayers();
+      const totalsMap = getTotalPointsMap();
+
+      document.getElementById('total-rounds-badge').textContent = `${history.length} omgångar`;
+      const container = document.getElementById('overall-table-container');
+
+      if (history.length === 0) {
+        container.innerHTML = `<p class="text-sm text-slate-400 italic bg-slate-950/50 border border-slate-800 rounded-xl p-6 text-center">Inga avslutade omgångar ännu. När Omgång 1 är färdigspelad visas totaltabellen här!</p>`;
+      } else {
+        const playerMap = {};
+        players.forEach(p => playerMap[p.id] = { name: getFullName(p), firstName: splitName(p).firstName });
+        history.forEach(r => r.divisions.forEach(d => d.standings.forEach(s => {
+          if (!playerMap[s.playerId]) playerMap[s.playerId] = { name: s.name, firstName: s.firstName || s.name };
+        })));
+
+        const rows = Object.entries(totalsMap).map(([playerId, data]) => ({
+          playerId,
+          name: playerMap[playerId]?.name || 'Okänd',
+          firstName: playerMap[playerId]?.firstName || '',
+          total: data.total,
+          played: data.played,
+          rounds: data.rounds
+        })).sort((a, b) => {
+          if (b.total !== a.total) return b.total - a.total;
+          return a.firstName.localeCompare(b.firstName, 'sv');
+        });
+
+        const roundCols = history.map(r => `<th class="py-2 px-2 text-center text-xs text-slate-400">O${r.roundNumber}</th>`).join('');
+        container.innerHTML = `
+          <table class="w-full text-sm text-left">
+            <thead>
+              <tr class="text-xs text-slate-400 uppercase border-b border-slate-800">
+                <th class="py-2 pr-3">#</th>
+                <th class="py-2 px-2">Spelare</th>
+                <th class="py-2 px-2 text-center">Omg</th>
+                ${roundCols}
+                <th class="py-2 pl-3 text-right text-emerald-400">Totalt</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800/70">
+              ${rows.map((row, idx) => `
+                <tr class="hover:bg-slate-800/40">
+                  <td class="py-2.5 pr-3 font-mono text-xs text-slate-400">${idx + 1}</td>
+                  <td class="py-2.5 px-2 font-semibold text-white whitespace-nowrap">${escapeHtml(row.name)}</td>
+                  <td class="py-2.5 px-2 text-center text-slate-400">${row.played}</td>
+                  ${history.map(r => `<td class="py-2.5 px-2 text-center font-mono text-xs ${row.rounds[r.roundNumber] ? 'text-slate-200' : 'text-slate-600'}">${row.rounds[r.roundNumber] ?? '–'}</td>`).join('')}
+                  <td class="py-2.5 pl-3 text-right font-extrabold text-emerald-400">${row.total}p</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        `;
+      }
+
+      const histContainer = document.getElementById('history-list');
+      if (history.length === 0) {
+        histContainer.innerHTML = `<p class="text-sm text-slate-500 italic">Ingen historik än.</p>`;
+      } else {
+        histContainer.innerHTML = [...history].reverse().map(r => `
+          <details class="bg-slate-950 border border-slate-800 rounded-xl p-4 group">
+            <summary class="cursor-pointer font-bold text-white flex items-center justify-between list-none">
+              <span>Omgång ${r.roundNumber} <span class="text-xs font-normal text-slate-400 ml-2">(${r.divisions.length} divisioner • ${r.finishedAt})</span></span>
+              <span class="text-xs text-emerald-400 group-open:rotate-180 transition">▼</span>
+            </summary>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-4 pt-4 border-t border-slate-800">
+              ${r.divisions.map(d => `
+                <div class="bg-slate-900 border border-slate-800 rounded-lg p-3">
+                  <h4 class="text-xs font-bold text-emerald-400 uppercase mb-2">Division ${d.divNumber}</h4>
+                  <ul class="space-y-1 text-xs">
+                    ${d.standings.map(s => `
+                      <li class="flex items-center justify-between gap-2">
+                        <span class="text-slate-200 truncate">${s.rank}. ${escapeHtml(s.name)}</span>
+                        <span class="font-mono text-amber-300 shrink-0">${s.placementPoints}p</span>
+                      </li>
+                    `).join('')}
+                  </ul>
+                </div>
+              `).join('')}
+            </div>
+          </details>
+        `).join('');
+      }
+    }
+
+    // ---- ANMÄLAN & SWISH ----
+    function updateSwishQR() {
+      const fn = document.getElementById('player-firstname').value.trim();
+      const ln = document.getElementById('player-lastname').value.trim();
+      const fullName = `${fn} ${ln}`.trim();
+      const message = fullName ? `Sommarserien - ${fullName}` : 'Sommarserien Dart';
+      const swishPayload = `C${SWISH_NUMBER};;${message};0`;
+      document.getElementById('swish-qr-img').src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(swishPayload)}`;
+    }
+
+    function copySwishNumber() {
+      navigator.clipboard.writeText(SWISH_NUMBER).then(() => {
+        const fb = document.getElementById('copy-feedback');
+        fb.classList.remove('hidden');
+        setTimeout(() => fb.classList.add('hidden'), 2500);
+      });
+    }
+
+    function handleRegister(event) {
+      event.preventDefault();
+      const firstName = document.getElementById('player-firstname').value.trim();
+      const lastName = document.getElementById('player-lastname').value.trim();
+      const email = document.getElementById('player-email').value.trim();
+
+      const registrations = getRegistrations();
+      registrations.push({
+        id: Date.now().toString(),
+        firstName, lastName, email,
+        paid: false,
+        createdAt: new Date().toLocaleString('sv-SE', { dateStyle: 'short', timeStyle: 'short' })
+      });
+      saveRegistrations(registrations);
+
+      document.getElementById('register-form').classList.add('hidden');
+      document.getElementById('register-success').classList.remove('hidden');
+    }
+
+    function resetRegistrationForm() {
+      document.getElementById('register-form').reset();
+      document.getElementById('register-form').classList.remove('hidden');
+      document.getElementById('register-success').classList.add('hidden');
+      updateSwishQR();
+    }
+
+    // ---- ADMIN ----
+    function handleAdminLogin(event) {
+      event.preventDefault();
+      const pw = document.getElementById('admin-password').value;
+      const err = document.getElementById('admin-login-error');
+      if (pw === 'admin') {
+        err.classList.add('hidden');
+        document.getElementById('admin-login-box').classList.add('hidden');
+        document.getElementById('admin-dashboard').classList.remove('hidden');
+        renderAdminAll();
+      } else {
+        err.classList.remove('hidden');
+      }
+    }
+
+    function handleAdminLogout() {
+      document.getElementById('admin-password').value = '';
+      document.getElementById('admin-dashboard').classList.add('hidden');
+      document.getElementById('admin-login-box').classList.remove('hidden');
+    }
+
+    function renderAdminAll() {
+      renderRoundChecklist();
+      renderAdminLists();
+    }
+
     function seedTestPlayers() {
       const players = getPlayers();
       const existingEmails = new Set(players.map(p => (p.email || '').toLowerCase()));
@@ -498,105 +1207,16 @@
       });
 
       savePlayers(players);
-      renderAdminLists();
+      renderAdminAll();
       alert(added > 0 ? `Lade till ${added} testspelare!` : 'Alla 35 testspelare finns redan i listan.');
     }
 
-    // Rensa alla spelare
     function clearAllPlayers() {
       if (!confirm('Är du säker på att du vill radera ALLA skapade spelare?')) return;
       savePlayers([]);
-      renderAdminLists();
+      renderAdminAll();
     }
 
-    // Växla vy
-    function showView(viewName) {
-      ['home', 'table', 'register', 'admin'].forEach(v => {
-        document.getElementById('view-' + v).classList.add('hidden');
-      });
-      document.getElementById('view-' + viewName).classList.remove('hidden');
-
-      if (viewName === 'register') {
-        updateSwishQR();
-      }
-      if (viewName === 'admin') {
-        renderAdminLists();
-      }
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    // Uppdatera Swish QR-kod dynamiskt
-    function updateSwishQR() {
-      const firstName = document.getElementById('player-firstname').value.trim();
-      const lastName = document.getElementById('player-lastname').value.trim();
-      const fullName = `${firstName} ${lastName}`.trim();
-      const message = fullName ? `Sommarserien - ${fullName}` : 'Sommarserien Dart';
-      const swishPayload = `C${SWISH_NUMBER};;${message};0`;
-      const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(swishPayload)}`;
-      document.getElementById('swish-qr-img').src = qrUrl;
-    }
-
-    // Kopiera Swish-nummer
-    function copySwishNumber() {
-      navigator.clipboard.writeText(SWISH_NUMBER).then(() => {
-        const fb = document.getElementById('copy-feedback');
-        fb.classList.remove('hidden');
-        setTimeout(() => fb.classList.add('hidden'), 2500);
-      });
-    }
-
-    // Hantera ny anmälan
-    function handleRegister(event) {
-      event.preventDefault();
-      const firstName = document.getElementById('player-firstname').value.trim();
-      const lastName = document.getElementById('player-lastname').value.trim();
-      const email = document.getElementById('player-email').value.trim();
-
-      const registrations = getRegistrations();
-      registrations.push({
-        id: Date.now().toString(),
-        firstName,
-        lastName,
-        email,
-        paid: false,
-        createdAt: new Date().toLocaleString('sv-SE', { dateStyle: 'short', timeStyle: 'short' })
-      });
-      saveRegistrations(registrations);
-
-      document.getElementById('register-form').classList.add('hidden');
-      document.getElementById('register-success').classList.remove('hidden');
-    }
-
-    function resetRegistrationForm() {
-      document.getElementById('register-form').reset();
-      document.getElementById('register-form').classList.remove('hidden');
-      document.getElementById('register-success').classList.add('hidden');
-      updateSwishQR();
-    }
-
-    // Admin inloggning
-    function handleAdminLogin(event) {
-      event.preventDefault();
-      const pw = document.getElementById('admin-password').value;
-      const err = document.getElementById('admin-login-error');
-
-      if (pw === 'admin') {
-        err.classList.add('hidden');
-        document.getElementById('admin-login-box').classList.add('hidden');
-        document.getElementById('admin-dashboard').classList.remove('hidden');
-        renderAdminLists();
-      } else {
-        err.classList.remove('hidden');
-      }
-    }
-
-    function handleAdminLogout() {
-      document.getElementById('admin-password').value = '';
-      document.getElementById('admin-dashboard').classList.add('hidden');
-      document.getElementById('admin-login-box').classList.remove('hidden');
-    }
-
-    // Markera/avmarkera betalning på anmälan
     function togglePaid(id) {
       const registrations = getRegistrations();
       const reg = registrations.find(r => r.id === id);
@@ -607,12 +1227,10 @@
       }
     }
 
-    // Skapa spelare från anmälan
     function createPlayer(id) {
       const registrations = getRegistrations();
       const index = registrations.findIndex(r => r.id === id);
       if (index === -1) return;
-
       const reg = registrations[index];
       if (!reg.paid) return;
 
@@ -620,8 +1238,7 @@
       const players = getPlayers();
       players.push({
         id: reg.id,
-        firstName,
-        lastName,
+        firstName, lastName,
         email: reg.email,
         paidAt: new Date().toLocaleString('sv-SE', { dateStyle: 'short', timeStyle: 'short' })
       });
@@ -629,19 +1246,15 @@
 
       registrations.splice(index, 1);
       saveRegistrations(registrations);
-
-      renderAdminLists();
+      renderAdminAll();
     }
 
-    // Ta bort en anmälan
     function deleteRegistration(id) {
       if (!confirm('Vill du ta bort denna anmälan?')) return;
-      const registrations = getRegistrations().filter(r => r.id !== id);
-      saveRegistrations(registrations);
+      saveRegistrations(getRegistrations().filter(r => r.id !== id));
       renderAdminLists();
     }
 
-    // Lägg till spelare manuellt
     function handleManualAddPlayer(event) {
       event.preventDefault();
       const firstName = document.getElementById('manual-firstname').value.trim();
@@ -651,23 +1264,18 @@
       const players = getPlayers();
       players.push({
         id: Date.now().toString(),
-        firstName,
-        lastName,
-        email,
+        firstName, lastName, email,
         paidAt: 'Manuellt tillagd ' + new Date().toLocaleString('sv-SE', { dateStyle: 'short', timeStyle: 'short' })
       });
       savePlayers(players);
-
       event.target.reset();
-      renderAdminLists();
+      renderAdminAll();
     }
 
-    // Öppna redigeringsmodal
     function openEditModal(id) {
       const player = getPlayers().find(p => p.id === id);
       if (!player) return;
       const { firstName, lastName } = splitName(player);
-
       document.getElementById('edit-player-id').value = player.id;
       document.getElementById('edit-firstname').value = firstName;
       document.getElementById('edit-lastname').value = lastName;
@@ -679,92 +1287,68 @@
       document.getElementById('edit-modal').classList.add('hidden');
     }
 
-    // Spara redigerad spelare
     function saveEditedPlayer(event) {
       event.preventDefault();
       const id = document.getElementById('edit-player-id').value;
-      const firstName = document.getElementById('edit-firstname').value.trim();
-      const lastName = document.getElementById('edit-lastname').value.trim();
-      const email = document.getElementById('edit-email').value.trim();
-
       const players = getPlayers();
       const player = players.find(p => p.id === id);
       if (player) {
-        player.firstName = firstName;
-        player.lastName = lastName;
-        player.email = email;
+        player.firstName = document.getElementById('edit-firstname').value.trim();
+        player.lastName = document.getElementById('edit-lastname').value.trim();
+        player.email = document.getElementById('edit-email').value.trim();
         delete player.name;
         savePlayers(players);
       }
-
       closeEditModal();
-      renderAdminLists();
+      renderAdminAll();
     }
 
-    // Radera skapad spelare
     function deletePlayer(id) {
       if (!confirm('Vill du radera denna spelare från databasen?')) return;
-      const players = getPlayers().filter(p => p.id !== id);
-      savePlayers(players);
-      renderAdminLists();
+      savePlayers(getPlayers().filter(p => p.id !== id));
+      renderAdminAll();
     }
 
-    // Hämta e-postlista baserat på val
     function getSelectedEmails() {
       const target = document.getElementById('email-recipients').value;
       const players = getPlayers();
       const pending = getRegistrations();
       let list = [];
-
-      if (target === 'players' || target === 'all') {
-        list = list.concat(players.map(p => p.email));
-      }
-      if (target === 'pending' || target === 'all') {
-        list = list.concat(pending.map(r => r.email));
-      }
+      if (target === 'players' || target === 'all') list = list.concat(players.map(p => p.email));
+      if (target === 'pending' || target === 'all') list = list.concat(pending.map(r => r.email));
       return [...new Set(list.filter(Boolean))];
     }
 
-    // Skicka massutskick (öppnar e-postprogrammet med BCC)
     function handleSendBulkEmail(event) {
       event.preventDefault();
       const emails = getSelectedEmails();
       const fb = document.getElementById('email-feedback');
-
       if (emails.length === 0) {
         fb.textContent = 'Inga mottagare hittades i den valda listan.';
         fb.className = 'text-xs text-amber-400 mt-1';
         return;
       }
-
       const subject = document.getElementById('email-subject').value.trim();
       const body = document.getElementById('email-body').value.trim();
-
-      const mailtoLink = `mailto:?bcc=${encodeURIComponent(emails.join(','))}&subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-      window.location.href = mailtoLink;
-
+      window.location.href = `mailto:?bcc=${encodeURIComponent(emails.join(','))}&subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
       fb.textContent = `✓ Öppnade e-postprogrammet med ${emails.length} mottagare i BCC.`;
       fb.className = 'text-xs text-emerald-400 mt-1';
     }
 
-    // Kopiera alla valda e-postadresser
     function copyEmailList() {
       const emails = getSelectedEmails();
       const fb = document.getElementById('email-feedback');
-
       if (emails.length === 0) {
         fb.textContent = 'Inga e-postadresser att kopiera.';
         fb.className = 'text-xs text-amber-400 mt-1';
         return;
       }
-
       navigator.clipboard.writeText(emails.join(', ')).then(() => {
         fb.textContent = `✓ Kopierade ${emails.length} e-postadresser till urklipp.`;
         fb.className = 'text-xs text-emerald-400 mt-1';
       });
     }
 
-    // Rendera adminlistorna
     function renderAdminLists() {
       const registrations = getRegistrations();
       const players = getPlayers();
@@ -782,21 +1366,16 @@
               <p class="font-bold text-white text-base">${escapeHtml(getFullName(reg))}</p>
               <p class="text-sm text-slate-400">${escapeHtml(reg.email)} • <span class="text-xs text-slate-500">Anmäld ${reg.createdAt}</span></p>
             </div>
-            
             <div class="flex flex-wrap items-center gap-3">
               <label class="flex items-center gap-2 cursor-pointer bg-slate-900 border border-slate-700 px-3 py-2 rounded-lg hover:bg-slate-800 transition select-none">
                 <input type="checkbox" ${reg.paid ? 'checked' : ''} onchange="togglePaid('${reg.id}')" class="w-4 h-4 accent-emerald-500">
                 <span class="text-sm font-medium ${reg.paid ? 'text-emerald-400' : 'text-slate-300'}">Betalat (Swish)</span>
               </label>
-
               <button onclick="createPlayer('${reg.id}')" ${!reg.paid ? 'disabled' : ''} 
                 class="px-4 py-2 rounded-lg text-sm font-bold transition ${reg.paid ? 'bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer' : 'bg-slate-800 text-slate-500 cursor-not-allowed'}">
                 Skapa spelare
               </button>
-
-              <button onclick="deleteRegistration('${reg.id}')" title="Ta bort anmälan" class="text-slate-500 hover:text-red-400 px-2 py-1 text-sm transition">
-                🗑️
-              </button>
+              <button onclick="deleteRegistration('${reg.id}')" title="Ta bort anmälan" class="text-slate-500 hover:text-red-400 px-2 py-1 text-sm transition">🗑️</button>
             </div>
           </div>
         `).join('');
@@ -814,25 +1393,17 @@
               <span class="block sm:inline-block sm:ml-2 text-xs text-emerald-400/80">${escapeHtml(p.paidAt || '')}</span>
             </div>
             <div class="flex items-center gap-2 shrink-0">
-              <button onclick="openEditModal('${p.id}')" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-md border border-slate-700 transition">
-                ✏️ Redigera
-              </button>
-              <button onclick="deletePlayer('${p.id}')" class="text-xs bg-slate-800 hover:bg-red-950 text-red-400 px-3 py-1.5 rounded-md border border-slate-700 hover:border-red-500/40 transition">
-                🗑️ Radera
-              </button>
+              <button onclick="openEditModal('${p.id}')" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-md border border-slate-700 transition">✏️ Redigera</button>
+              <button onclick="deletePlayer('${p.id}')" class="text-xs bg-slate-800 hover:bg-red-950 text-red-400 px-3 py-1.5 rounded-md border border-slate-700 hover:border-red-500/40 transition">🗑️ Radera</button>
             </div>
           </div>
         `).join('');
       }
     }
 
-    function escapeHtml(text) {
-      const div = document.createElement('div');
-      div.textContent = text;
-      return div.innerHTML;
-    }
-
+    // Init
     updateSwishQR();
+    updateHomeBadge();
   </script>
 
 </body>
