@@ -3,11 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Sommarserien i Dart</title>
-  <!-- Tailwind CSS för modern styling -->
+  <title>Sommarserien i Dart – Torslanda Dartklubb</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    /* Enkla animationer för sidbyten */
     .fade-in {
       animation: fadeIn 0.25s ease-in-out;
     }
@@ -22,18 +20,16 @@
   <!-- TOPPMENY (NAVBAR) -->
   <header class="bg-slate-900/90 backdrop-blur border-b border-slate-800 sticky top-0 z-50">
     <div class="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between">
-      <!-- Logotyp / Hemknapp -->
       <button onclick="showView('home')" class="flex items-center gap-3 text-left group">
         <div class="w-10 h-10 rounded-full bg-emerald-600 flex items-center justify-center border-2 border-red-500 shadow-lg group-hover:scale-105 transition">
           <span class="text-xl">🎯</span>
         </div>
         <div>
           <h1 class="font-bold text-lg tracking-tight text-white leading-none">Sommarserien</h1>
-          <span class="text-xs text-emerald-400 font-medium tracking-wider uppercase">Dart</span>
+          <span class="text-xs text-emerald-400 font-medium tracking-wider uppercase">Torslanda Dartklubb</span>
         </div>
       </button>
 
-      <!-- Admin-knapp i menyn -->
       <nav class="flex items-center gap-3">
         <button onclick="showView('home')" class="hidden sm:inline-block text-sm text-slate-300 hover:text-white px-3 py-2 transition">
           Startsida
@@ -50,10 +46,9 @@
 
     <!-- ================= 1. STARTSIDA ================= -->
     <section id="view-home" class="fade-in">
-      <!-- Hero-sektion -->
       <div class="bg-gradient-to-br from-slate-900 via-emerald-950/60 to-slate-900 border border-emerald-900/50 rounded-2xl p-8 md:p-12 text-center shadow-2xl">
         <span class="inline-block px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-semibold uppercase tracking-wider mb-4">
-          Säsongen 2027
+          Torslanda Dartklubb • Säsongen 2027
         </span>
         <h2 class="text-3xl md:text-5xl font-extrabold text-white tracking-tight mb-4">
           Välkommen till <span class="text-emerald-400">Sommarserien</span> i Dart
@@ -63,7 +58,6 @@
           Oavsett om du är nybörjare eller van ligaspelare är du varmt välkommen att delta!
         </p>
 
-        <!-- HUVUDKNAPPARNA -->
         <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
           <button onclick="showView('table')" class="w-full sm:w-auto px-8 py-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-lg shadow-lg shadow-emerald-900/40 transition transform hover:-translate-y-0.5 flex items-center justify-center gap-2">
             <span>📊</span> Se tabell &amp; resultat
@@ -75,7 +69,6 @@
         </div>
       </div>
 
-      <!-- Informationskort -->
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
         <div class="bg-slate-900 border border-slate-800 rounded-xl p-6">
           <div class="text-2xl mb-3">📅</div>
@@ -130,38 +123,79 @@
         </button>
       </div>
 
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 md:p-8 max-w-xl mx-auto">
-        <p class="text-slate-300 text-sm mb-6">
-          Fyll i dina uppgifter nedan för att anmäla dig till Sommarserien i dart.
-        </p>
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 md:p-8 max-w-2xl mx-auto">
+        <form id="register-form" onsubmit="handleRegister(event)" class="space-y-6">
+          
+          <!-- Steg 1: Spelaruppgifter -->
+          <div class="space-y-4">
+            <h3 class="text-lg font-bold text-emerald-400 border-b border-slate-800 pb-2">1. Dina uppgifter</h3>
+            <div>
+              <label for="player-name" class="block text-sm font-medium text-slate-300 mb-1">För- &amp; Efternamn *</label>
+              <input type="text" id="player-name" required placeholder="T.ex. Anna Andersson" oninput="updateSwishQR()"
+                class="w-full bg-slate-950 border border-slate-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-emerald-500">
+            </div>
 
-        <form id="register-form" onsubmit="handleRegister(event)" class="space-y-4">
-          <div>
-            <label class="block text-sm font-medium text-slate-300 mb-1">För- och efternamn</label>
-            <input type="text" id="player-name" required placeholder="T.ex. Anna Andersson"
-              class="w-full bg-slate-950 border border-slate-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-emerald-500">
+            <div>
+              <label for="player-email" class="block text-sm font-medium text-slate-300 mb-1">E-postadress *</label>
+              <input type="email" id="player-email" required placeholder="anna@exempel.se"
+                class="w-full bg-slate-950 border border-slate-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-emerald-500">
+            </div>
           </div>
 
-          <div>
-            <label class="block text-sm font-medium text-slate-300 mb-1">E-postadress</label>
-            <input type="email" id="player-email" required placeholder="anna@exempel.se"
-              class="w-full bg-slate-950 border border-slate-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-emerald-500">
+          <!-- Steg 2: Swish-betalning -->
+          <div class="space-y-4 pt-2">
+            <h3 class="text-lg font-bold text-emerald-400 border-b border-slate-800 pb-2">2. Betala med Swish</h3>
+            
+            <div class="bg-slate-950 border border-slate-800 rounded-xl p-5 flex flex-col sm:flex-row items-center gap-6">
+              <!-- QR-kod -->
+              <div class="bg-white p-3 rounded-xl shrink-0 shadow-lg text-center">
+                <img id="swish-qr-img" 
+                     src="" 
+                     alt="Swish QR-kod till Torslanda Dartklubb" 
+                     class="w-40 h-40 object-contain mx-auto">
+                <p class="text-[11px] font-bold text-slate-800 mt-1 uppercase tracking-wider">Skanna med Swish</p>
+              </div>
+
+              <!-- Swish-uppgifter -->
+              <div class="text-center sm:text-left space-y-3 flex-grow">
+                <div>
+                  <span class="text-xs text-slate-400 uppercase tracking-wider font-semibold">Mottagare</span>
+                  <p class="text-lg font-bold text-white">Torslanda Dartklubb</p>
+                </div>
+
+                <div>
+                  <span class="text-xs text-slate-400 uppercase tracking-wider font-semibold">Swish-nummer</span>
+                  <div class="flex items-center justify-center sm:justify-start gap-2 mt-1">
+                    <span class="text-2xl font-mono font-bold text-emerald-400 tracking-wider">1237008295</span>
+                    <button type="button" onclick="copySwishNumber()" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 px-2.5 py-1.5 rounded-md border border-slate-700 transition">
+                      Kopiera
+                    </button>
+                  </div>
+                  <p id="copy-feedback" class="text-xs text-emerald-400 mt-1 hidden">✓ Numret kopierat!</p>
+                </div>
+
+                <p class="text-xs text-slate-400 leading-relaxed">
+                  Märk gärna betalningen med ditt <strong>För- &amp; Efternamn</strong> så att Swish-administratören enkelt kan pricka av din betalning.
+                </p>
+              </div>
+            </div>
           </div>
 
-          <div>
-            <label class="block text-sm font-medium text-slate-300 mb-1">Telefonnummer</label>
-            <input type="tel" id="player-phone" placeholder="070-123 45 67"
-              class="w-full bg-slate-950 border border-slate-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-emerald-500">
-          </div>
-
-          <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 rounded-lg transition mt-2">
-            Skicka anmälan
+          <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-4 rounded-xl text-lg shadow-lg transition">
+            Jag har betalat – Slutför anmälan
           </button>
         </form>
 
         <!-- Bekräftelsemeddelande -->
-        <div id="register-success" class="hidden mt-6 p-4 rounded-lg bg-emerald-950/60 border border-emerald-500/40 text-emerald-300 text-sm text-center">
-          ✅ Tack för din anmälan! (Obs: Just nu sparas inte anmälan i någon databas, det kopplar vi på i nästa steg om du vill.)
+        <div id="register-success" class="hidden mt-6 p-6 rounded-xl bg-emerald-950/60 border border-emerald-500/40 text-center space-y-3">
+          <div class="text-3xl">✅</div>
+          <h4 class="text-lg font-bold text-emerald-300">Tack för din anmälan!</h4>
+          <p class="text-sm text-slate-300">
+            Din anmälan ligger nu hos administratören. Så fort vi har bekräftat din Swish-betalning till Torslanda Dartklubb skapas din spelare i serien.
+          </p>
+          <button onclick="resetRegistrationForm()" class="mt-2 inline-block text-sm text-emerald-400 hover:text-emerald-300 underline">
+            Anmäl en till spelare
+          </button>
         </div>
       </div>
     </section>
@@ -175,22 +209,66 @@
         </button>
       </div>
 
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 md:p-8 max-w-md mx-auto">
+      <!-- Inloggningsruta -->
+      <div id="admin-login-box" class="bg-slate-900 border border-slate-800 rounded-2xl p-6 md:p-8 max-w-md mx-auto">
         <h3 class="text-lg font-bold text-white mb-2">Logga in som administratör</h3>
         <p class="text-slate-400 text-sm mb-6">
-          Här kommer du framöver kunna hantera anmälda spelare, lottning och registrera matchresultat.
+          Tillfälligt lösenord för att testa: <code class="bg-slate-800 px-1.5 py-0.5 rounded text-emerald-400">admin</code>
         </p>
 
-        <form onsubmit="event.preventDefault(); alert('Inloggning är inte kopplad än – det fixar vi när du vill bygga ut adminpanelen!');" class="space-y-4">
+        <form onsubmit="handleAdminLogin(event)" class="space-y-4">
           <div>
             <label class="block text-sm font-medium text-slate-300 mb-1">Lösenord</label>
-            <input type="password" required placeholder="••••••••"
+            <input type="password" id="admin-password" required placeholder="••••••••"
               class="w-full bg-slate-950 border border-slate-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-emerald-500">
           </div>
-          <button type="submit" class="w-full bg-slate-700 hover:bg-slate-600 text-white font-bold py-3 rounded-lg transition">
+          <p id="admin-login-error" class="text-xs text-red-400 hidden">Fel lösenord. Försök med "admin".</p>
+          <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 rounded-lg transition">
             Logga in
           </button>
         </form>
+      </div>
+
+      <!-- Admin-innehåll (visas efter inloggning) -->
+      <div id="admin-dashboard" class="hidden space-y-8">
+        
+        <div class="flex items-center justify-between bg-slate-900 border border-slate-800 rounded-xl px-5 py-3">
+          <p class="text-sm text-slate-300">Inloggad som <strong class="text-emerald-400">Swish- &amp; Serieadministratör</strong></p>
+          <button onclick="handleAdminLogout()" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1.5 rounded-lg border border-slate-700 transition">
+            Logga ut
+          </button>
+        </div>
+
+        <!-- Del A: Inkomna anmälningar (väntar på kontroll & skapande) -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-xl font-bold text-white">Inkomna anmälningar</h3>
+            <span id="pending-count" class="text-xs font-bold bg-amber-500/20 text-amber-300 px-2.5 py-1 rounded-full border border-amber-500/30">0 st</span>
+          </div>
+          <p class="text-sm text-slate-400 mb-6">
+            Kontrollera att spelaren har swishat till Torslanda Dartklubb (1237008295). Bocka i rutan och tryck på <strong>Skapa spelare</strong> för att lägga in personen i databasen.
+          </p>
+
+          <div id="pending-list" class="space-y-3">
+            <!-- Fylls på av JavaScript -->
+          </div>
+        </div>
+
+        <!-- Del B: Skapade spelare (Databas) -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-xl font-bold text-emerald-400">Skapade spelare (Databas)</h3>
+            <span id="created-count" class="text-xs font-bold bg-emerald-500/20 text-emerald-300 px-2.5 py-1 rounded-full border border-emerald-500/30">0 st</span>
+          </div>
+          <p class="text-sm text-slate-400 mb-6">
+            Dessa spelare har bekräftad betalning och är redo att kopplas till vår framtida databas och lottning.
+          </p>
+
+          <div id="created-list" class="space-y-2">
+            <!-- Fylls på av JavaScript -->
+          </div>
+        </div>
+
       </div>
     </section>
 
@@ -199,37 +277,226 @@
   <!-- SIDFOT -->
   <footer class="border-t border-slate-800 bg-slate-900/50 py-6 mt-12">
     <div class="max-w-5xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-500">
-      <p>© 2027 Sommarserien i Dart</p>
+      <p>© 2027 Sommarserien i Dart • Torslanda Dartklubb</p>
       <button onclick="showView('admin')" class="hover:text-slate-300 transition underline underline-offset-4">
         Admin
       </button>
     </div>
   </footer>
 
-  <!-- JAVASCRIPT FÖR ATT VÄXLA VYER -->
+  <!-- JAVASCRIPT -->
   <script>
+    const SWISH_NUMBER = '1237008295';
+    const STORAGE_KEY_REGISTRATIONS = 'sommarserien_registrations';
+    const STORAGE_KEY_PLAYERS = 'sommarserien_players';
+
+    // Hämta data från webbläsarens lokalminne
+    function getRegistrations() {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY_REGISTRATIONS) || '[]');
+    }
+    function saveRegistrations(data) {
+      localStorage.setItem(STORAGE_KEY_REGISTRATIONS, JSON.stringify(data));
+    }
+    function getPlayers() {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY_PLAYERS) || '[]');
+    }
+    function savePlayers(data) {
+      localStorage.setItem(STORAGE_KEY_PLAYERS, JSON.stringify(data));
+    }
+
+    // Växla vy
     function showView(viewName) {
-      // Dölj alla vyer
-      const views = ['home', 'table', 'register', 'admin'];
-      views.forEach(v => {
+      ['home', 'table', 'register', 'admin'].forEach(v => {
         document.getElementById('view-' + v).classList.add('hidden');
       });
+      document.getElementById('view-' + viewName).classList.remove('hidden');
 
-      // Visa vald vy
-      const target = document.getElementById('view-' + viewName);
-      if (target) {
-        target.classList.remove('hidden');
+      if (viewName === 'register') {
+        updateSwishQR();
       }
-
-      // Scrolla upp till toppen
+      if (viewName === 'admin') {
+        renderAdminLists();
+      }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    // Uppdatera Swish QR-kod dynamiskt med numret och spelarens namn
+    function updateSwishQR() {
+      const nameInput = document.getElementById('player-name').value.trim();
+      const message = nameInput ? `Sommarserien - ${nameInput}` : 'Sommarserien Dart';
+      // Standardformat för Swish-QR (C + mottagare + ; + belopp + ; + meddelande + ; + låsningsflaggor)
+      const swishPayload = `C${SWISH_NUMBER};;${message};0`;
+      const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(swishPayload)}`;
+      document.getElementById('swish-qr-img').src = qrUrl;
+    }
+
+    // Kopiera Swish-nummer
+    function copySwishNumber() {
+      navigator.clipboard.writeText(SWISH_NUMBER).then(() => {
+        const fb = document.getElementById('copy-feedback');
+        fb.classList.remove('hidden');
+        setTimeout(() => fb.classList.add('hidden'), 2500);
+      });
+    }
+
+    // Hantera ny anmälan
     function handleRegister(event) {
       event.preventDefault();
-      document.getElementById('register-form').reset();
+      const name = document.getElementById('player-name').value.trim();
+      const email = document.getElementById('player-email').value.trim();
+
+      const registrations = getRegistrations();
+      registrations.push({
+        id: Date.now().toString(),
+        name: name,
+        email: email,
+        paid: false,
+        createdAt: new Date().toLocaleString('sv-SE', { dateStyle: 'short', timeStyle: 'short' })
+      });
+      saveRegistrations(registrations);
+
+      document.getElementById('register-form').classList.add('hidden');
       document.getElementById('register-success').classList.remove('hidden');
     }
+
+    function resetRegistrationForm() {
+      document.getElementById('register-form').reset();
+      document.getElementById('register-form').classList.remove('hidden');
+      document.getElementById('register-success').classList.add('hidden');
+      updateSwishQR();
+    }
+
+    // Admin inloggning (enkel demokontroll)
+    function handleAdminLogin(event) {
+      event.preventDefault();
+      const pw = document.getElementById('admin-password').value;
+      const err = document.getElementById('admin-login-error');
+
+      if (pw === 'admin') {
+        err.classList.add('hidden');
+        document.getElementById('admin-login-box').classList.add('hidden');
+        document.getElementById('admin-dashboard').classList.remove('hidden');
+        renderAdminLists();
+      } else {
+        err.classList.remove('hidden');
+      }
+    }
+
+    function handleAdminLogout() {
+      document.getElementById('admin-password').value = '';
+      document.getElementById('admin-dashboard').classList.add('hidden');
+      document.getElementById('admin-login-box').classList.remove('hidden');
+    }
+
+    // Markera/avmarkera att spelaren betalat
+    function togglePaid(id) {
+      const registrations = getRegistrations();
+      const reg = registrations.find(r => r.id === id);
+      if (reg) {
+        reg.paid = !reg.paid;
+        saveRegistrations(registrations);
+        renderAdminLists();
+      }
+    }
+
+    // Skapa spelare (flytta från anmälningar till databaslistan)
+    function createPlayer(id) {
+      const registrations = getRegistrations();
+      const index = registrations.findIndex(r => r.id === id);
+      if (index === -1) return;
+
+      const reg = registrations[index];
+      if (!reg.paid) return;
+
+      // Lägg till i spelarlistan (databas)
+      const players = getPlayers();
+      players.push({
+        id: reg.id,
+        name: reg.name,
+        email: reg.email,
+        paidAt: new Date().toLocaleString('sv-SE', { dateStyle: 'short', timeStyle: 'short' })
+      });
+      savePlayers(players);
+
+      // Ta bort från inkomna anmälningar
+      registrations.splice(index, 1);
+      saveRegistrations(registrations);
+
+      renderAdminLists();
+    }
+
+    // Ta bort en anmälan
+    function deleteRegistration(id) {
+      if (!confirm('Vill du ta bort denna anmälan?')) return;
+      const registrations = getRegistrations().filter(r => r.id !== id);
+      saveRegistrations(registrations);
+      renderAdminLists();
+    }
+
+    // Rendera adminlistorna
+    function renderAdminLists() {
+      const registrations = getRegistrations();
+      const players = getPlayers();
+
+      document.getElementById('pending-count').textContent = `${registrations.length} st`;
+      document.getElementById('created-count').textContent = `${players.length} st`;
+
+      const pendingContainer = document.getElementById('pending-list');
+      if (registrations.length === 0) {
+        pendingContainer.innerHTML = `<p class="text-sm text-slate-500 italic bg-slate-950/50 border border-slate-800 rounded-lg p-4 text-center">Inga väntande anmälningar just nu.</p>`;
+      } else {
+        pendingContainer.innerHTML = registrations.map(reg => `
+          <div class="bg-slate-950 border ${reg.paid ? 'border-emerald-500/40' : 'border-slate-800'} rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <p class="font-bold text-white text-base">${escapeHtml(reg.name)}</p>
+              <p class="text-sm text-slate-400">${escapeHtml(reg.email)} • <span class="text-xs text-slate-500">Anmäld ${reg.createdAt}</span></p>
+            </div>
+            
+            <div class="flex flex-wrap items-center gap-3">
+              <label class="flex items-center gap-2 cursor-pointer bg-slate-900 border border-slate-700 px-3 py-2 rounded-lg hover:bg-slate-800 transition select-none">
+                <input type="checkbox" ${reg.paid ? 'checked' : ''} onchange="togglePaid('${reg.id}')" class="w-4 h-4 accent-emerald-500">
+                <span class="text-sm font-medium ${reg.paid ? 'text-emerald-400' : 'text-slate-300'}">Betalat (Swish)</span>
+              </label>
+
+              <button onclick="createPlayer('${reg.id}')" ${!reg.paid ? 'disabled' : ''} 
+                class="px-4 py-2 rounded-lg text-sm font-bold transition ${reg.paid ? 'bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer' : 'bg-slate-800 text-slate-500 cursor-not-allowed'}">
+                Skapa spelare
+              </button>
+
+              <button onclick="deleteRegistration('${reg.id}')" title="Ta bort anmälan" class="text-slate-500 hover:text-red-400 px-2 py-1 text-sm transition">
+                🗑️
+              </button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      const createdContainer = document.getElementById('created-list');
+      if (players.length === 0) {
+        createdContainer.innerHTML = `<p class="text-sm text-slate-500 italic bg-slate-950/50 border border-slate-800 rounded-lg p-4 text-center">Inga skapade spelare ännu.</p>`;
+      } else {
+        createdContainer.innerHTML = players.map(p => `
+          <div class="bg-slate-950 border border-emerald-900/40 rounded-lg px-4 py-3 flex items-center justify-between">
+            <div>
+              <span class="font-bold text-white">${escapeHtml(p.name)}</span>
+              <span class="text-sm text-slate-400 ml-2">(${escapeHtml(p.email)})</span>
+            </div>
+            <span class="text-xs text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1 rounded-full">
+              ✓ Skapad ${p.paidAt}
+            </span>
+          </div>
+        `).join('');
+      }
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    // Initiera QR-kod vid laddning
+    updateSwishQR();
   </script>
 
 </body>
