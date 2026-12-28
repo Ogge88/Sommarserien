@@ -129,10 +129,18 @@
           <!-- Steg 1: Spelaruppgifter -->
           <div class="space-y-4">
             <h3 class="text-lg font-bold text-emerald-400 border-b border-slate-800 pb-2">1. Dina uppgifter</h3>
-            <div>
-              <label for="player-name" class="block text-sm font-medium text-slate-300 mb-1">För- &amp; Efternamn *</label>
-              <input type="text" id="player-name" required placeholder="T.ex. Anna Andersson" oninput="updateSwishQR()"
-                class="w-full bg-slate-950 border border-slate-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-emerald-500">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="player-firstname" class="block text-sm font-medium text-slate-300 mb-1">Förnamn *</label>
+                <input type="text" id="player-firstname" required placeholder="T.ex. Anna" oninput="updateSwishQR()"
+                  class="w-full bg-slate-950 border border-slate-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-emerald-500">
+              </div>
+
+              <div>
+                <label for="player-lastname" class="block text-sm font-medium text-slate-300 mb-1">Efternamn *</label>
+                <input type="text" id="player-lastname" required placeholder="T.ex. Andersson" oninput="updateSwishQR()"
+                  class="w-full bg-slate-950 border border-slate-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-emerald-500">
+              </div>
             </div>
 
             <div>
@@ -239,7 +247,7 @@
           </button>
         </div>
 
-        <!-- Del A: Inkomna anmälningar (väntar på kontroll & skapande) -->
+        <!-- Del A: Inkomna anmälningar -->
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
           <div class="flex items-center justify-between mb-4">
             <h3 class="text-xl font-bold text-white">Inkomna anmälningar</h3>
@@ -249,30 +257,128 @@
             Kontrollera att spelaren har swishat till Torslanda Dartklubb (1237008295). Bocka i rutan och tryck på <strong>Skapa spelare</strong> för att lägga in personen i databasen.
           </p>
 
-          <div id="pending-list" class="space-y-3">
-            <!-- Fylls på av JavaScript -->
-          </div>
+          <div id="pending-list" class="space-y-3"></div>
         </div>
 
-        <!-- Del B: Skapade spelare (Databas) -->
+        <!-- Del B: Lägg till spelare manuellt -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
+          <h3 class="text-xl font-bold text-white mb-2">➕ Lägg till spelare manuellt</h3>
+          <p class="text-sm text-slate-400 mb-4">
+            Lägg in en spelare direkt i databasen utan att gå via anmälningssidan.
+          </p>
+          <form onsubmit="handleManualAddPlayer(event)" class="grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
+            <div>
+              <label for="manual-firstname" class="block text-xs font-medium text-slate-300 mb-1">Förnamn *</label>
+              <input type="text" id="manual-firstname" required placeholder="Förnamn"
+                class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
+            </div>
+            <div>
+              <label for="manual-lastname" class="block text-xs font-medium text-slate-300 mb-1">Efternamn *</label>
+              <input type="text" id="manual-lastname" required placeholder="Efternamn"
+                class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
+            </div>
+            <div>
+              <label for="manual-email" class="block text-xs font-medium text-slate-300 mb-1">E-post *</label>
+              <input type="email" id="manual-email" required placeholder="namn@exempel.se"
+                class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
+            </div>
+            <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5 px-4 rounded-lg text-sm transition">
+              Lägg till spelare
+            </button>
+          </form>
+        </div>
+
+        <!-- Del C: Skapade spelare (Databas) -->
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
           <div class="flex items-center justify-between mb-4">
             <h3 class="text-xl font-bold text-emerald-400">Skapade spelare (Databas)</h3>
             <span id="created-count" class="text-xs font-bold bg-emerald-500/20 text-emerald-300 px-2.5 py-1 rounded-full border border-emerald-500/30">0 st</span>
           </div>
           <p class="text-sm text-slate-400 mb-6">
-            Dessa spelare har bekräftad betalning och är redo att kopplas till vår framtida databas och lottning.
+            Här kan du redigera namn och e-post eller radera spelare från listan.
           </p>
 
-          <div id="created-list" class="space-y-2">
-            <!-- Fylls på av JavaScript -->
-          </div>
+          <div id="created-list" class="space-y-2"></div>
+        </div>
+
+        <!-- Del D: Skicka e-post till listan -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
+          <h3 class="text-xl font-bold text-white mb-2">✉️ Skicka e-post till spelare</h3>
+          <p class="text-sm text-slate-400 mb-5">
+            Skriv ditt meddelande nedan. När du klickar på <strong>Öppna i e-postprogram</strong> läggs alla valda mottagare in som hemlig kopia (BCC) så ingen ser de andras adresser.
+          </p>
+
+          <form onsubmit="handleSendBulkEmail(event)" class="space-y-4">
+            <div>
+              <label for="email-recipients" class="block text-sm font-medium text-slate-300 mb-1">Mottagare</label>
+              <select id="email-recipients" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-4 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
+                <option value="players">Skapade spelare (Databas)</option>
+                <option value="pending">Endast väntande anmälningar</option>
+                <option value="all">Alla (både skapade och väntande)</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="email-subject" class="block text-sm font-medium text-slate-300 mb-1">Ämne *</label>
+              <input type="text" id="email-subject" required placeholder="T.ex. Information om Sommarserien i dart"
+                class="w-full bg-slate-950 border border-slate-700 rounded-lg px-4 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
+            </div>
+
+            <div>
+              <label for="email-body" class="block text-sm font-medium text-slate-300 mb-1">Meddelande *</label>
+              <textarea id="email-body" rows="5" required placeholder="Hej alla spelare!&#10;&#10;Här kommer information inför seriestart..."
+                class="w-full bg-slate-950 border border-slate-700 rounded-lg px-4 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500"></textarea>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3">
+              <button type="submit" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5 px-5 rounded-lg text-sm transition">
+                Öppna i e-postprogram (BCC)
+              </button>
+              <button type="button" onclick="copyEmailList()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-medium py-2.5 px-4 rounded-lg text-sm transition">
+                Kopiera e-postlista
+              </button>
+            </div>
+            <p id="email-feedback" class="text-xs text-emerald-400 hidden"></p>
+          </form>
         </div>
 
       </div>
     </section>
 
   </main>
+
+  <!-- MODAL FÖR ATT REDIGERA SPELARE -->
+  <div id="edit-modal" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl p-6 max-w-md w-full shadow-2xl">
+      <h3 class="text-lg font-bold text-white mb-4">✏️ Redigera spelare</h3>
+      <form onsubmit="saveEditedPlayer(event)" class="space-y-4">
+        <input type="hidden" id="edit-player-id">
+        <div>
+          <label for="edit-firstname" class="block text-sm font-medium text-slate-300 mb-1">Förnamn *</label>
+          <input type="text" id="edit-firstname" required
+            class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2.5 text-white focus:outline-none focus:border-emerald-500">
+        </div>
+        <div>
+          <label for="edit-lastname" class="block text-sm font-medium text-slate-300 mb-1">Efternamn *</label>
+          <input type="text" id="edit-lastname" required
+            class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2.5 text-white focus:outline-none focus:border-emerald-500">
+        </div>
+        <div>
+          <label for="edit-email" class="block text-sm font-medium text-slate-300 mb-1">E-postadress *</label>
+          <input type="email" id="edit-email" required
+            class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2.5 text-white focus:outline-none focus:border-emerald-500">
+        </div>
+        <div class="flex items-center justify-end gap-3 pt-2">
+          <button type="button" onclick="closeEditModal()" class="px-4 py-2 rounded-lg text-sm bg-slate-800 hover:bg-slate-700 text-slate-300 transition">
+            Avbryt
+          </button>
+          <button type="submit" class="px-4 py-2 rounded-lg text-sm font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition">
+            Spara ändringar
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <!-- SIDFOT -->
   <footer class="border-t border-slate-800 bg-slate-900/50 py-6 mt-12">
@@ -290,7 +396,26 @@
     const STORAGE_KEY_REGISTRATIONS = 'sommarserien_registrations';
     const STORAGE_KEY_PLAYERS = 'sommarserien_players';
 
-    // Hämta data från webbläsarens lokalminne
+    // Hjälpfunktion för att få fullständigt namn (bakåtkompatibel med ev. gammal sparad data)
+    function getFullName(person) {
+      if (person.firstName || person.lastName) {
+        return `${person.firstName || ''} ${person.lastName || ''}`.trim();
+      }
+      return person.name || '';
+    }
+
+    function splitName(person) {
+      if (person.firstName || person.lastName) {
+        return { firstName: person.firstName || '', lastName: person.lastName || '' };
+      }
+      const parts = (person.name || '').trim().split(/\s+/);
+      return {
+        firstName: parts[0] || '',
+        lastName: parts.slice(1).join(' ') || ''
+      };
+    }
+
+    // Hämta/spara data i webbläsarens lokalminne
     function getRegistrations() {
       return JSON.parse(localStorage.getItem(STORAGE_KEY_REGISTRATIONS) || '[]');
     }
@@ -320,11 +445,12 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // Uppdatera Swish QR-kod dynamiskt med numret och spelarens namn
+    // Uppdatera Swish QR-kod dynamiskt
     function updateSwishQR() {
-      const nameInput = document.getElementById('player-name').value.trim();
-      const message = nameInput ? `Sommarserien - ${nameInput}` : 'Sommarserien Dart';
-      // Standardformat för Swish-QR (C + mottagare + ; + belopp + ; + meddelande + ; + låsningsflaggor)
+      const firstName = document.getElementById('player-firstname').value.trim();
+      const lastName = document.getElementById('player-lastname').value.trim();
+      const fullName = `${firstName} ${lastName}`.trim();
+      const message = fullName ? `Sommarserien - ${fullName}` : 'Sommarserien Dart';
       const swishPayload = `C${SWISH_NUMBER};;${message};0`;
       const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(swishPayload)}`;
       document.getElementById('swish-qr-img').src = qrUrl;
@@ -342,14 +468,16 @@
     // Hantera ny anmälan
     function handleRegister(event) {
       event.preventDefault();
-      const name = document.getElementById('player-name').value.trim();
+      const firstName = document.getElementById('player-firstname').value.trim();
+      const lastName = document.getElementById('player-lastname').value.trim();
       const email = document.getElementById('player-email').value.trim();
 
       const registrations = getRegistrations();
       registrations.push({
         id: Date.now().toString(),
-        name: name,
-        email: email,
+        firstName,
+        lastName,
+        email,
         paid: false,
         createdAt: new Date().toLocaleString('sv-SE', { dateStyle: 'short', timeStyle: 'short' })
       });
@@ -366,7 +494,7 @@
       updateSwishQR();
     }
 
-    // Admin inloggning (enkel demokontroll)
+    // Admin inloggning
     function handleAdminLogin(event) {
       event.preventDefault();
       const pw = document.getElementById('admin-password').value;
@@ -388,7 +516,7 @@
       document.getElementById('admin-login-box').classList.remove('hidden');
     }
 
-    // Markera/avmarkera att spelaren betalat
+    // Markera/avmarkera betalning på anmälan
     function togglePaid(id) {
       const registrations = getRegistrations();
       const reg = registrations.find(r => r.id === id);
@@ -399,7 +527,7 @@
       }
     }
 
-    // Skapa spelare (flytta från anmälningar till databaslistan)
+    // Skapa spelare från anmälan
     function createPlayer(id) {
       const registrations = getRegistrations();
       const index = registrations.findIndex(r => r.id === id);
@@ -408,17 +536,17 @@
       const reg = registrations[index];
       if (!reg.paid) return;
 
-      // Lägg till i spelarlistan (databas)
+      const { firstName, lastName } = splitName(reg);
       const players = getPlayers();
       players.push({
         id: reg.id,
-        name: reg.name,
+        firstName,
+        lastName,
         email: reg.email,
         paidAt: new Date().toLocaleString('sv-SE', { dateStyle: 'short', timeStyle: 'short' })
       });
       savePlayers(players);
 
-      // Ta bort från inkomna anmälningar
       registrations.splice(index, 1);
       saveRegistrations(registrations);
 
@@ -431,6 +559,130 @@
       const registrations = getRegistrations().filter(r => r.id !== id);
       saveRegistrations(registrations);
       renderAdminLists();
+    }
+
+    // Lägg till spelare manuellt
+    function handleManualAddPlayer(event) {
+      event.preventDefault();
+      const firstName = document.getElementById('manual-firstname').value.trim();
+      const lastName = document.getElementById('manual-lastname').value.trim();
+      const email = document.getElementById('manual-email').value.trim();
+
+      const players = getPlayers();
+      players.push({
+        id: Date.now().toString(),
+        firstName,
+        lastName,
+        email,
+        paidAt: 'Manuellt tillagd ' + new Date().toLocaleString('sv-SE', { dateStyle: 'short', timeStyle: 'short' })
+      });
+      savePlayers(players);
+
+      event.target.reset();
+      renderAdminLists();
+    }
+
+    // Öppna redigeringsmodal
+    function openEditModal(id) {
+      const player = getPlayers().find(p => p.id === id);
+      if (!player) return;
+      const { firstName, lastName } = splitName(player);
+
+      document.getElementById('edit-player-id').value = player.id;
+      document.getElementById('edit-firstname').value = firstName;
+      document.getElementById('edit-lastname').value = lastName;
+      document.getElementById('edit-email').value = player.email;
+      document.getElementById('edit-modal').classList.remove('hidden');
+    }
+
+    function closeEditModal() {
+      document.getElementById('edit-modal').classList.add('hidden');
+    }
+
+    // Spara redigerad spelare
+    function saveEditedPlayer(event) {
+      event.preventDefault();
+      const id = document.getElementById('edit-player-id').value;
+      const firstName = document.getElementById('edit-firstname').value.trim();
+      const lastName = document.getElementById('edit-lastname').value.trim();
+      const email = document.getElementById('edit-email').value.trim();
+
+      const players = getPlayers();
+      const player = players.find(p => p.id === id);
+      if (player) {
+        player.firstName = firstName;
+        player.lastName = lastName;
+        player.email = email;
+        delete player.name;
+        savePlayers(players);
+      }
+
+      closeEditModal();
+      renderAdminLists();
+    }
+
+    // Radera skapad spelare
+    function deletePlayer(id) {
+      if (!confirm('Vill du radera denna spelare från databasen?')) return;
+      const players = getPlayers().filter(p => p.id !== id);
+      savePlayers(players);
+      renderAdminLists();
+    }
+
+    // Hämta e-postlista baserat på val
+    function getSelectedEmails() {
+      const target = document.getElementById('email-recipients').value;
+      const players = getPlayers();
+      const pending = getRegistrations();
+      let list = [];
+
+      if (target === 'players' || target === 'all') {
+        list = list.concat(players.map(p => p.email));
+      }
+      if (target === 'pending' || target === 'all') {
+        list = list.concat(pending.map(r => r.email));
+      }
+      // Ta bort tomma värden och dubbletter
+      return [...new Set(list.filter(Boolean))];
+    }
+
+    // Skicka massutskick (öppnar e-postprogrammet med BCC)
+    function handleSendBulkEmail(event) {
+      event.preventDefault();
+      const emails = getSelectedEmails();
+      const fb = document.getElementById('email-feedback');
+
+      if (emails.length === 0) {
+        fb.textContent = 'Inga mottagare hittades i den valda listan.';
+        fb.className = 'text-xs text-amber-400 mt-1';
+        return;
+      }
+
+      const subject = document.getElementById('email-subject').value.trim();
+      const body = document.getElementById('email-body').value.trim();
+
+      const mailtoLink = `mailto:?bcc=${encodeURIComponent(emails.join(','))}&subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      window.location.href = mailtoLink;
+
+      fb.textContent = `✓ Öppnade e-postprogrammet med ${emails.length} mottagare i BCC.`;
+      fb.className = 'text-xs text-emerald-400 mt-1';
+    }
+
+    // Kopiera alla valda e-postadresser
+    function copyEmailList() {
+      const emails = getSelectedEmails();
+      const fb = document.getElementById('email-feedback');
+
+      if (emails.length === 0) {
+        fb.textContent = 'Inga e-postadresser att kopiera.';
+        fb.className = 'text-xs text-amber-400 mt-1';
+        return;
+      }
+
+      navigator.clipboard.writeText(emails.join(', ')).then(() => {
+        fb.textContent = `✓ Kopierade ${emails.length} e-postadresser till urklipp.`;
+        fb.className = 'text-xs text-emerald-400 mt-1';
+      });
     }
 
     // Rendera adminlistorna
@@ -448,7 +700,7 @@
         pendingContainer.innerHTML = registrations.map(reg => `
           <div class="bg-slate-950 border ${reg.paid ? 'border-emerald-500/40' : 'border-slate-800'} rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
-              <p class="font-bold text-white text-base">${escapeHtml(reg.name)}</p>
+              <p class="font-bold text-white text-base">${escapeHtml(getFullName(reg))}</p>
               <p class="text-sm text-slate-400">${escapeHtml(reg.email)} • <span class="text-xs text-slate-500">Anmäld ${reg.createdAt}</span></p>
             </div>
             
@@ -476,14 +728,20 @@
         createdContainer.innerHTML = `<p class="text-sm text-slate-500 italic bg-slate-950/50 border border-slate-800 rounded-lg p-4 text-center">Inga skapade spelare ännu.</p>`;
       } else {
         createdContainer.innerHTML = players.map(p => `
-          <div class="bg-slate-950 border border-emerald-900/40 rounded-lg px-4 py-3 flex items-center justify-between">
+          <div class="bg-slate-950 border border-emerald-900/40 rounded-lg px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <span class="font-bold text-white">${escapeHtml(p.name)}</span>
+              <span class="font-bold text-white">${escapeHtml(getFullName(p))}</span>
               <span class="text-sm text-slate-400 ml-2">(${escapeHtml(p.email)})</span>
+              <span class="block sm:inline-block sm:ml-2 text-xs text-emerald-400/80">${escapeHtml(p.paidAt || '')}</span>
             </div>
-            <span class="text-xs text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1 rounded-full">
-              ✓ Skapad ${p.paidAt}
-            </span>
+            <div class="flex items-center gap-2">
+              <button onclick="openEditModal('${p.id}')" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-md border border-slate-700 transition">
+                ✏️ Redigera
+              </button>
+              <button onclick="deletePlayer('${p.id}')" class="text-xs bg-slate-800 hover:bg-red-950 text-red-400 px-3 py-1.5 rounded-md border border-slate-700 hover:border-red-500/40 transition">
+                🗑️ Radera
+              </button>
+            </div>
           </div>
         `).join('');
       }
@@ -495,7 +753,6 @@
       return div.innerHTML;
     }
 
-    // Initiera QR-kod vid laddning
     updateSwishQR();
   </script>
 
