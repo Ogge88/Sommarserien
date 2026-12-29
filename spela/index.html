@@ -33,7 +33,6 @@
       overflow: hidden;
     }
 
-    /* Wrapper för att se bra ut på både mobil och desktop */
     .app-container {
       width: 100%;
       max-width: 480px;
@@ -176,10 +175,8 @@
       overflow: hidden;
       text-overflow: ellipsis;
       padding: 0 6px;
+      text-align: center;
     }
-
-    .header-name.left { text-align: center; }
-    .header-name.right { text-align: center; }
 
     .header-legs {
       font-size: 24px;
@@ -188,7 +185,6 @@
       letter-spacing: 1px;
     }
 
-    /* Tabellhuvud */
     .table-header {
       display: grid;
       grid-template-columns: 1fr 1.2fr 0.75fr 1fr 1.2fr;
@@ -207,7 +203,6 @@
     }
     .table-header > div:last-child { border-right: none; }
 
-    /* Scrollbar poängtabell */
     .scores-scroll {
       flex: 1;
       overflow-y: auto;
@@ -251,6 +246,10 @@
       font-weight: 800;
     }
 
+    .cell-scored.can-swap-starter {
+      cursor: pointer;
+    }
+
     .cell-togo {
       background: var(--white);
       color: var(--text-dark);
@@ -265,7 +264,6 @@
       font-weight: 600;
     }
 
-    /* Stora siffror (501 / 501) */
     .big-scores {
       background: var(--navy);
       display: grid;
@@ -292,7 +290,6 @@
       color: var(--navy);
     }
 
-    /* Felmeddelande-rad */
     .error-banner {
       background: var(--danger);
       color: var(--white);
@@ -304,7 +301,6 @@
       flex-shrink: 0;
     }
 
-    /* Mellanmeny (New / Undo / Stats / ...) */
     .action-bar {
       background: var(--navy);
       display: grid;
@@ -327,7 +323,6 @@
       opacity: 0.7;
     }
 
-    /* Numpad */
     .numpad {
       background: var(--navy-dark);
       display: grid;
@@ -359,7 +354,7 @@
       font-weight: 700;
     }
 
-    /* === MODAL (Scoring, Stats, Vinnare) === */
+    /* === MODAL === */
     .modal-overlay {
       position: absolute;
       inset: 0;
@@ -393,6 +388,13 @@
       color: #4b5563;
     }
 
+    .checkout-darts-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
     .modal-btn {
       width: 100%;
       padding: 14px;
@@ -402,6 +404,11 @@
       font-size: 18px;
       font-weight: 700;
       cursor: pointer;
+    }
+
+    .checkout-darts-grid .modal-btn {
+      margin-bottom: 0;
+      font-size: 22px;
     }
 
     .modal-btn.primary {
@@ -485,9 +492,9 @@
     <!-- MATCH SKÄRM -->
     <div id="matchScreen" class="match-screen">
       <div class="header-bar">
-        <div id="headerP1" class="header-name left">* Player 1</div>
+        <div id="headerP1" class="header-name">* Player 1</div>
         <div id="headerLegs" class="header-legs">0 - 0</div>
-        <div id="headerP2" class="header-name right">Player 2</div>
+        <div id="headerP2" class="header-name">Player 2</div>
       </div>
 
       <div class="table-header">
@@ -527,6 +534,20 @@
         <button onclick="pressBackspace()">⌫</button>
         <button onclick="pressKey('0')">0</button>
         <button class="btn-enter" onclick="submitScore()">Enter</button>
+      </div>
+    </div>
+
+    <!-- MODAL: UTGÅNG (HUR MÅNGA PILAR) -->
+    <div id="checkoutModal" class="modal-overlay">
+      <div class="modal-card">
+        <h2>Hur många pilar</h2>
+        <p id="checkoutInfo">Utgång på sista vändan</p>
+        <div class="checkout-darts-grid">
+          <button class="modal-btn amber" onclick="confirmCheckout(1)">1</button>
+          <button class="modal-btn amber" onclick="confirmCheckout(2)">2</button>
+          <button class="modal-btn amber" onclick="confirmCheckout(3)">3</button>
+        </div>
+        <button class="modal-btn secondary" onclick="cancelCheckout()">Avbryt</button>
       </div>
     </div>
 
@@ -571,9 +592,10 @@
   </div>
 
   <script>
-    // Omöjliga 3-pilspoäng (0-180)
     const BOGEY_SCORES = new Set([163, 166, 169, 172, 173, 175, 176, 178, 179]);
-    const MAX_ROUNDS_39 = 13; // 13 * 3 = 39 pilar
+    const MAX_ROUNDS_39 = 13;
+
+    let pendingCheckout = null;
 
     let state = {
       names: ['Player 1', 'Player 2'],
@@ -581,16 +603,16 @@
       legsToWin: 2,
       use39Limit: true,
       legs: [0, 0],
-      starter: 0, // Vem som startar nuvarande leg
+      starter: 0,
+      legStarter: 0, // Vem som faktiskt kastade första pilen i nuvarande leg
       currentPlayer: 0,
-      rounds: [[], []], // rounds[playerIndex] = array med poäng
+      rounds: [[], []],
       currentInput: '',
-      // Matchstatistik
       stats: [
         { totalScored: 0, totalDarts: 0, highScore: 0 },
         { totalScored: 0, totalDarts: 0, highScore: 0 }
       ],
-      history: [] // För Ångra-knapp
+      history: []
     };
 
     function startMatch() {
@@ -599,6 +621,7 @@
       const bestOf = parseInt(document.getElementById('bestOfSelect').value, 10);
       const use39Limit = document.getElementById('dartLimitToggle').checked;
 
+      pendingCheckout = null;
       state = {
         names: [p1, p2],
         bestOf: bestOf,
@@ -606,6 +629,7 @@
         use39Limit: use39Limit,
         legs: [0, 0],
         starter: 0,
+        legStarter: 0,
         currentPlayer: 0,
         rounds: [[], []],
         currentInput: '',
@@ -627,9 +651,23 @@
     }
 
     function openNewMatch() {
+      pendingCheckout = null;
       closeAllModals();
       document.getElementById('matchScreen').style.display = 'none';
       document.getElementById('setupScreen').style.display = 'flex';
+    }
+
+    function canSwapStarter() {
+      return state.rounds[0].length === 0 && state.rounds[1].length === 0;
+    }
+
+    function swapStarter() {
+      if (!canSwapStarter()) return;
+      const next = state.currentPlayer === 0 ? 1 : 0;
+      state.currentPlayer = next;
+      state.legStarter = next;
+      state.currentInput = '';
+      render();
     }
 
     function getRemaining(pIndex) {
@@ -647,6 +685,7 @@
     }
 
     function pressKey(digit) {
+      if (pendingCheckout) return;
       if (state.currentInput.length >= 3) return;
       if (state.currentInput === '0' && digit === '0') return;
       if (state.currentInput === '0') {
@@ -658,6 +697,7 @@
     }
 
     function pressBackspace() {
+      if (pendingCheckout) return;
       if (state.currentInput.length > 0) {
         state.currentInput = state.currentInput.slice(0, -1);
         render();
@@ -667,13 +707,13 @@
     }
 
     function submitScore() {
+      if (pendingCheckout) return;
       if (state.currentInput === '') return;
 
       const score = parseInt(state.currentInput, 10);
       const p = state.currentPlayer;
       const rem = getRemaining(p);
 
-      // Kontrollera 0–180 och omöjliga poäng
       if (isNaN(score) || score < 0 || score > 180 || BOGEY_SCORES.has(score)) {
         showError(`Ogiltig poäng (${score}). Kan inte slås på 3 pilar.`);
         state.currentInput = '';
@@ -681,7 +721,6 @@
         return;
       }
 
-      // Kontrollera bust / omöjlig rest
       const nextRem = rem - score;
       if (nextRem < 0 || nextRem === 1) {
         showError(`Bust! Du kan inte lämna ${nextRem} kvar.`);
@@ -690,14 +729,26 @@
         return;
       }
 
-      // Spara historik för Ångra
+      // Vid utgång: be om antal pilar innan kastet låses och leget avgörs
+      if (nextRem === 0) {
+        pendingCheckout = {
+          player: p,
+          score: score,
+          inputBackup: state.currentInput
+        };
+        document.getElementById('checkoutInfo').textContent =
+          `${state.names[p]} gick ut på ${score}. Hur många pilar?`;
+        document.getElementById('checkoutModal').style.display = 'flex';
+        return;
+      }
+
       state.history.push(JSON.parse(JSON.stringify({
         currentPlayer: state.currentPlayer,
+        legStarter: state.legStarter,
         rounds: state.rounds,
         stats: state.stats
       })));
 
-      // Lägg till kastet
       state.rounds[p].push(score);
       state.stats[p].totalScored += score;
       state.stats[p].totalDarts += 3;
@@ -706,14 +757,6 @@
       }
       state.currentInput = '';
 
-      // Vinst på 0 kvar
-      if (nextRem === 0) {
-        render();
-        setTimeout(() => awardLeg(p), 200);
-        return;
-      }
-
-      // Kolla 39 pilars gräns (när båda spelarna har 13 rundor = 39 pilar)
       if (
         state.use39Limit &&
         state.rounds[0].length === MAX_ROUNDS_39 &&
@@ -724,15 +767,52 @@
         return;
       }
 
-      // Byt spelare
       state.currentPlayer = p === 0 ? 1 : 0;
       render();
     }
 
+    function cancelCheckout() {
+      if (!pendingCheckout) return;
+      state.currentInput = pendingCheckout.inputBackup;
+      pendingCheckout = null;
+      closeModal('checkoutModal');
+      render();
+    }
+
+    function confirmCheckout(dartsUsed) {
+      if (!pendingCheckout) return;
+      const { player: p, score } = pendingCheckout;
+      pendingCheckout = null;
+      closeModal('checkoutModal');
+
+      state.history.push(JSON.parse(JSON.stringify({
+        currentPlayer: state.currentPlayer,
+        legStarter: state.legStarter,
+        rounds: state.rounds,
+        stats: state.stats
+      })));
+
+      state.rounds[p].push(score);
+      state.stats[p].totalScored += score;
+      state.stats[p].totalDarts += dartsUsed;
+      if (score > state.stats[p].highScore) {
+        state.stats[p].highScore = score;
+      }
+      state.currentInput = '';
+
+      render();
+      setTimeout(() => awardLeg(p), 120);
+    }
+
     function undoLastThrow() {
+      if (pendingCheckout) {
+        cancelCheckout();
+        return;
+      }
       if (state.history.length === 0) return;
       const prev = state.history.pop();
       state.currentPlayer = prev.currentPlayer;
+      state.legStarter = prev.legStarter;
       state.rounds = prev.rounds;
       state.stats = prev.stats;
       state.currentInput = '';
@@ -747,9 +827,9 @@
 
     function awardLeg(winnerIdx) {
       closeAllModals();
+      pendingCheckout = null;
       state.legs[winnerIdx] += 1;
 
-      // Kontrollera om matchen är vunnen
       if (state.legs[winnerIdx] >= state.legsToWin) {
         document.getElementById('winnerTitle').textContent = `🏆 ${state.names[winnerIdx]} vann!`;
         document.getElementById('winnerSubtitle').textContent = `Slutresultat: ${state.legs[0]} - ${state.legs[1]}`;
@@ -758,9 +838,11 @@
         return;
       }
 
-      // Starta nästa leg
-      state.starter = state.starter === 0 ? 1 : 0;
-      state.currentPlayer = state.starter;
+      // Nästa leg startar av den andra spelaren än den som började detta leg
+      const nextStarter = state.legStarter === 0 ? 1 : 0;
+      state.starter = nextStarter;
+      state.legStarter = nextStarter;
+      state.currentPlayer = nextStarter;
       state.rounds = [[], []];
       state.currentInput = '';
       state.history = [];
@@ -800,14 +882,12 @@
     }
 
     function render() {
-      // Header
-      const star0 = state.starter === 0 ? '* ' : '';
-      const star1 = state.starter === 1 ? '* ' : '';
+      const star0 = state.legStarter === 0 ? '* ' : '';
+      const star1 = state.legStarter === 1 ? '* ' : '';
       document.getElementById('headerP1').textContent = star0 + state.names[0];
       document.getElementById('headerP2').textContent = star1 + state.names[1];
       document.getElementById('headerLegs').textContent = `${state.legs[0]} - ${state.legs[1]}`;
 
-      // Stora poängrutor
       const rem0 = getRemaining(0);
       const rem1 = getRemaining(1);
       const bigP1 = document.getElementById('bigP1');
@@ -817,13 +897,8 @@
       bigP1.classList.toggle('active', state.currentPlayer === 0);
       bigP2.classList.toggle('active', state.currentPlayer === 1);
 
-      // Bygg tabellrader
       const scroll = document.getElementById('scoresScroll');
-      const maxRounds = Math.max(
-        state.rounds[0].length,
-        state.rounds[1].length,
-        4 // Visa alltid minst 4 rader (3, 6, 9, 12) som i designen
-      );
+      const allowSwap = canSwapStarter();
 
       let html = `
         <div class="score-row">
@@ -838,6 +913,11 @@
       let running0 = 501;
       let running1 = 501;
 
+      const maxRounds = Math.max(
+        state.rounds[0].length,
+        state.rounds[1].length,
+        4
+      );
       const rowCount = Math.max(
         maxRounds,
         state.currentPlayer === 0 ? state.rounds[0].length + 1 : state.rounds[1].length + 1
@@ -859,12 +939,15 @@
         const d0 = has0 ? s0 : (isActive0 ? state.currentInput : '');
         const d1 = has1 ? s1 : (isActive1 ? state.currentInput : '');
 
+        const swapAttr0 = isActive0 && allowSwap ? 'onclick="swapStarter()" title="Tryck för att byta startspelare"' : '';
+        const swapAttr1 = isActive1 && allowSwap ? 'onclick="swapStarter()" title="Tryck för att byta startspelare"' : '';
+
         html += `
           <div class="score-row">
-            <div class="cell-scored ${isActive0 ? 'active-input' : ''}">${d0}</div>
+            <div class="cell-scored ${isActive0 ? 'active-input' : ''} ${isActive0 && allowSwap ? 'can-swap-starter' : ''}" ${swapAttr0}>${d0}</div>
             <div class="cell-togo">${has0 ? running0 : ''}</div>
             <div class="cell-darts">${(i + 1) * 3}</div>
-            <div class="cell-scored ${isActive1 ? 'active-input' : ''}">${d1}</div>
+            <div class="cell-scored ${isActive1 ? 'active-input' : ''} ${isActive1 && allowSwap ? 'can-swap-starter' : ''}" ${swapAttr1}>${d1}</div>
             <div class="cell-togo">${has1 ? running1 : ''}</div>
           </div>
         `;
