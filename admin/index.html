@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin – Medlemsregister | Torslanda Dartklubb</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            slate: {
+              950: '#040914',
+              900: '#091528',
+              800: '#122642',
+            },
+            sky: {
+              300: '#7dd3fc',
+              400: '#38bdf8',
+              500: '#0ea5e9',
+              600: '#0284c7',
+            },
+            amber: {
+              300: '#fcd34d',
+              400: '#f59e0b',
+              500: '#d97706',
+            },
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen px-4 py-8">
+  <div class="max-w-6xl mx-auto space-y-6">
+
+    <!-- HEADER -->
+    <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-slate-900 border border-slate-800 rounded-3xl p-6">
+      <div class="flex items-center gap-4">
+        <img
+          src="../TDKpilar%20%281%29.svg"
+          alt="Torslanda Dartklubb"
+          class="h-12 w-auto object-contain"
+          onerror="this.style.display='none'"
+        >
+        <div>
+          <h1 class="text-2xl font-extrabold text-white">Medlemsadmin</h1>
+          <p class="text-sm text-slate-400">Torslanda Dartklubb • Ansökningar &amp; medlemsregister</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <a
+          href="../"
+          class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-bold text-slate-200 transition"
+        >
+          ← Startsidan
+        </a>
+        <button
+          id="logoutBtn"
+          type="button"
+          onclick="signOut()"
+          class="hidden px-4 py-2.5 rounded-xl bg-red-950/70 hover:bg-red-900 border border-red-800 text-sm font-bold text-red-200 transition"
+        >
+          Logga ut
+        </button>
+      </div>
+    </header>
+
+    <!-- INLOGGNING -->
+    <section id="loginSection" class="max-w-md mx-auto bg-slate-900 border border-slate-800 rounded-3xl p-7 space-y-5 shadow-2xl">
+      <div class="text-center space-y-1">
+        <h2 class="text-xl font-extrabold text-white">Admininloggning</h2>
+        <p class="text-sm text-slate-400">Logga in med ditt adminkonto i Supabase.</p>
+      </div>
+
+      <form id="loginForm" class="space-y-4" onsubmit="signIn(event)">
+        <div>
+          <label for="loginEmail" class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">
+            E-postadress
+          </label>
+          <input
+            id="loginEmail"
+            type="email"
+            required
+            class="w-full px-4 py-3 rounded-xl bg-slate-800 border border-slate-700 text-white focus:outline-none focus:border-sky-400"
+          >
+        </div>
+
+        <div>
+          <label for="loginPassword" class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">
+            Lösenord
+          </label>
+          <input
+            id="loginPassword"
+            type="password"
+            required
+            class="w-full px-4 py-3 rounded-xl bg-slate-800 border border-slate-700 text-white focus:outline-none focus:border-sky-400"
+          >
+        </div>
+
+        <div id="loginError" class="hidden text-sm text-red-300 bg-red-950/60 border border-red-800 rounded-xl p-3"></div>
+
+        <button
+          id="loginBtn"
+          type="submit"
+          class="w-full py-3.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-base transition"
+        >
+          Logga in
+        </button>
+      </form>
+    </section>
+
+    <!-- DASHBOARD -->
+    <main id="dashboardSection" class="hidden space-y-6">
+
+      <!-- NYCKELTAL -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+          <div class="text-xs font-bold uppercase tracking-wider text-amber-300">Väntar på godkännande</div>
+          <div id="pendingCount" class="text-3xl font-black text-white mt-1">0</div>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+          <div class="text-xs font-bold uppercase tracking-wider text-emerald-400">Godkända medlemmar</div>
+          <div id="approvedCount" class="text-3xl font-black text-white mt-1">0</div>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between gap-3">
+          <div class="text-xs font-bold uppercase tracking-wider text-sky-400">Kalkylark / Excel</div>
+          <button
+            type="button"
+            onclick="exportMembersCsv()"
+            class="w-full py-2.5 px-4 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-sm transition"
+          >
+            Exportera medlemsregister (.csv)
+          </button>
+        </div>
+      </div>
+
+      <!-- MANUELL REGISTRERING -->
+      <section class="bg-slate-900 border border-slate-800 rounded-3xl p-6 space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-extrabold text-white">Lägg till medlem manuellt</h2>
+            <p class="text-xs text-slate-400">Läggs direkt in som godkänd i medlemsregistret.</p>
+          </div>
+        </div>
+
+        <form id="manualMemberForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3" onsubmit="addManualMember(event)">
+          <input
+            id="manualFirstName"
+            type="text"
+            required
+            placeholder="Förnamn"
+            class="px-4 py-3 rounded-xl bg-slate-800 border border-slate-700 text-white placeholder-slate-400 focus:outline-none focus:border-sky-400"
+          >
+          <input
+            id="manualLastName"
+            type="text"
+            required
+            placeholder="Efternamn"
+            class="px-4 py-3 rounded-xl bg-slate-800 border border-slate-700 text-white placeholder-slate-400 focus:outline-none focus:border-sky-400"
+          >
+          <input
+            id="manualPhone"
+            type="tel"
+            required
+            placeholder="Telefonnummer"
+            class="px-4 py-3 rounded-xl bg-slate-800 border border-slate-700 text-white placeholder-slate-400 focus:outline-none focus:border-sky-400"
+          >
+          <input
+            id="manualEmail"
+            type="email"
+            required
+            placeholder="E-postadress"
+            class="px-4 py-3 rounded-xl bg-slate-800 border border-slate-700 text-white placeholder-slate-400 focus:outline-none focus:border-sky-400"
+          >
+          <button
+            type="submit"
+            class="py-3 px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold transition"
+          >
+            + Spara medlem
+          </button>
+        </form>
+        <div id="adminFeedback" class="hidden text-sm rounded-xl p-3"></div>
+      </section>
+
+      <!-- VÄNTANDE ANSÖKNINGAR -->
+      <section class="bg-slate-900 border border-slate-800 rounded-3xl p-6 space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-lg font-extrabold text-white">Väntande ansökningar (Swish 500 kr)</h2>
+          <button
+            type="button"
+            onclick="loadMembers()"
+            class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200"
+          >
+            Uppdatera
+          </button>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm border-collapse">
+            <thead>
+              <tr class="border-b border-slate-800 text-xs uppercase tracking-wider text-slate-400">
+                <th class="py-3 px-3">Förnamn</th>
+                <th class="py-3 px-3">Efternamn</th>
+                <th class="py-3 px-3">Telefon</th>
+                <th class="py-3 px-3">E-post</th>
+                <th class="py-3 px-3">Status</th>
+                <th class="py-3 px-3 text-right">Åtgärd</th>
+              </tr>
+            </thead>
+            <tbody id="pendingTableBody" class="divide-y divide-slate-800/80"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- MEDLEMSREGISTER -->
+      <section class="bg-slate-900 border border-slate-800 rounded-3xl p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <h2 class="text-lg font-extrabold text-white">Medlemsregister</h2>
+          <input
+            id="searchInput"
+            type="search"
+            oninput="renderApprovedTable()"
+            placeholder="Sök namn, telefon eller e-post..."
+            class="w-full sm:w-72 px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-sky-400"
+          >
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm border-collapse">
+            <thead>
+              <tr class="border-b border-slate-800 text-xs uppercase tracking-wider text-slate-400">
+                <th class="py-3 px-3">Förnamn</th>
+                <th class="py-3 px-3">Efternamn</th>
+                <th class="py-3 px-3">Telefon</th>
+                <th class="py-3 px-3">E-post</th>
+                <th class="py-3 px-3">Källa</th>
+                <th class="py-3 px-3 text-right">Åtgärd</th>
+              </tr>
+            </thead>
+            <tbody id="approvedTableBody" class="divide-y divide-slate-800/80"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL: REDIGERA MEDLEM -->
+  <div id="editModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 p-4">
+    <div class="w-full max-w-md bg-slate-900 border border-slate-700 rounded-3xl p-6 space-y-4">
+      <h3 class="text-xl font-extrabold text-white">Redigera medlem</h3>
+      <form id="editMemberForm" class="space-y-3" onsubmit="saveMemberEdit(event)">
+        <input id="editId" type="hidden">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-300 mb-1">Förnamn</label>
+            <input id="editFirstName" type="text" required class="w-full px-3 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white">
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-300 mb-1">Efternamn</label>
+            <input id="editLastName" type="text" required class="w-full px-3 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white">
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-300 mb-1">Telefon</label>
+          <input id="editPhone" type="tel" required class="w-full px-3 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white">
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-300 mb-1">E-post</label>
+          <input id="editEmail" type="email" required class="w-full px-3 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white">
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeEditModal()" class="px-4 py-2.5 rounded-xl bg-slate-800 text-slate-200 font-bold">Avbryt</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-amber-400 text-slate-950 font-extrabold">Spara</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'https://oeulqmuxtyvscebxyruw.supabase.co';
+    const SUPABASE_ANON_KEY = 'KLISTRA_IN_DIN_PUBLISHABLE_KEY_HÄR';
+
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    let allMembers = [];
+
+    function splitFullName(fullName) {
+      const parts = (fullName || '').trim().split(/\s+/).filter(Boolean);
+      if (parts.length === 0) return { firstName: '', lastName: '' };
+      if (parts.length === 1) return { firstName: parts[0], lastName: '' };
+      return {
+        firstName: parts.slice(0, -1).join(' '),
+        lastName: parts[parts.length - 1]
+      };
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showFeedback(msg, isError = false) {
+      const el = document.getElementById('adminFeedback');
+      el.textContent = msg;
+      el.className = isError
+        ? 'text-sm rounded-xl p-3 bg-red-950/70 border border-red-800 text-red-200'
+        : 'text-sm rounded-xl p-3 bg-emerald-950/70 border border-emerald-800 text-emerald-200';
+      el.classList.remove('hidden');
+      setTimeout(() => el.classList.add('hidden'), 3500);
+    }
+
+    async function checkSession() {
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      if (!session) {
+        showLogin();
+        return;
+      }
+
+      const { data: adminRow, error } = await supabaseClient
+        .from('admin_users')
+        .select('user_id')
+        .eq('user_id', session.user.id)
+        .maybeSingle();
+
+      if (error || !adminRow) {
+        await supabaseClient.auth.signOut();
+        showLogin('Kontot saknar adminbehörighet i admin_users.');
+        return;
+      }
+
+      showDashboard();
+      await loadMembers();
+    }
+
+    function showLogin(errorMsg = '') {
+      document.getElementById('loginSection').classList.remove('hidden');
+      document.getElementById('dashboardSection').classList.add('hidden');
+      document.getElementById('logoutBtn').classList.add('hidden');
+      const errEl = document.getElementById('loginError');
+      if (errorMsg) {
+        errEl.textContent = errorMsg;
+        errEl.classList.remove('hidden');
+      } else {
+        errEl.classList.add('hidden');
+      }
+    }
+
+    function showDashboard() {
+      document.getElementById('loginSection').classList.add('hidden');
+      document.getElementById('dashboardSection').classList.remove('hidden');
+      document.getElementById('logoutBtn').classList.remove('hidden');
+    }
+
+    async function signIn(e) {
+      e.preventDefault();
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      const errEl = document.getElementById('loginError');
+      const btn = document.getElementById('loginBtn');
+
+      errEl.classList.add('hidden');
+      btn.disabled = true;
+      btn.textContent = 'Loggar in...';
+
+      const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+
+      btn.disabled = false;
+      btn.textContent = 'Logga in';
+
+      if (error) {
+        errEl.textContent = 'Fel e-postadress eller lösenord.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      await checkSession();
+    }
+
+    async function signOut() {
+      await supabaseClient.auth.signOut();
+      showLogin();
+    }
+
+    async function loadMembers() {
+      const { data, error } = await supabaseClient
+        .from('members')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      if (error) {
+        showFeedback('Kunde inte hämta medlemmar från databasen.', true);
+        return;
+      }
+
+      allMembers = data || [];
+      const pending = allMembers.filter(m => m.status === 'pending');
+      const approved = allMembers.filter(m => m.status === 'approved');
+
+      document.getElementById('pendingCount').textContent = pending.length;
+      document.getElementById('approvedCount').textContent = approved.length;
+
+      renderPendingTable(pending);
+      renderApprovedTable();
+    }
+
+    function renderPendingTable(pending) {
+      const tbody = document.getElementById('pendingTableBody');
+      if (pending.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="py-6 px-3 text-center text-slate-400">Inga väntande ansökningar just nu.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = pending.map(m => {
+        const { firstName, lastName } = splitFullName(m.full_name);
+        return `
+          <tr>
+            <td class="py-3 px-3 font-semibold text-white">${escapeHtml(firstName)}</td>
+            <td class="py-3 px-3 font-semibold text-white">${escapeHtml(lastName)}</td>
+            <td class="py-3 px-3 text-slate-200">${escapeHtml(m.phone)}</td>
+            <td class="py-3 px-3 text-slate-200">${escapeHtml(m.email)}</td>
+            <td class="py-3 px-3">
+              <span class="inline-flex px-2.5 py-1 rounded-full text-xs font-bold bg-amber-400/20 text-amber-300 border border-amber-400/40">
+                Väntar (${m.fee_amount || 500} kr)
+              </span>
+            </td>
+            <td class="py-3 px-3 text-right space-x-2 whitespace-nowrap">
+              <button
+                type="button"
+                onclick="setMemberStatus('${m.id}', 'approved')"
+                class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs"
+              >
+                Godkänn
+              </button>
+              <button
+                type="button"
+                onclick="setMemberStatus('${m.id}', 'rejected')"
+                class="px-3 py-1.5 rounded-lg bg-red-950 hover:bg-red-900 border border-red-700 text-red-200 font-bold text-xs"
+              >
+                Neka
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderApprovedTable() {
+      const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+      const approved = allMembers.filter(m => {
+        if (m.status !== 'approved') return false;
+        if (!q) return true;
+        return (
+          (m.full_name || '').toLowerCase().includes(q) ||
+          (m.phone || '').toLowerCase().includes(q) ||
+          (m.email || '').toLowerCase().includes(q)
+        );
+      });
+
+      const tbody = document.getElementById('approvedTableBody');
+      if (approved.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="py-6 px-3 text-center text-slate-400">Inga godkända medlemmar matchar sökningen.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = approved.map(m => {
+        const { firstName, lastName } = splitFullName(m.full_name);
+        const sourceLabel = m.source === 'manual_admin' ? 'Manuell' : 'Swish';
+        return `
+          <tr>
+            <td class="py-3 px-3 font-semibold text-white">${escapeHtml(firstName)}</td>
+            <td class="py-3 px-3 font-semibold text-white">${escapeHtml(lastName)}</td>
+            <td class="py-3 px-3 text-slate-200">${escapeHtml(m.phone)}</td>
+            <td class="py-3 px-3 text-slate-200">${escapeHtml(m.email)}</td>
+            <td class="py-3 px-3 text-xs text-slate-400">${sourceLabel}</td>
+            <td class="py-3 px-3 text-right space-x-2 whitespace-nowrap">
+              <button
+                type="button"
+                onclick="openEditModal('${m.id}')"
+                class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 font-bold text-xs"
+              >
+                Ändra
+              </button>
+              <button
+                type="button"
+                onclick="deleteMember('${m.id}')"
+                class="px-3 py-1.5 rounded-lg bg-red-950/70 hover:bg-red-900 border border-red-800 text-red-200 font-bold text-xs"
+              >
+                Ta bort
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function setMemberStatus(id, status) {
+      const payload = {
+        status,
+        approved_at: status === 'approved' ? new Date().toISOString() : null
+      };
+      const { error } = await supabaseClient.from('members').update(payload).eq('id', id);
+      if (error) {
+        showFeedback('Kunde inte uppdatera status.', true);
+        return;
+      }
+      showFeedback(status === 'approved' ? 'Medlem godkänd och tillagd i registret.' : 'Ansökan nekad.');
+      await loadMembers();
+    }
+
+    async function addManualMember(e) {
+      e.preventDefault();
+      const firstName = document.getElementById('manualFirstName').value.trim();
+      const lastName = document.getElementById('manualLastName').value.trim();
+      const phone = document.getElementById('manualPhone').value.trim();
+      const email = document.getElementById('manualEmail').value.trim();
+
+      const { error } = await supabaseClient.from('members').insert({
+        full_name: `${firstName} ${lastName}`.trim(),
+        phone,
+        email,
+        fee_amount: 500,
+        payment_confirmed: true,
+        status: 'approved',
+        source: 'manual_admin',
+        approved_at: new Date().toISOString()
+      });
+
+      if (error) {
+        showFeedback('Kunde inte lägga till medlem manuellt.', true);
+        return;
+      }
+
+      document.getElementById('manualMemberForm').reset();
+      showFeedback('Medlem tillagd i registret.');
+      await loadMembers();
+    }
+
+    function openEditModal(id) {
+      const member = allMembers.find(m => m.id === id);
+      if (!member) return;
+      const { firstName, lastName } = splitFullName(member.full_name);
+
+      document.getElementById('editId').value = member.id;
+      document.getElementById('editFirstName').value = firstName;
+      document.getElementById('editLastName').value = lastName;
+      document.getElementById('editPhone').value = member.phone || '';
+      document.getElementById('editEmail').value = member.email || '';
+
+      const modal = document.getElementById('editModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeEditModal() {
+      const modal = document.getElementById('editModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    async function saveMemberEdit(e) {
+      e.preventDefault();
+      const id = document.getElementById('editId').value;
+      const firstName = document.getElementById('editFirstName').value.trim();
+      const lastName = document.getElementById('editLastName').value.trim();
+      const phone = document.getElementById('editPhone').value.trim();
+      const email = document.getElementById('editEmail').value.trim();
+
+      const { error } = await supabaseClient
+        .from('members')
+        .update({
+          full_name: `${firstName} ${lastName}`.trim(),
+          phone,
+          email
+        })
+        .eq('id', id);
+
+      if (error) {
+        showFeedback('Kunde inte spara ändringarna.', true);
+        return;
+      }
+
+      closeEditModal();
+      showFeedback('Medlem uppdaterad.');
+      await loadMembers();
+    }
+
+    async function deleteMember(id) {
+      if (!confirm('Vill du ta bort medlemmen permanent från registret?')) return;
+      const { error } = await supabaseClient.from('members').delete().eq('id', id);
+      if (error) {
+        showFeedback('Kunde inte ta bort medlemmen.', true);
+        return;
+      }
+      showFeedback('Medlem borttagen.');
+      await loadMembers();
+    }
+
+    function exportMembersCsv() {
+      const approved = allMembers.filter(m => m.status === 'approved');
+      const headers = ['Förnamn', 'Efternamn', 'Telefon', 'E-post', 'Avgift (kr)', 'Status', 'Källa', 'Datum'];
+
+      const rows = approved.map(m => {
+        const { firstName, lastName } = splitFullName(m.full_name);
+        const dateStr = (m.approved_at || m.created_at || '').slice(0, 10);
+        return [
+          firstName,
+          lastName,
+          m.phone || '',
+          m.email || '',
+          m.fee_amount || 500,
+          'Godkänd',
+          m.source === 'manual_admin' ? 'Manuell' : 'Swish',
+          dateStr
+        ];
+      });
+
+      const csvCell = (v) => `"${String(v).replace(/"/g, '""')}"`;
+      const csvContent = '\uFEFF' + [headers, ...rows].map(r => r.map(csvCell).join(';')).join('\r\n');
+
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `torslanda-dartklubb-medlemmar-${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    checkSession();
+  </script>
+</body>
+</html>
