@@ -6,15 +6,20 @@
   <title>Spela - Torslanda Dartklubb</title>
   <style>
     :root {
-      --navy: #0a1e5c;
-      --navy-dark: #071647;
-      --navy-border: #1d357e;
-      --yellow-active: #fff67a;
-      --gray-bg: #f1f2f6;
-      --gray-border: #c9cdd8;
-      --text-dark: #111827;
-      --white: #ffffff;
-      --danger: #dc2626;
+      --bg-void: #040914;
+      --bg-panel: #091528;
+      --bg-elevated: #122642;
+      --border-subtle: rgba(148, 163, 184, 0.22);
+      --border-strong: rgba(125, 211, 252, 0.35);
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --sky: #38bdf8;
+      --sky-soft: rgba(56, 189, 248, 0.16);
+      --silver: #cbd5e1;
+      --amber: #f59e0b;
+      --amber-bright: #fbbf24;
+      --amber-soft: rgba(245, 158, 11, 0.24);
+      --danger: #ef4444;
     }
 
     * {
@@ -28,127 +33,196 @@
       padding: 0;
       height: 100%;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background-color: #040914;
-      color: var(--text-dark);
+      background:
+        radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.12), transparent 55%),
+        var(--bg-void);
+      color: var(--text-main);
       overflow: hidden;
+    }
+
+    .watermark-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.05;
+      background-image: url('../TDKflygtorn%20%281%29.svg');
+      background-repeat: no-repeat;
+      background-position: center 45%;
+      background-size: min(75vw, 640px);
+      filter: brightness(0) saturate(100%) invert(78%) sepia(24%) saturate(1350%) hue-rotate(168deg) brightness(103%) contrast(96%);
     }
 
     .app-container {
       width: 100%;
-      max-width: 480px;
+      max-width: 490px;
       height: 100dvh;
       margin: 0 auto;
-      background: var(--white);
+      background: rgba(9, 21, 40, 0.96);
+      border-left: 1px solid var(--border-subtle);
+      border-right: 1px solid var(--border-subtle);
       display: flex;
       flex-direction: column;
       position: relative;
-      box-shadow: 0 0 30px rgba(0, 0, 0, 0.5);
+      z-index: 1;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.72);
     }
 
     /* === SETUP SKÄRM === */
     .setup-screen {
       flex: 1;
-      background: var(--navy);
-      color: var(--white);
-      padding: 28px 22px;
+      padding: 24px 20px;
       display: flex;
       flex-direction: column;
       justify-content: center;
-      gap: 18px;
+      gap: 14px;
       overflow-y: auto;
+    }
+
+    .setup-brand {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .setup-logo {
+      height: 54px;
+      width: auto;
+      object-fit: contain;
+      filter: brightness(0) saturate(100%) invert(86%) sepia(8%) saturate(240%) hue-rotate(175deg) brightness(98%) contrast(94%) drop-shadow(0 2px 6px rgba(0, 0, 0, 0.65));
     }
 
     .setup-screen h1 {
       margin: 0;
       font-size: 28px;
-      text-align: center;
-      letter-spacing: 0.5px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      color: #ffffff;
     }
 
     .setup-subtitle {
-      text-align: center;
-      font-size: 14px;
-      color: #cbd5e1;
-      margin-top: -12px;
+      font-size: 13px;
+      color: var(--sky);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .setup-card {
+      background: rgba(4, 9, 20, 0.75);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
     }
 
     .form-group {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 5px;
     }
 
     .form-group label {
-      font-size: 14px;
-      font-weight: 600;
-      color: #e2e8f0;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--silver);
     }
 
     .form-group input[type="text"],
     .form-group select {
-      padding: 14px 12px;
-      font-size: 17px;
-      border-radius: 10px;
-      border: 2px solid var(--navy-border);
-      background: var(--white);
-      color: var(--navy);
-      font-weight: 600;
+      padding: 12px 14px;
+      font-size: 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-elevated);
+      color: #ffffff;
+      font-weight: 700;
       user-select: text;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .form-group input[type="text"]:focus,
+    .form-group select:focus {
+      border-color: var(--sky);
+      box-shadow: 0 0 0 3px var(--sky-soft);
     }
 
     .toggle-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: var(--navy-dark);
-      padding: 14px;
-      border-radius: 10px;
-      border: 1px solid var(--navy-border);
+      gap: 12px;
+      background: rgba(18, 38, 66, 0.65);
+      padding: 13px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border-subtle);
       cursor: pointer;
     }
 
     .toggle-row span {
       font-size: 15px;
-      font-weight: 600;
+      font-weight: 700;
+      color: #ffffff;
     }
 
     .toggle-row small {
       display: block;
       font-size: 12px;
-      color: #94a3b8;
-      font-weight: 400;
+      color: var(--text-muted);
+      margin-top: 2px;
     }
 
     .toggle-row input[type="checkbox"] {
-      width: 24px;
-      height: 24px;
-      accent-color: #f59e0b;
+      width: 22px;
+      height: 22px;
+      accent-color: var(--amber);
       cursor: pointer;
+      flex-shrink: 0;
     }
 
     .btn-start {
-      margin-top: 8px;
+      margin-top: 4px;
       padding: 16px;
-      font-size: 20px;
-      font-weight: 800;
-      background: #f59e0b;
-      color: #040914;
+      font-size: 19px;
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--amber-bright), var(--amber));
+      color: var(--bg-void);
       border: none;
-      border-radius: 12px;
+      border-radius: 16px;
       cursor: pointer;
-      transition: transform 0.1s;
+      box-shadow: 0 10px 24px rgba(245, 158, 11, 0.25);
+      transition: transform 0.12s, filter 0.12s;
+    }
+
+    .btn-start:hover {
+      filter: brightness(1.05);
     }
 
     .btn-start:active {
-      transform: scale(0.98);
+      transform: translateY(1px) scale(0.99);
     }
 
     .btn-back-home {
       text-align: center;
-      color: #94a3b8;
+      color: var(--silver);
       text-decoration: none;
       font-size: 14px;
-      margin-top: 4px;
+      font-weight: 600;
+      padding: 6px;
+      border-radius: 10px;
+      transition: color 0.15s, background 0.15s;
+    }
+
+    .btn-back-home:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.05);
     }
 
     /* === MATCH SKÄRM === */
@@ -159,14 +233,15 @@
     }
 
     .header-bar {
-      background: var(--navy);
-      color: var(--white);
+      background: linear-gradient(180deg, #0c1d38 0%, var(--bg-void) 100%);
+      border-bottom: 1px solid var(--border-subtle);
+      color: #ffffff;
       display: grid;
       grid-template-columns: 1fr auto 1fr;
       align-items: center;
-      padding: 10px 8px;
-      font-weight: 700;
-      font-size: 17px;
+      padding: 10px 10px;
+      font-weight: 800;
+      font-size: 15px;
       flex-shrink: 0;
     }
 
@@ -174,52 +249,63 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      padding: 0 6px;
+      padding: 5px 8px;
+      border-radius: 999px;
       text-align: center;
+      color: var(--silver);
+    }
+
+    .header-name.starter-badge {
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--sky);
+      border: 1px solid rgba(56, 189, 248, 0.25);
     }
 
     .header-legs {
-      font-size: 24px;
-      font-weight: 800;
-      padding: 0 10px;
-      letter-spacing: 1px;
+      font-size: 22px;
+      font-weight: 900;
+      padding: 0 12px;
+      color: var(--amber-bright);
+      letter-spacing: 0.04em;
     }
 
     .table-header {
       display: grid;
-      grid-template-columns: 1fr 1.2fr 0.75fr 1fr 1.2fr;
-      background: var(--gray-bg);
-      border-bottom: 1px solid var(--gray-border);
-      font-size: 13px;
-      font-weight: 700;
+      grid-template-columns: 1fr 1.15fr 0.72fr 1fr 1.15fr;
+      background: rgba(18, 38, 66, 0.92);
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
       text-align: center;
-      padding: 6px 0;
-      color: #374151;
+      padding: 7px 0;
+      color: var(--silver);
       flex-shrink: 0;
     }
 
     .table-header > div {
-      border-right: 1px solid var(--gray-border);
+      border-right: 1px solid rgba(148, 163, 184, 0.12);
     }
     .table-header > div:last-child { border-right: none; }
 
     .scores-scroll {
       flex: 1;
       overflow-y: auto;
-      background: var(--white);
+      background: rgba(4, 9, 20, 0.65);
       display: flex;
       flex-direction: column;
     }
 
     .score-row {
       display: grid;
-      grid-template-columns: 1fr 1.2fr 0.75fr 1fr 1.2fr;
-      min-height: 52px;
-      border-bottom: 1px solid var(--gray-border);
+      grid-template-columns: 1fr 1.15fr 0.72fr 1fr 1.15fr;
+      min-height: 50px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
       text-align: center;
       align-items: center;
-      font-size: 24px;
-      font-weight: 600;
+      font-size: 22px;
+      font-weight: 700;
     }
 
     .score-row > div {
@@ -227,23 +313,24 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      border-right: 1px solid var(--gray-border);
+      border-right: 1px solid rgba(148, 163, 184, 0.12);
     }
     .score-row > div:last-child { border-right: none; }
 
     .cell-scored {
-      background: #ffffff;
-      color: var(--text-dark);
+      color: var(--text-main);
+      background: rgba(9, 21, 40, 0.45);
     }
 
     .cell-scored.empty-bg {
-      background: #f5f6fa;
+      background: rgba(4, 9, 20, 0.45);
     }
 
     .cell-scored.active-input {
-      background: var(--yellow-active) !important;
-      color: #000;
-      font-weight: 800;
+      background: var(--amber-soft) !important;
+      color: var(--amber-bright);
+      box-shadow: inset 0 0 0 2px var(--amber);
+      font-weight: 900;
     }
 
     .cell-scored.can-swap-starter {
@@ -251,114 +338,141 @@
     }
 
     .cell-togo {
-      background: var(--white);
-      color: var(--text-dark);
-      font-size: 26px;
-      font-weight: 700;
+      background: rgba(9, 21, 40, 0.75);
+      color: #ffffff;
+      font-size: 24px;
+      font-weight: 800;
     }
 
     .cell-darts {
-      background: var(--gray-bg);
-      color: #1f2937;
-      font-size: 22px;
-      font-weight: 600;
+      background: rgba(18, 38, 66, 0.75);
+      color: var(--sky);
+      font-size: 17px;
+      font-weight: 800;
     }
 
     .big-scores {
-      background: var(--navy);
+      background: var(--bg-void);
+      border-top: 1px solid var(--border-subtle);
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
-      padding: 10px 10px 6px 10px;
+      padding: 10px 10px 8px 10px;
       flex-shrink: 0;
     }
 
     .big-score-box {
-      font-size: 62px;
-      font-weight: 800;
+      font-size: 56px;
+      font-weight: 900;
       text-align: center;
-      padding: 10px 4px;
+      padding: 8px 6px;
       line-height: 1;
-      border-radius: 4px;
-      color: var(--white);
-      background: transparent;
-      transition: background 0.15s, color 0.15s;
+      border-radius: 14px;
+      color: var(--silver);
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      transition: all 0.15s ease;
     }
 
     .big-score-box.active {
-      background: var(--white);
-      color: var(--navy);
+      background: linear-gradient(180deg, #16325b 0%, #0d203d 100%);
+      color: #ffffff;
+      border-color: var(--amber);
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.25);
     }
 
     .error-banner {
-      background: var(--danger);
-      color: var(--white);
+      background: rgba(239, 68, 68, 0.18);
+      border-top: 1px solid rgba(239, 68, 68, 0.5);
+      color: #fca5a5;
       text-align: center;
       font-size: 13px;
-      font-weight: 700;
-      padding: 4px 8px;
+      font-weight: 800;
+      padding: 6px 10px;
       display: none;
       flex-shrink: 0;
     }
 
     .action-bar {
-      background: var(--navy);
+      background: var(--bg-panel);
+      border-top: 1px solid var(--border-subtle);
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      padding: 6px 4px;
+      gap: 6px;
+      padding: 7px 8px;
       flex-shrink: 0;
     }
 
     .action-bar button {
-      background: transparent;
-      border: none;
-      color: var(--white);
-      font-size: 15px;
-      font-weight: 600;
-      padding: 6px 0;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      color: var(--silver);
+      font-size: 13px;
+      font-weight: 800;
+      padding: 8px 4px;
       cursor: pointer;
+      transition: background 0.12s, color 0.12s, border-color 0.12s;
+    }
+
+    .action-bar button:hover {
+      color: #ffffff;
+      border-color: var(--border-strong);
     }
 
     .action-bar button:active {
-      opacity: 0.7;
+      transform: scale(0.97);
     }
 
     .numpad {
-      background: var(--navy-dark);
+      background: var(--bg-void);
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 1px;
-      background-color: var(--navy-border);
+      gap: 7px;
+      padding: 8px 8px 10px 8px;
+      border-top: 1px solid var(--border-subtle);
       flex-shrink: 0;
     }
 
     .numpad button {
-      background: var(--navy);
-      border: none;
-      color: var(--white);
-      font-size: 28px;
-      font-weight: 500;
-      height: 58px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 13px;
+      color: #ffffff;
+      font-size: 27px;
+      font-weight: 700;
+      height: 54px;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
+      transition: background 0.12s, transform 0.08s, border-color 0.12s;
+    }
+
+    .numpad button:hover {
+      background: #1a3760;
+      border-color: var(--border-strong);
     }
 
     .numpad button:active {
-      background: #17307c;
+      transform: scale(0.96);
     }
 
     .numpad button.btn-enter {
-      font-size: 22px;
-      font-weight: 700;
+      background: linear-gradient(135deg, var(--amber-bright), var(--amber));
+      color: var(--bg-void);
+      border: none;
+      font-size: 19px;
+      font-weight: 900;
+      box-shadow: 0 6px 16px rgba(245, 158, 11, 0.22);
     }
 
     /* === MODAL === */
     .modal-overlay {
       position: absolute;
       inset: 0;
-      background: rgba(4, 9, 20, 0.85);
+      background: rgba(4, 9, 20, 0.86);
+      backdrop-filter: blur(5px);
       display: none;
       align-items: center;
       justify-content: center;
@@ -369,23 +483,26 @@
     .modal-card {
       width: 100%;
       max-width: 380px;
-      background: var(--white);
-      border-radius: 16px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-strong);
+      border-radius: 20px;
       padding: 24px 20px;
       text-align: center;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
     }
 
     .modal-card h2 {
       margin: 0 0 8px 0;
       font-size: 24px;
-      color: var(--navy);
+      font-weight: 900;
+      color: #ffffff;
     }
 
     .modal-card p {
       margin: 0 0 18px 0;
-      font-size: 15px;
-      color: #4b5563;
+      font-size: 14px;
+      color: var(--silver);
+      line-height: 1.45;
     }
 
     .checkout-darts-grid {
@@ -397,13 +514,18 @@
 
     .modal-btn {
       width: 100%;
-      padding: 14px;
+      padding: 13px;
       margin-bottom: 10px;
-      border-radius: 10px;
-      border: none;
-      font-size: 18px;
-      font-weight: 700;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      font-size: 17px;
+      font-weight: 800;
       cursor: pointer;
+      transition: transform 0.1s, filter 0.1s;
+    }
+
+    .modal-btn:active {
+      transform: scale(0.98);
     }
 
     .checkout-darts-grid .modal-btn {
@@ -412,78 +534,92 @@
     }
 
     .modal-btn.primary {
-      background: var(--navy);
-      color: var(--white);
+      background: var(--sky);
+      color: var(--bg-void);
     }
 
     .modal-btn.amber {
-      background: #f59e0b;
-      color: #040914;
+      background: linear-gradient(135deg, var(--amber-bright), var(--amber));
+      color: var(--bg-void);
     }
 
     .modal-btn.secondary {
-      background: #e5e7eb;
-      color: #111827;
+      background: var(--bg-elevated);
+      border-color: var(--border-subtle);
+      color: #ffffff;
     }
 
     .stats-table {
       width: 100%;
       border-collapse: collapse;
       margin-bottom: 18px;
-      font-size: 15px;
+      font-size: 14px;
     }
 
     .stats-table th, .stats-table td {
-      padding: 8px 4px;
-      border-bottom: 1px solid #e5e7eb;
+      padding: 9px 6px;
+      border-bottom: 1px solid var(--border-subtle);
     }
 
     .stats-table th {
-      color: var(--navy);
-      font-weight: 700;
+      color: var(--sky);
+      font-weight: 800;
+      text-transform: uppercase;
+      font-size: 12px;
+    }
+
+    .stats-table td {
+      color: var(--text-main);
     }
   </style>
 </head>
 <body>
+  <div class="watermark-layer" aria-hidden="true"></div>
+
   <div class="app-container">
 
     <!-- SETUP SKÄRM -->
     <div id="setupScreen" class="setup-screen">
-      <h1>🎯 Ny Match</h1>
-      <div class="setup-subtitle">Torslanda Dartklubb – 501</div>
-
-      <div class="form-group">
-        <label for="p1NameInput">Spelare 1</label>
-        <input id="p1NameInput" type="text" value="Player 1" maxlength="16">
+      <div class="setup-brand">
+        <img src="../TDKpilar%20%281%29.svg" alt="Torslanda Dartklubb" class="setup-logo" onerror="this.style.display='none'">
+        <div class="setup-subtitle">Torslanda Dartklubb • 501</div>
+        <h1>Ny match</h1>
       </div>
 
-      <div class="form-group">
-        <label for="p2NameInput">Spelare 2</label>
-        <input id="p2NameInput" type="text" value="Player 2" maxlength="16">
-      </div>
-
-      <div class="form-group">
-        <label for="bestOfSelect">Antal legs</label>
-        <select id="bestOfSelect">
-          <option value="1">Bäst av 1</option>
-          <option value="2">Bäst av 2</option>
-          <option value="3" selected>Bäst av 3</option>
-          <option value="4">Bäst av 4</option>
-          <option value="5">Bäst av 5</option>
-          <option value="6">Bäst av 6</option>
-          <option value="7">Bäst av 7</option>
-          <option value="8">Bäst av 8</option>
-          <option value="9">Bäst av 9</option>
-        </select>
-      </div>
-
-      <label class="toggle-row" for="dartLimitToggle">
-        <div>
-          <span>39 pilars gräns (Scoring)</span>
-          <small>Standard i klubben – stäng av för obegränsat</small>
+      <div class="setup-card">
+        <div class="form-group">
+          <label for="p1NameInput">Spelare 1</label>
+          <input id="p1NameInput" type="text" value="Spelare 1" maxlength="16">
         </div>
-        <input id="dartLimitToggle" type="checkbox" checked>
-      </label>
+
+        <div class="form-group">
+          <label for="p2NameInput">Spelare 2</label>
+          <input id="p2NameInput" type="text" value="Spelare 2" maxlength="16">
+        </div>
+
+        <div class="form-group">
+          <label for="bestOfSelect">Matchlängd</label>
+          <select id="bestOfSelect">
+            <option value="1">Bäst av 1 leg</option>
+            <option value="2">Bäst av 2 legs</option>
+            <option value="3" selected>Bäst av 3 legs</option>
+            <option value="4">Bäst av 4 legs</option>
+            <option value="5">Bäst av 5 legs</option>
+            <option value="6">Bäst av 6 legs</option>
+            <option value="7">Bäst av 7 legs</option>
+            <option value="8">Bäst av 8 legs</option>
+            <option value="9">Bäst av 9 legs</option>
+          </select>
+        </div>
+
+        <label class="toggle-row" for="dartLimitToggle">
+          <div>
+            <span>39-pilars gräns (Scoring)</span>
+            <small>Standard i klubben – stäng av för obegränsat</small>
+          </div>
+          <input id="dartLimitToggle" type="checkbox" checked>
+        </label>
+      </div>
 
       <button class="btn-start" onclick="startMatch()">Starta match</button>
       <a href="../" class="btn-back-home">← Tillbaka till startsidan</a>
@@ -492,17 +628,17 @@
     <!-- MATCH SKÄRM -->
     <div id="matchScreen" class="match-screen">
       <div class="header-bar">
-        <div id="headerP1" class="header-name">* Player 1</div>
+        <div id="headerP1" class="header-name">* Spelare 1</div>
         <div id="headerLegs" class="header-legs">0 - 0</div>
-        <div id="headerP2" class="header-name">Player 2</div>
+        <div id="headerP2" class="header-name">Spelare 2</div>
       </div>
 
       <div class="table-header">
-        <div>Scored</div>
-        <div>To Go</div>
-        <div></div>
-        <div>Scored</div>
-        <div>To Go</div>
+        <div>Poäng</div>
+        <div>Kvar</div>
+        <div>Pilar</div>
+        <div>Poäng</div>
+        <div>Kvar</div>
       </div>
 
       <div id="scoresScroll" class="scores-scroll"></div>
@@ -515,10 +651,10 @@
       <div id="errorBanner" class="error-banner">Ogiltig poäng!</div>
 
       <div class="action-bar">
-        <button onclick="openNewMatch()">New</button>
+        <button onclick="openNewMatch()">Ny match</button>
         <button onclick="undoLastThrow()">Ångra</button>
         <button onclick="openStatsModal()">Stats</button>
-        <button onclick="window.location.href='../'">Hem</button>
+        <button onclick="window.location.href='../'">Start</button>
       </div>
 
       <div class="numpad">
@@ -554,10 +690,10 @@
     <!-- MODAL: SCORING (39 PILAR) -->
     <div id="scoringModal" class="modal-overlay">
       <div class="modal-card">
-        <h2>Scoring! (39 pilar)</h2>
-        <p>Båda spelarna har kastat 39 pilar. Välj vem som vann scoringen och tar hem leget:</p>
-        <button id="scoringBtnP1" class="modal-btn primary" onclick="awardLeg(0)">Player 1</button>
-        <button id="scoringBtnP2" class="modal-btn primary" onclick="awardLeg(1)">Player 2</button>
+        <h2>Scoring (39 pilar)</h2>
+        <p>Båda spelarna har kastat 39 pilar. Välj vem som vann scoringen och tar leget:</p>
+        <button id="scoringBtnP1" class="modal-btn primary" onclick="awardLeg(0)">Spelare 1</button>
+        <button id="scoringBtnP2" class="modal-btn primary" onclick="awardLeg(1)">Spelare 2</button>
       </div>
     </div>
 
@@ -569,8 +705,8 @@
           <thead>
             <tr>
               <th>Statistik</th>
-              <th id="statNameP1">P1</th>
-              <th id="statNameP2">P2</th>
+              <th id="statNameP1">S1</th>
+              <th id="statNameP2">S2</th>
             </tr>
           </thead>
           <tbody id="statsBody"></tbody>
@@ -598,13 +734,13 @@
     let pendingCheckout = null;
 
     let state = {
-      names: ['Player 1', 'Player 2'],
+      names: ['Spelare 1', 'Spelare 2'],
       bestOf: 3,
       legsToWin: 2,
       use39Limit: true,
       legs: [0, 0],
       starter: 0,
-      legStarter: 0, // Vem som faktiskt kastade första pilen i nuvarande leg
+      legStarter: 0,
       currentPlayer: 0,
       rounds: [[], []],
       currentInput: '',
@@ -616,17 +752,17 @@
     };
 
     function startMatch() {
-      const p1 = document.getElementById('p1NameInput').value.trim() || 'Player 1';
-      const p2 = document.getElementById('p2NameInput').value.trim() || 'Player 2';
+      const p1 = document.getElementById('p1NameInput').value.trim() || 'Spelare 1';
+      const p2 = document.getElementById('p2NameInput').value.trim() || 'Spelare 2';
       const bestOf = parseInt(document.getElementById('bestOfSelect').value, 10);
       const use39Limit = document.getElementById('dartLimitToggle').checked;
 
       pendingCheckout = null;
       state = {
         names: [p1, p2],
-        bestOf: bestOf,
+        bestOf,
         legsToWin: Math.floor(bestOf / 2) + 1,
-        use39Limit: use39Limit,
+        use39Limit,
         legs: [0, 0],
         starter: 0,
         legStarter: 0,
@@ -688,11 +824,7 @@
       if (pendingCheckout) return;
       if (state.currentInput.length >= 3) return;
       if (state.currentInput === '0' && digit === '0') return;
-      if (state.currentInput === '0') {
-        state.currentInput = digit;
-      } else {
-        state.currentInput += digit;
-      }
+      state.currentInput = state.currentInput === '0' ? digit : state.currentInput + digit;
       render();
     }
 
@@ -707,8 +839,7 @@
     }
 
     function submitScore() {
-      if (pendingCheckout) return;
-      if (state.currentInput === '') return;
+      if (pendingCheckout || state.currentInput === '') return;
 
       const score = parseInt(state.currentInput, 10);
       const p = state.currentPlayer;
@@ -729,13 +860,8 @@
         return;
       }
 
-      // Vid utgång: be om antal pilar innan kastet låses och leget avgörs
       if (nextRem === 0) {
-        pendingCheckout = {
-          player: p,
-          score: score,
-          inputBackup: state.currentInput
-        };
+        pendingCheckout = { player: p, score, inputBackup: state.currentInput };
         document.getElementById('checkoutInfo').textContent =
           `${state.names[p]} gick ut på ${score}. Hur många pilar?`;
         document.getElementById('checkoutModal').style.display = 'flex';
@@ -752,9 +878,7 @@
       state.rounds[p].push(score);
       state.stats[p].totalScored += score;
       state.stats[p].totalDarts += 3;
-      if (score > state.stats[p].highScore) {
-        state.stats[p].highScore = score;
-      }
+      if (score > state.stats[p].highScore) state.stats[p].highScore = score;
       state.currentInput = '';
 
       if (
@@ -795,9 +919,7 @@
       state.rounds[p].push(score);
       state.stats[p].totalScored += score;
       state.stats[p].totalDarts += dartsUsed;
-      if (score > state.stats[p].highScore) {
-        state.stats[p].highScore = score;
-      }
+      if (score > state.stats[p].highScore) state.stats[p].highScore = score;
       state.currentInput = '';
 
       render();
@@ -838,7 +960,6 @@
         return;
       }
 
-      // Nästa leg startar av den andra spelaren än den som började detta leg
       const nextStarter = state.legStarter === 0 ? 1 : 0;
       state.starter = nextStarter;
       state.legStarter = nextStarter;
@@ -882,10 +1003,13 @@
     }
 
     function render() {
-      const star0 = state.legStarter === 0 ? '* ' : '';
-      const star1 = state.legStarter === 1 ? '* ' : '';
-      document.getElementById('headerP1').textContent = star0 + state.names[0];
-      document.getElementById('headerP2').textContent = star1 + state.names[1];
+      const p1El = document.getElementById('headerP1');
+      const p2El = document.getElementById('headerP2');
+      p1El.textContent = (state.legStarter === 0 ? '* ' : '') + state.names[0];
+      p2El.textContent = (state.legStarter === 1 ? '* ' : '') + state.names[1];
+      p1El.classList.toggle('starter-badge', state.legStarter === 0);
+      p2El.classList.toggle('starter-badge', state.legStarter === 1);
+
       document.getElementById('headerLegs').textContent = `${state.legs[0]} - ${state.legs[1]}`;
 
       const rem0 = getRemaining(0);
@@ -913,11 +1037,7 @@
       let running0 = 501;
       let running1 = 501;
 
-      const maxRounds = Math.max(
-        state.rounds[0].length,
-        state.rounds[1].length,
-        4
-      );
+      const maxRounds = Math.max(state.rounds[0].length, state.rounds[1].length, 4);
       const rowCount = Math.max(
         maxRounds,
         state.currentPlayer === 0 ? state.rounds[0].length + 1 : state.rounds[1].length + 1
@@ -926,7 +1046,6 @@
       for (let i = 0; i < rowCount; i++) {
         const s0 = state.rounds[0][i];
         const s1 = state.rounds[1][i];
-
         const has0 = s0 !== undefined;
         const has1 = s1 !== undefined;
 
