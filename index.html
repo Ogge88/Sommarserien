@@ -61,7 +61,7 @@
         </h2>
         <p class="text-slate-300 max-w-2xl mx-auto text-base md:text-lg mb-8 leading-relaxed">
           Den årliga sommarserien där vi spelar poolspel i divisioner om 5 spelare (bäst av 3 legs).
-          Rapportera dina matcher direkt i mobilen under aktiv spelomgång och följ totaltabellen!
+          Rapportera matcher och prestationer direkt i mobilen under aktiv spelomgång och följ totaltabellen!
         </p>
 
         <div class="flex flex-col sm:flex-row flex-wrap items-center justify-center gap-4">
@@ -94,22 +94,26 @@
         </div>
 
         <div class="bg-slate-900 border border-slate-800 rounded-xl p-6">
+          <div class="text-2xl mb-3">⚡</div>
+          <h3 class="font-bold text-white text-lg mb-2">Prestationspoäng (Div 1)</h3>
+          <ul class="text-slate-400 text-sm space-y-1">
+            <li>• <strong class="text-amber-300">180:</strong> 2p (alltid fast)</li>
+            <li>• <strong class="text-white">140+:</strong> 1p (-10/div, min 100+)</li>
+            <li>• <strong class="text-white">100+ utgång:</strong> 1p (-10/div, min 60+)</li>
+            <li>• <strong class="text-white">≤ 20 pil (kort leg):</strong> 1p (+3/div)</li>
+          </ul>
+          <p class="text-xs text-slate-500 mt-2">Räknas in i totalen men visas separat.</p>
+        </div>
+
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-6">
           <div class="text-2xl mb-3">📈</div>
-          <h3 class="font-bold text-white text-lg mb-2">Placeringspoäng till totalen</h3>
+          <h3 class="font-bold text-white text-lg mb-2">Placeringspoäng &amp; Seedning</h3>
           <ul class="text-slate-400 text-sm space-y-1">
             <li>• <strong class="text-white">5 spelare:</strong> 7 – 5 – 3 – 2 – 1</li>
             <li>• <strong class="text-white">4 spelare:</strong> 7 – 5 – 3 – 2</li>
             <li>• <strong class="text-white">6 spelare:</strong> 7 – 5 – 3 – 2 – 1 – 1</li>
           </ul>
-          <p class="text-xs text-slate-500 mt-2">Totalpoängen avgör seedningen nästa omgång.</p>
-        </div>
-
-        <div class="bg-slate-900 border border-slate-800 rounded-xl p-6">
-          <div class="text-2xl mb-3">🎲</div>
-          <h3 class="font-bold text-white text-lg mb-2">Seedning &amp; divisioner</h3>
-          <p class="text-slate-400 text-sm leading-relaxed">
-            Första omgången slumpas. Från omgång 2 och framåt delas divisionerna upp utifrån totalpoäng (vid lika poäng: förnamn A–Ö). De 5 bästa spelar i Division 1 osv.
-          </p>
+          <p class="text-xs text-slate-500 mt-2">Omgång 1 slumpas. Från omgång 2 seedas efter totalpoäng (förnamn A–Ö vid lika).</p>
         </div>
       </div>
     </section>
@@ -128,22 +132,23 @@
         </button>
       </div>
 
-      <!-- Om ingen aktiv omgång finns -->
       <div id="no-active-round" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-10 text-center">
         <div class="text-4xl mb-4">😴</div>
         <h3 class="text-xl font-bold text-white mb-2">Ingen aktiv spelomgång just nu</h3>
         <p class="text-slate-400 max-w-md mx-auto mb-6">
-          När administratören skapar nästa omgång dyker alla divisioner och matchlistor upp här så att spelarna kan rapportera sina resultat.
+          När administratören skapar nästa omgång dyker alla divisioner och matchlistor upp här.
         </p>
         <button onclick="showView('table')" class="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm transition">
           Se totaltabell &amp; historik
         </button>
       </div>
 
-      <!-- Om aktiv omgång finns -->
       <div id="active-round-content" class="hidden space-y-6">
         <!-- Divisionsflikar -->
         <div id="active-div-tabs" class="flex flex-wrap gap-2"></div>
+
+        <!-- Tröskel-banner för vald division -->
+        <div id="active-div-rules" class="bg-slate-900/90 border border-amber-500/30 rounded-xl px-4 py-3 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-slate-300"></div>
 
         <!-- Vald division -->
         <div id="active-div-body" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -151,7 +156,7 @@
           <div class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-2xl p-5 md:p-6">
             <div class="flex items-center justify-between mb-4">
               <h3 class="text-lg font-bold text-white" id="active-div-matches-title">Matcher</h3>
-              <span class="text-xs text-slate-400">Klicka på resultatet för att spara</span>
+              <span class="text-xs text-slate-400">Resultat &amp; prestationer</span>
             </div>
             <div id="active-matches-list" class="space-y-3"></div>
           </div>
@@ -166,16 +171,17 @@
                     <th class="py-2 pr-2">#</th>
                     <th class="py-2 px-2">Spelare</th>
                     <th class="py-2 px-1 text-center" title="Spelade matcher">M</th>
-                    <th class="py-2 px-1 text-center" title="Vunna-Förlorade legs">Legs</th>
+                    <th class="py-2 px-1 text-center" title="Legs">Legs</th>
                     <th class="py-2 px-2 text-center" title="Matchpoäng">P</th>
-                    <th class="py-2 pl-1 text-right" title="Preliminära placeringspoäng till totalen">Tot</th>
+                    <th class="py-2 px-1 text-right" title="Prestationspoäng denna omgång">Prest</th>
+                    <th class="py-2 pl-1 text-right" title="Placeringspoäng till totalen">Tab</th>
                   </tr>
                 </thead>
                 <tbody id="active-div-standings" class="divide-y divide-slate-800/70"></tbody>
               </table>
             </div>
             <p class="text-[11px] text-slate-500 mt-4">
-              Vid lika matchpoäng avgör inbördes möte. Kolumnen <strong>Tot</strong> visar placeringspoängen som sparas när omgången avslutas.
+              Vid lika matchpoäng avgör inbördes möte. <strong>Prest</strong> = prestationspoäng, <strong>Tab</strong> = placeringspoäng till totalen.
             </p>
           </div>
         </div>
@@ -194,11 +200,16 @@
       <!-- Totaltabell -->
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-          <h3 class="text-xl font-bold text-emerald-400">🏆 Totaltabell (Samtliga avslutade omgångar)</h3>
+          <h3 class="text-xl font-bold text-emerald-400">🏆 Totaltabell (Tabellpoäng + Prestationspoäng)</h3>
           <span id="total-rounds-badge" class="text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 px-2.5 py-1 rounded-full">0 omgångar</span>
         </div>
-
         <div id="overall-table-container" class="overflow-x-auto"></div>
+      </div>
+
+      <!-- Prestationsligan & Priser -->
+      <div class="bg-slate-900 border border-amber-500/30 rounded-2xl p-6">
+        <h3 class="text-xl font-bold text-amber-400 mb-4">🏅 Prestationsligan &amp; Priser</h3>
+        <div id="awards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
       </div>
 
       <!-- Historik avslutade omgångar -->
@@ -296,7 +307,6 @@
         </button>
       </div>
 
-      <!-- Inloggningsruta -->
       <div id="admin-login-box" class="bg-slate-900 border border-slate-800 rounded-2xl p-6 md:p-8 max-w-md mx-auto">
         <h3 class="text-lg font-bold text-white mb-2">Logga in som administratör</h3>
         <p class="text-slate-400 text-sm mb-6">
@@ -316,9 +326,7 @@
         </form>
       </div>
 
-      <!-- Admin-innehåll -->
       <div id="admin-dashboard" class="hidden space-y-8">
-        
         <div class="flex items-center justify-between bg-slate-900 border border-slate-800 rounded-xl px-5 py-3">
           <p class="text-sm text-slate-300">Inloggad som <strong class="text-emerald-400">Swish- &amp; Serieadministratör</strong></p>
           <button onclick="handleAdminLogout()" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1.5 rounded-lg border border-slate-700 transition">
@@ -326,14 +334,13 @@
           </button>
         </div>
 
-        <!-- NYTT: Del 0 – Hantera / Skapa ny omgång -->
+        <!-- Skapa & hantera spelomgång -->
         <div class="bg-slate-900 border border-amber-500/40 rounded-2xl p-6">
           <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
             <h3 class="text-xl font-bold text-amber-400">🎲 Skapa &amp; hantera spelomgång</h3>
             <span id="admin-round-status-badge" class="text-xs font-bold px-2.5 py-1 rounded-full"></span>
           </div>
 
-          <!-- Om en omgång är aktiv just nu -->
           <div id="admin-active-round-box" class="hidden bg-slate-950 border border-amber-500/30 rounded-xl p-5 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
@@ -354,7 +361,6 @@
             </div>
           </div>
 
-          <!-- Om ingen omgång är aktiv: kryssa i spelare för ny omgång -->
           <div id="admin-create-round-box" class="space-y-4">
             <p class="text-sm text-slate-300" id="admin-create-round-hint"></p>
 
@@ -381,19 +387,16 @@
           </div>
         </div>
 
-        <!-- Del A: Inkomna anmälningar -->
+        <!-- Inkomna anmälningar -->
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
           <div class="flex items-center justify-between mb-4">
             <h3 class="text-xl font-bold text-white">Inkomna anmälningar</h3>
             <span id="pending-count" class="text-xs font-bold bg-amber-500/20 text-amber-300 px-2.5 py-1 rounded-full border border-amber-500/30">0 st</span>
           </div>
-          <p class="text-sm text-slate-400 mb-6">
-            Kontrollera att spelaren har swishat till Torslanda Dartklubb (1237008295). Bocka i rutan och tryck på <strong>Skapa spelare</strong>.
-          </p>
           <div id="pending-list" class="space-y-3"></div>
         </div>
 
-        <!-- Del B: Lägg till spelare manuellt -->
+        <!-- Lägg till spelare manuellt -->
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
           <h3 class="text-xl font-bold text-white mb-2">➕ Lägg till spelare manuellt</h3>
           <form onsubmit="handleManualAddPlayer(event)" class="grid grid-cols-1 md:grid-cols-4 gap-3 items-end mt-4">
@@ -418,7 +421,7 @@
           </form>
         </div>
 
-        <!-- Del C: Skapade spelare (Databas) -->
+        <!-- Skapade spelare -->
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
             <div class="flex items-center gap-3">
@@ -437,7 +440,7 @@
           <div id="created-list" class="space-y-2 max-h-[420px] overflow-y-auto pr-1"></div>
         </div>
 
-        <!-- Del D: Skicka e-post till listan -->
+        <!-- Massutskick e-post -->
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
           <h3 class="text-xl font-bold text-white mb-2">✉️ Skicka e-post till spelare</h3>
           <form onsubmit="handleSendBulkEmail(event)" class="space-y-4 mt-4">
@@ -470,7 +473,6 @@
             <p id="email-feedback" class="text-xs text-emerald-400 hidden"></p>
           </form>
         </div>
-
       </div>
     </section>
 
@@ -528,23 +530,36 @@
     const KEY_HISTORY = 'sommarserien_history';
 
     let currentActiveDivIndex = 0;
+    const openPerfPanels = new Set();
 
-    // Exakt matchordning per gruppstorlek (1-baserade index)
+    const PERFORMANCE_TYPES = {
+      '180':        { label: '180',         points: 2, badge: 'bg-amber-500/20 text-amber-300 border-amber-500/40' },
+      'high_score': { label: 'Hög poäng',   points: 1, badge: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' },
+      'high_out':   { label: 'Hög utgång',  points: 1, badge: 'bg-sky-500/20 text-sky-300 border-sky-500/40' },
+      'short_leg':  { label: 'Kort leg',    points: 1, badge: 'bg-purple-500/20 text-purple-300 border-purple-500/40' }
+    };
+
+    function getDivisionThresholds(divNumber) {
+      const d = Math.max(1, Number(divNumber) || 1);
+      return {
+        highScore: Math.max(100, 140 - 10 * (d - 1)),
+        highOut: Math.max(60, 100 - 10 * (d - 1)),
+        shortLeg: 20 + 3 * (d - 1)
+      };
+    }
+
     const MATCH_ORDERS = {
       4: [[1,3],[2,4],[1,4],[2,3],[1,2],[3,4]],
       5: [[1,3],[2,4],[3,5],[4,1],[5,2],[3,4],[5,1],[2,3],[4,5],[1,2]],
-      6: [[1,4],[2,5],[3,6],[1,5],[2,6],[3,4],[1,6],[2,4],[3,5],[1,2],[4,5],[3,6],[1,3],[2,4],[5,6]].slice(0, 15)
+      6: [
+        [1,6],[2,5],[3,4],
+        [1,5],[4,6],[2,3],
+        [1,4],[3,5],[2,6],
+        [1,3],[2,4],[5,6],
+        [1,2],[3,6],[4,5]
+      ]
     };
-    // Korrekt 15-matchers unik round-robin för 6 spelare (inga dubbletter)
-    MATCH_ORDERS[6] = [
-      [1,6],[2,5],[3,4],
-      [1,5],[4,6],[2,3],
-      [1,4],[3,5],[2,6],
-      [1,3],[2,4],[5,6],
-      [1,2],[3,6],[4,5]
-    ];
 
-    // Placeringspoäng per gruppstorlek
     const PLACEMENT_POINTS = {
       4: [7, 5, 3, 2],
       5: [7, 5, 3, 2, 1],
@@ -589,7 +604,6 @@
       { firstName: 'Viktor', lastName: 'Henriksson', email: 'viktor.henriksson@test.se' }
     ];
 
-    // ---- LOCALSTORAGE HJÄLPARE ----
     const loadJSON = (key, fallback) => {
       try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
     };
@@ -646,10 +660,9 @@
       }
     }
 
-    // ---- POOLBERÄKNING (5 i grund, 4 bra, 6 undantag) ----
+    // ---- POOLBERÄKNING ----
     function calculatePoolSizes(n) {
       if (n < 4) return null;
-      // Försök hitta enbart 5:or och 4:or (maximera antal 5:or)
       for (let fives = Math.floor(n / 5); fives >= 0; fives--) {
         const rem = n - fives * 5;
         if (rem % 4 === 0) {
@@ -657,7 +670,6 @@
           return [...Array(fives).fill(5), ...Array(fours).fill(4)];
         }
       }
-      // Enda undantagsfallen under 20 (t.ex. 6, 7, 11) – tillåt 6:a
       for (let sixes = 1; sixes <= Math.floor(n / 6); sixes++) {
         for (let fives = Math.floor((n - sixes * 6) / 5); fives >= 0; fives--) {
           const rem = n - sixes * 6 - fives * 5;
@@ -670,26 +682,57 @@
       return [n];
     }
 
-    // ---- TOTALPOÄNG FRÅN HISTORIK ----
-    function getTotalPointsMap() {
+    // ---- TOTALPOÄNG & PRESTATIONER FRÅN HISTORIK ----
+    function getTotalsAndAwards() {
       const history = getHistory();
-      const totals = {}; // playerId -> { total, rounds: { roundNum: pts }, played: 0 }
+      const totals = {}; // playerId -> { tablePoints, perfPoints, total, rounds, played, counts }
+
       history.forEach(round => {
         round.divisions.forEach(div => {
           div.standings.forEach(st => {
             if (!totals[st.playerId]) {
-              totals[st.playerId] = { total: 0, rounds: {}, played: 0 };
+              totals[st.playerId] = {
+                tablePoints: 0,
+                perfPoints: 0,
+                total: 0,
+                rounds: {},
+                played: 0,
+                counts: { '180': 0, high_score: 0, high_out: 0, short_leg: 0 }
+              };
             }
-            totals[st.playerId].total += st.placementPoints;
-            totals[st.playerId].rounds[round.roundNumber] = st.placementPoints;
+            const tabPts = st.placementPoints || 0;
+            const perfPts = st.perfPoints || 0;
+            totals[st.playerId].tablePoints += tabPts;
+            totals[st.playerId].perfPoints += perfPts;
+            totals[st.playerId].total += tabPts + perfPts;
             totals[st.playerId].played += 1;
+            totals[st.playerId].rounds[round.roundNumber] = { tab: tabPts, perf: perfPts, sum: tabPts + perfPts };
+          });
+
+          (div.matches || []).forEach(m => {
+            (m.performances || []).forEach(perf => {
+              if (!totals[perf.playerId]) {
+                totals[perf.playerId] = {
+                  tablePoints: 0,
+                  perfPoints: 0,
+                  total: 0,
+                  rounds: {},
+                  played: 0,
+                  counts: { '180': 0, high_score: 0, high_out: 0, short_leg: 0 }
+                };
+              }
+              if (totals[perf.playerId].counts[perf.type] !== undefined) {
+                totals[perf.playerId].counts[perf.type] += 1;
+              }
+            });
           });
         });
       });
+
       return totals;
     }
 
-    // ---- BERÄKNA TABELL FÖR EN DIVISION (inkl. inbördes möte) ----
+    // ---- BERÄKNA DIVISIONSTABELL ----
     function computeDivisionStandings(division) {
       const stats = {};
       division.players.forEach(p => {
@@ -700,43 +743,46 @@
           played: 0,
           legsFor: 0,
           legsAgainst: 0,
-          points: 0
+          points: 0,
+          perfPoints: 0
         };
       });
 
-      const h2h = {}; // "idA|idB" -> legsDiff / result (positive if A won against B)
+      const h2h = {};
       division.matches.forEach(m => {
-        if (!m.result) return;
-        const [a, b] = m.result.split('-').map(Number); // t.ex. 2-0, 2-1, 1-2, 0-2
-        const s1 = stats[m.p1.id];
-        const s2 = stats[m.p2.id];
-        if (!s1 || !s2) return;
+        if (m.result) {
+          const [a, b] = m.result.split('-').map(Number);
+          const s1 = stats[m.p1.id];
+          const s2 = stats[m.p2.id];
+          if (s1 && s2) {
+            s1.played++; s2.played++;
+            s1.legsFor += a; s1.legsAgainst += b;
+            s2.legsFor += b; s2.legsAgainst += a;
 
-        s1.played++; s2.played++;
-        s1.legsFor += a; s1.legsAgainst += b;
-        s2.legsFor += b; s2.legsAgainst += a;
+            if (a === 2 && b === 0) { s1.points += 3; s2.points += 0; }
+            else if (a === 2 && b === 1) { s1.points += 2; s2.points += 1; }
+            else if (a === 1 && b === 2) { s1.points += 1; s2.points += 2; }
+            else if (a === 0 && b === 2) { s1.points += 0; s2.points += 3; }
 
-        if (a === 2 && b === 0) { s1.points += 3; s2.points += 0; }
-        else if (a === 2 && b === 1) { s1.points += 2; s2.points += 1; }
-        else if (a === 1 && b === 2) { s1.points += 1; s2.points += 2; }
-        else if (a === 0 && b === 2) { s1.points += 0; s2.points += 3; }
-
-        h2h[`${m.p1.id}|${m.p2.id}`] = a > b ? 1 : -1;
-        h2h[`${m.p2.id}|${m.p1.id}`] = b > a ? 1 : -1;
+            h2h[`${m.p1.id}|${m.p2.id}`] = a > b ? 1 : -1;
+            h2h[`${m.p2.id}|${m.p1.id}`] = b > a ? 1 : -1;
+          }
+        }
+        (m.performances || []).forEach(perf => {
+          if (stats[perf.playerId]) {
+            stats[perf.playerId].perfPoints += (perf.points || PERFORMANCE_TYPES[perf.type]?.points || 0);
+          }
+        });
       });
 
       const list = Object.values(stats);
       list.sort((x, y) => {
-        // 1. Flest matchpoäng
         if (y.points !== x.points) return y.points - x.points;
-        // 2. Inbördes möte
         const direct = h2h[`${x.playerId}|${y.playerId}`];
         if (direct !== undefined) return -direct;
-        // 3. Legskillnad
         const diffX = x.legsFor - x.legsAgainst;
         const diffY = y.legsFor - y.legsAgainst;
         if (diffY !== diffX) return diffY - diffX;
-        // 4. Bokstavsordning förnamn
         return x.firstName.localeCompare(y.firstName, 'sv');
       });
 
@@ -779,9 +825,9 @@
       const hint = document.getElementById('admin-create-round-hint');
       hint.innerHTML = history.length === 0
         ? 'Detta är <strong>Omgång 1</strong> – poolerna kommer att <strong>slumpas helt</strong>.'
-        : `Detta är <strong>Omgång ${history.length + 1}</strong> – spelarna seedas efter <strong>totalpoäng</strong> från tidigare omgångar (vid lika poäng: förnamn A–Ö). Nya spelare placeras sist.`;
+        : `Detta är <strong>Omgång ${history.length + 1}</strong> – spelarna seedas efter <strong>totalpoäng</strong> (tabellpoäng + prestationer, vid lika: förnamn A–Ö).`;
 
-      const totals = getTotalPointsMap();
+      const totals = getTotalsAndAwards();
       const sortedPlayers = [...players].sort((a, b) => {
         const ptA = totals[a.id]?.total || 0;
         const ptB = totals[b.id]?.total || 0;
@@ -791,7 +837,7 @@
 
       const container = document.getElementById('round-players-checklist');
       if (sortedPlayers.length === 0) {
-        container.innerHTML = `<p class="col-span-full text-sm text-slate-500 italic bg-slate-950/50 border border-slate-800 rounded-lg p-4 text-center">Inga spelare i databasen än. Lägg till spelare eller klicka på "Fyll på 35 testspelare".</p>`;
+        container.innerHTML = `<p class="col-span-full text-sm text-slate-500 italic bg-slate-950/50 border border-slate-800 rounded-lg p-4 text-center">Inga spelare i databasen än.</p>`;
       } else {
         container.innerHTML = sortedPlayers.map(p => {
           const pts = totals[p.id]?.total || 0;
@@ -839,18 +885,16 @@
 
       const history = getHistory();
       const roundNumber = history.length + 1;
-      const totals = getTotalPointsMap();
+      const totals = getTotalsAndAwards();
 
       let ordered;
       if (roundNumber === 1) {
-        // Omgång 1: Slumpa helt (Fisher-Yates)
         ordered = [...selectedPlayers];
         for (let i = ordered.length - 1; i > 0; i--) {
           const j = Math.floor(Math.random() * (i + 1));
           [ordered[i], ordered[j]] = [ordered[j], ordered[i]];
         }
       } else {
-        // Omgång 2+: Totalpoäng först, sedan förnamn A-Ö (nya spelare med 0p hamnar sist)
         ordered = [...selectedPlayers].sort((a, b) => {
           const ptA = totals[a.id]?.total || 0;
           const ptB = totals[b.id]?.total || 0;
@@ -872,7 +916,8 @@
           orderIndex: mIdx + 1,
           p1: groupPlayers[i - 1],
           p2: groupPlayers[j - 1],
-          result: null
+          result: null,
+          performances: []
         }));
 
         divisions.push({
@@ -882,14 +927,14 @@
         });
       });
 
-      const activeRound = {
+      saveActiveRound({
         roundNumber,
         createdAt: new Date().toLocaleString('sv-SE', { dateStyle: 'short', timeStyle: 'short' }),
         seeded: roundNumber > 1,
         divisions
-      };
-      saveActiveRound(activeRound);
+      });
       currentActiveDivIndex = 0;
+      openPerfPanels.clear();
       renderAdminAll();
       updateHomeBadge();
       alert(`Omgång ${roundNumber} skapad med ${divisions.length} divisioner!`);
@@ -901,11 +946,10 @@
 
       let unplayed = 0;
       active.divisions.forEach(d => d.matches.forEach(m => { if (!m.result) unplayed++; }));
-      if (unplayed > 0) {
-        if (!confirm(`Det finns fortfarande ${unplayed} ospelade matcher. Vill du ändå avsluta Omgång ${active.roundNumber} och spara poängen till totaltabellen?`)) return;
-      } else {
-        if (!confirm(`Avsluta Omgång ${active.roundNumber} och spara alla placeringspoäng till totaltabellen?`)) return;
-      }
+      const msg = unplayed > 0
+        ? `Det finns ${unplayed} ospelade matcher. Avsluta Omgång ${active.roundNumber} ändå och spara poängen?`
+        : `Avsluta Omgång ${active.roundNumber} och spara tabell- och prestationspoäng till totalen?`;
+      if (!confirm(msg)) return;
 
       const completedRound = {
         roundNumber: active.roundNumber,
@@ -923,15 +967,17 @@
       history.push(completedRound);
       saveHistory(history);
       saveActiveRound(null);
+      openPerfPanels.clear();
 
       renderAdminAll();
       updateHomeBadge();
-      alert(`Omgång ${completedRound.roundNumber} är avslutad! Poängen är nu sparade i totaltabellen.`);
+      alert(`Omgång ${completedRound.roundNumber} är avslutad!`);
     }
 
     function cancelActiveRound() {
-      if (!confirm('Är du säker på att du vill radera den pågående omgången utan att spara poängen?')) return;
+      if (!confirm('Radera den pågående omgången utan att spara poängen?')) return;
       saveActiveRound(null);
+      openPerfPanels.clear();
       renderAdminAll();
       updateHomeBadge();
     }
@@ -959,7 +1005,6 @@
 
       if (currentActiveDivIndex >= active.divisions.length) currentActiveDivIndex = 0;
 
-      // Flikar
       document.getElementById('active-div-tabs').innerHTML = active.divisions.map((div, idx) => {
         const done = div.matches.filter(m => m.result).length;
         const isActive = idx === currentActiveDivIndex;
@@ -973,42 +1018,96 @@
       }).join('');
 
       const div = active.divisions[currentActiveDivIndex];
+      const th = getDivisionThresholds(div.divNumber);
+
+      document.getElementById('active-div-rules').innerHTML = `
+        <span class="font-bold text-amber-400">Division ${div.divNumber} krav:</span>
+        <span>🎯 <strong>180</strong> (2p)</span>
+        <span>🔥 <strong>${th.highScore}+</strong> (1p)</span>
+        <span>🚪 <strong>${th.highOut}+ ut</strong> (1p)</span>
+        <span>⚡ <strong>≤ ${th.shortLeg} pil</strong> (1p)</span>
+      `;
+
       document.getElementById('active-div-matches-title').textContent = `Matcher – Division ${div.divNumber}`;
       document.getElementById('active-div-table-title').textContent = `Tabell – Division ${div.divNumber}`;
 
-      // Matcher
       const scoreOptions = ['2-0', '2-1', '1-2', '0-2'];
-      document.getElementById('active-matches-list').innerHTML = div.matches.map(m => `
-        <div class="bg-slate-950 border ${m.result ? 'border-emerald-900/60' : 'border-slate-800'} rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div class="flex items-center gap-2 min-w-0">
-            <span class="text-xs font-mono text-slate-500 w-5 shrink-0">${m.orderIndex}.</span>
-            <span class="text-sm font-semibold text-white truncate">${escapeHtml(m.p1.name)}</span>
-            <span class="text-xs text-slate-500 shrink-0">vs</span>
-            <span class="text-sm font-semibold text-white truncate">${escapeHtml(m.p2.name)}</span>
-          </div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            ${scoreOptions.map(score => {
-              const selected = m.result === score;
-              return `
-                <button onclick="setMatchResult(${currentActiveDivIndex}, '${m.id}', '${score}')"
-                  class="px-2.5 py-1.5 rounded-lg text-xs font-mono font-bold border transition ${selected ? 'bg-emerald-600 border-emerald-400 text-white' : 'bg-slate-900 border-slate-700 text-slate-300 hover:bg-slate-800'}">
-                  ${score}
-                </button>
-              `;
-            }).join('')}
-          </div>
-        </div>
-      `).join('');
+      document.getElementById('active-matches-list').innerHTML = div.matches.map(m => {
+        const perfs = m.performances || [];
+        const isOpen = openPerfPanels.has(m.id);
 
-      // Tabell
+        const perfChips = perfs.map(perf => {
+          const meta = PERFORMANCE_TYPES[perf.type] || { label: perf.type, points: perf.points || 1, badge: 'bg-slate-800 text-slate-200 border-slate-700' };
+          return `
+            <span class="inline-flex items-center gap-1.5 text-xs border px-2 py-0.5 rounded-full ${meta.badge}">
+              <strong>${escapeHtml(perf.playerName)}</strong>: ${escapeHtml(meta.label)} (+${perf.points}p)
+              <button type="button" onclick="removeMatchPerformance(${currentActiveDivIndex}, '${m.id}', '${perf.id}')" class="hover:text-white ml-0.5" title="Ta bort">×</button>
+            </span>
+          `;
+        }).join('');
+
+        return `
+          <div class="bg-slate-950 border ${m.result ? 'border-emerald-900/60' : 'border-slate-800'} rounded-xl p-3.5 space-y-2.5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="text-xs font-mono text-slate-500 w-5 shrink-0">${m.orderIndex}.</span>
+                <span class="text-sm font-semibold text-white truncate">${escapeHtml(m.p1.name)}</span>
+                <span class="text-xs text-slate-500 shrink-0">vs</span>
+                <span class="text-sm font-semibold text-white truncate">${escapeHtml(m.p2.name)}</span>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0 flex-wrap">
+                ${scoreOptions.map(score => {
+                  const selected = m.result === score;
+                  return `
+                    <button onclick="setMatchResult(${currentActiveDivIndex}, '${m.id}', '${score}')"
+                      class="px-2.5 py-1.5 rounded-lg text-xs font-mono font-bold border transition ${selected ? 'bg-emerald-600 border-emerald-400 text-white' : 'bg-slate-900 border-slate-700 text-slate-300 hover:bg-slate-800'}">
+                      ${score}
+                    </button>
+                  `;
+                }).join('')}
+                <button type="button" onclick="togglePerfPanel('${m.id}')"
+                  class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition ${perfs.length > 0 ? 'bg-amber-500/20 border-amber-500/40 text-amber-300' : 'bg-slate-900 border-slate-700 text-slate-400 hover:text-white'}">
+                  ⚡ ${perfs.length > 0 ? perfs.length : '+'}
+                </button>
+              </div>
+            </div>
+
+            ${perfChips ? `<div class="flex flex-wrap gap-1.5 pt-1">${perfChips}</div>` : ''}
+
+            ${isOpen ? `
+              <div class="bg-slate-900 border border-slate-800 rounded-lg p-3 space-y-2">
+                <p class="text-xs text-slate-400 font-medium">Lägg till prestation i matchen:</p>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  <select id="perf-player-${m.id}" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
+                    <option value="${m.p1.id}">${escapeHtml(m.p1.name)}</option>
+                    <option value="${m.p2.id}">${escapeHtml(m.p2.name)}</option>
+                  </select>
+                  <select id="perf-type-${m.id}" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
+                    <option value="180">180 (+2p)</option>
+                    <option value="high_score">Hög poäng – ${th.highScore}+ (+1p)</option>
+                    <option value="high_out">Hög utgång – ${th.highOut}+ (+1p)</option>
+                    <option value="short_leg">Kort leg – ≤ ${th.shortLeg} pil (+1p)</option>
+                  </select>
+                  <button type="button" onclick="addMatchPerformance(${currentActiveDivIndex}, '${m.id}')"
+                    class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-lg px-3 py-1.5 text-xs transition">
+                    + Spara prestation
+                  </button>
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
       const standings = computeDivisionStandings(div);
       document.getElementById('active-div-standings').innerHTML = standings.map(row => `
         <tr class="hover:bg-slate-800/40">
           <td class="py-2.5 pr-2 font-mono text-xs text-slate-400">${row.rank}</td>
-          <td class="py-2.5 px-2 font-semibold text-white truncate max-w-[140px]">${escapeHtml(row.name)}</td>
+          <td class="py-2.5 px-2 font-semibold text-white truncate max-w-[130px]">${escapeHtml(row.name)}</td>
           <td class="py-2.5 px-1 text-center text-slate-400">${row.played}</td>
           <td class="py-2.5 px-1 text-center font-mono text-xs text-slate-300">${row.legsFor}-${row.legsAgainst}</td>
           <td class="py-2.5 px-2 text-center font-bold text-emerald-400">${row.points}</td>
+          <td class="py-2.5 px-1 text-right font-mono text-xs text-sky-300">+${row.perfPoints}p</td>
           <td class="py-2.5 pl-1 text-right font-mono text-xs text-amber-300">${row.placementPoints}p</td>
         </tr>
       `).join('');
@@ -1019,48 +1118,91 @@
       renderActiveRoundView();
     }
 
+    function togglePerfPanel(matchId) {
+      if (openPerfPanels.has(matchId)) openPerfPanels.delete(matchId);
+      else openPerfPanels.add(matchId);
+      renderActiveRoundView();
+    }
+
+    function addMatchPerformance(divIdx, matchId) {
+      const active = getActiveRound();
+      if (!active) return;
+      const div = active.divisions[divIdx];
+      const match = div.matches.find(m => m.id === matchId);
+      if (!match) return;
+
+      const playerId = document.getElementById(`perf-player-${matchId}`).value;
+      const type = document.getElementById(`perf-type-${matchId}`).value;
+      const playerObj = match.p1.id === playerId ? match.p1 : match.p2;
+      const meta = PERFORMANCE_TYPES[type];
+      if (!meta) return;
+
+      match.performances = match.performances || [];
+      match.performances.push({
+        id: `perf-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        playerId: playerObj.id,
+        playerName: playerObj.name,
+        type,
+        points: meta.points
+      });
+
+      saveActiveRound(active);
+      renderActiveRoundView();
+    }
+
+    function removeMatchPerformance(divIdx, matchId, perfId) {
+      const active = getActiveRound();
+      if (!active) return;
+      const match = active.divisions[divIdx].matches.find(m => m.id === matchId);
+      if (!match) return;
+      match.performances = (match.performances || []).filter(p => p.id !== perfId);
+      saveActiveRound(active);
+      renderActiveRoundView();
+    }
+
     function setMatchResult(divIdx, matchId, score) {
       const active = getActiveRound();
       if (!active) return;
       const match = active.divisions[divIdx].matches.find(m => m.id === matchId);
       if (!match) return;
-      // Klicka på samma resultat igen för att rensa
       match.result = match.result === score ? null : score;
       saveActiveRound(active);
       renderActiveRoundView();
     }
 
-    // ---- TOTALTABELL & HISTORIK ----
+    // ---- TOTALTABELL, PRESTATIONSLIGA & HISTORIK ----
     function renderTableView() {
       const history = getHistory();
       const players = getPlayers();
-      const totalsMap = getTotalPointsMap();
+      const totalsMap = getTotalsAndAwards();
 
       document.getElementById('total-rounds-badge').textContent = `${history.length} omgångar`;
       const container = document.getElementById('overall-table-container');
 
-      if (history.length === 0) {
-        container.innerHTML = `<p class="text-sm text-slate-400 italic bg-slate-950/50 border border-slate-800 rounded-xl p-6 text-center">Inga avslutade omgångar ännu. När Omgång 1 är färdigspelad visas totaltabellen här!</p>`;
-      } else {
-        const playerMap = {};
-        players.forEach(p => playerMap[p.id] = { name: getFullName(p), firstName: splitName(p).firstName });
-        history.forEach(r => r.divisions.forEach(d => d.standings.forEach(s => {
-          if (!playerMap[s.playerId]) playerMap[s.playerId] = { name: s.name, firstName: s.firstName || s.name };
-        })));
+      const playerMap = {};
+      players.forEach(p => playerMap[p.id] = { name: getFullName(p), firstName: splitName(p).firstName });
+      history.forEach(r => r.divisions.forEach(d => d.standings.forEach(s => {
+        if (!playerMap[s.playerId]) playerMap[s.playerId] = { name: s.name, firstName: s.firstName || s.name };
+      })));
 
+      if (history.length === 0) {
+        container.innerHTML = `<p class="text-sm text-slate-400 italic bg-slate-950/50 border border-slate-800 rounded-xl p-6 text-center">Inga avslutade omgångar ännu.</p>`;
+      } else {
         const rows = Object.entries(totalsMap).map(([playerId, data]) => ({
           playerId,
           name: playerMap[playerId]?.name || 'Okänd',
           firstName: playerMap[playerId]?.firstName || '',
+          tablePoints: data.tablePoints,
+          perfPoints: data.perfPoints,
           total: data.total,
           played: data.played,
-          rounds: data.rounds
+          counts: data.counts
         })).sort((a, b) => {
           if (b.total !== a.total) return b.total - a.total;
+          if (b.tablePoints !== a.tablePoints) return b.tablePoints - a.tablePoints;
           return a.firstName.localeCompare(b.firstName, 'sv');
         });
 
-        const roundCols = history.map(r => `<th class="py-2 px-2 text-center text-xs text-slate-400">O${r.roundNumber}</th>`).join('');
         container.innerHTML = `
           <table class="w-full text-sm text-left">
             <thead>
@@ -1068,7 +1210,8 @@
                 <th class="py-2 pr-3">#</th>
                 <th class="py-2 px-2">Spelare</th>
                 <th class="py-2 px-2 text-center">Omg</th>
-                ${roundCols}
+                <th class="py-2 px-2 text-right">Tabell</th>
+                <th class="py-2 px-2 text-right text-sky-400">Prestation</th>
                 <th class="py-2 pl-3 text-right text-emerald-400">Totalt</th>
               </tr>
             </thead>
@@ -1078,7 +1221,8 @@
                   <td class="py-2.5 pr-3 font-mono text-xs text-slate-400">${idx + 1}</td>
                   <td class="py-2.5 px-2 font-semibold text-white whitespace-nowrap">${escapeHtml(row.name)}</td>
                   <td class="py-2.5 px-2 text-center text-slate-400">${row.played}</td>
-                  ${history.map(r => `<td class="py-2.5 px-2 text-center font-mono text-xs ${row.rounds[r.roundNumber] ? 'text-slate-200' : 'text-slate-600'}">${row.rounds[r.roundNumber] ?? '–'}</td>`).join('')}
+                  <td class="py-2.5 px-2 text-right font-mono text-slate-200">${row.tablePoints}p</td>
+                  <td class="py-2.5 px-2 text-right font-mono text-sky-300">+${row.perfPoints}p</td>
                   <td class="py-2.5 pl-3 text-right font-extrabold text-emerald-400">${row.total}p</td>
                 </tr>
               `).join('')}
@@ -1087,6 +1231,43 @@
         `;
       }
 
+      // Prestationsligan / Priser
+      const awardDefs = [
+        { key: '180',        title: 'Flest 180',        icon: '🎯' },
+        { key: 'high_score', title: 'Flest höga poäng', icon: '🔥' },
+        { key: 'high_out',   title: 'Flest höga utgångar', icon: '🚪' },
+        { key: 'short_leg',  title: 'Flest korta leg',  icon: '⚡' }
+      ];
+
+      document.getElementById('awards-grid').innerHTML = awardDefs.map(aw => {
+        const leaders = Object.entries(totalsMap)
+          .map(([id, d]) => ({ name: playerMap[id]?.name || 'Okänd', count: d.counts?.[aw.key] || 0 }))
+          .filter(x => x.count > 0)
+          .sort((a, b) => b.count - a.count)
+          .slice(0, 3);
+
+        return `
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-4">
+            <div class="flex items-center gap-2 mb-3">
+              <span class="text-xl">${aw.icon}</span>
+              <h4 class="font-bold text-white text-sm">${aw.title}</h4>
+            </div>
+            ${leaders.length === 0
+              ? `<p class="text-xs text-slate-500 italic">Inga registrerade ännu.</p>`
+              : `<ol class="space-y-1.5 text-xs">
+                  ${leaders.map((l, i) => `
+                    <li class="flex items-center justify-between">
+                      <span class="text-slate-200 truncate">${i + 1}. ${escapeHtml(l.name)}</span>
+                      <span class="font-mono font-bold text-amber-300 ml-2">${l.count} st</span>
+                    </li>
+                  `).join('')}
+                </ol>`
+            }
+          </div>
+        `;
+      }).join('');
+
+      // Historik
       const histContainer = document.getElementById('history-list');
       if (history.length === 0) {
         histContainer.innerHTML = `<p class="text-sm text-slate-500 italic">Ingen historik än.</p>`;
@@ -1105,7 +1286,7 @@
                     ${d.standings.map(s => `
                       <li class="flex items-center justify-between gap-2">
                         <span class="text-slate-200 truncate">${s.rank}. ${escapeHtml(s.name)}</span>
-                        <span class="font-mono text-amber-300 shrink-0">${s.placementPoints}p</span>
+                        <span class="font-mono text-slate-300 shrink-0">${s.placementPoints}p <span class="text-sky-300">+${s.perfPoints || 0}p</span></span>
                       </li>
                     `).join('')}
                   </ul>
@@ -1401,7 +1582,6 @@
       }
     }
 
-    // Init
     updateSwishQR();
     updateHomeBadge();
   </script>
