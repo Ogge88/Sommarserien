@@ -193,11 +193,17 @@
 
     <!-- ================= 3. TABELL & RESULTAT ================= -->
     <section id="view-table" class="hidden fade-in space-y-8">
-      <div class="flex items-center justify-between">
+      <div class="flex flex-wrap items-center justify-between gap-3">
         <h2 class="text-2xl md:text-3xl font-bold text-white">📊 Tabell &amp; Resultat</h2>
-        <button onclick="showView('home')" class="text-sm text-slate-400 hover:text-white transition">
-          ← Tillbaka till start
-        </button>
+        <div class="flex items-center gap-3">
+          <button type="button" onclick="exportStandingsCsv()"
+            class="text-xs sm:text-sm bg-emerald-700 hover:bg-emerald-600 text-white font-semibold px-4 py-2 rounded-lg transition">
+            📥 Exportera CSV (Excel)
+          </button>
+          <button onclick="showView('home')" class="text-sm text-slate-400 hover:text-white transition">
+            ← Tillbaka till start
+          </button>
+        </div>
       </div>
 
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
@@ -445,6 +451,31 @@
             </div>
           </div>
           <div id="created-list" class="space-y-2 max-h-[420px] overflow-y-auto pr-1"></div>
+        </div>
+
+        <!-- BACKUP & ÅTERSTÄLLNING -->
+        <div class="bg-slate-900 border border-sky-500/30 rounded-2xl p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-xl font-bold text-sky-400">💾 Backup &amp; återställning</h3>
+              <p class="text-xs text-slate-400 mt-0.5">
+                Ladda ner en fullständig JSON-fil före/efter omgångar eller återställ vid behov.
+              </p>
+            </div>
+            <span id="backup-status" class="text-xs text-slate-400"></span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <button type="button" onclick="exportBackupJson()"
+              class="bg-sky-600 hover:bg-sky-500 text-white font-bold px-5 py-2.5 rounded-lg text-sm transition">
+              ⬇️ Ladda ner backup (JSON)
+            </button>
+
+            <label class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-bold px-5 py-2.5 rounded-lg text-sm transition cursor-pointer">
+              ⬆️ Återställ från backup
+              <input type="file" id="restore-file-input" accept="application/json,.json" onchange="restoreBackupFromFile(event)" class="hidden">
+            </label>
+          </div>
         </div>
 
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
@@ -1208,8 +1239,62 @@
       renderActiveRoundView();
     }
 
-    // ---- TABELL & PRESTATIONSLIGA ----
+    // ---- TABELL, PRESTATIONSLIGA & CSV-EXPORT ----
     function setAwardsDivisionFilter(filter) { currentAwardsDivFilter = filter; renderTableView(); }
+
+    function csvCell(value) {
+      const str = String(value ?? '');
+      return `"${str.replace(/"/g, '""')}"`;
+    }
+
+    function exportStandingsCsv() {
+      const history = state.history;
+      const totalsMap = getTotalsAndAwards();
+      const playerMap = {};
+
+      state.players.forEach(p => playerMap[p.id] = { name: getFullName(p), firstName: splitName(p).firstName });
+      history.forEach(r => r.divisions.forEach(d => d.standings.forEach(s => {
+        if (!playerMap[s.playerId]) playerMap[s.playerId] = { name: s.name, firstName: s.firstName || s.name };
+      })));
+
+      const rows = Object.entries(totalsMap).map(([playerId, data]) => ({
+        playerId,
+        name: playerMap[playerId]?.name || 'Okänd',
+        firstName: playerMap[playerId]?.firstName || '',
+        played: data.played,
+        tablePoints: data.tablePoints,
+        perfPoints: data.perfPoints,
+        total: data.total,
+        c180: data.counts?.['180'] || 0,
+        highScore: data.counts?.high_score || 0,
+        highOut: data.counts?.high_out || 0,
+        shortLeg: data.counts?.short_leg || 0
+      })).sort((a, b) => b.total - a.total || b.tablePoints - a.tablePoints || a.firstName.localeCompare(b.firstName, 'sv'));
+
+      const headers = [
+        'Placering', 'Spelare', 'Omgångar', 'Tabellpoäng', 'Prestationspoäng',
+        'Totalpoäng', 'Antal 180', 'Höga poäng', 'Höga utgångar', 'Korta leg'
+      ];
+
+      const lines = [
+        headers.map(csvCell).join(';'),
+        ...rows.map((r, i) => [
+          i + 1, r.name, r.played, r.tablePoints, r.perfPoints,
+          r.total, r.c180, r.highScore, r.highOut, r.shortLeg
+        ].map(csvCell).join(';'))
+      ];
+
+      const stamp = new Date().toISOString().slice(0, 10);
+      const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `sommarserien-tabell-${stamp}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
 
     function renderTableView() {
       const history = state.history;
@@ -1326,6 +1411,127 @@
             </div>
           </details>
         `).join('');
+    }
+
+    // ---- BACKUP & ÅTERSTÄLLNING (JSON) ----
+    function setBackupStatus(text, isError = false) {
+      const el = document.getElementById('backup-status');
+      if (!el) return;
+      el.textContent = text;
+      el.className = isError ? 'text-xs text-red-400' : 'text-xs text-emerald-400';
+    }
+
+    async function exportBackupJson() {
+      await syncFromSupabase();
+
+      const payload = {
+        app: 'sommarserien-torslanda-dartklubb',
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        data: {
+          players: state.players,
+          activeRound: state.activeRound,
+          history: state.history,
+          registrations: state.registrations
+        }
+      };
+
+      const stamp = new Date().toISOString().slice(0, 16).replace('T', '_').replace(':', '-');
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `sommarserien-backup-${stamp}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+
+      setBackupStatus(`✓ Backup sparad (${state.history.length} omgångar, ${state.players.length} spelare)`);
+    }
+
+    async function restoreBackupFromFile(event) {
+      const file = event.target.files?.[0];
+      event.target.value = '';
+      if (!file) return;
+
+      let parsed;
+      try {
+        parsed = JSON.parse(await file.text());
+      } catch {
+        return alert('Filen är inte giltig JSON.');
+      }
+
+      const d = parsed?.data || parsed;
+      if (!d || !Array.isArray(d.players) || !Array.isArray(d.history)) {
+        return alert('Backupfilen saknar förväntad struktur (players/history).');
+      }
+
+      const ok = confirm(
+        `Återställa från ${file.name}?\n` +
+        `• Spelare: ${d.players.length}\n` +
+        `• Avslutade omgångar: ${d.history.length}\n` +
+        `• Aktiv omgång: ${d.activeRound ? `Omgång ${d.activeRound.roundNumber}` : 'Ingen'}\n\n` +
+        `Detta skriver över nuvarande data i Supabase.`
+      );
+      if (!ok) return;
+
+      if (!supabaseClient) return alert('Supabase-klient saknas.');
+
+      setBackupStatus('Återställer...');
+
+      if (d.players.length > 0) {
+        const { error } = await supabaseClient.from('players').upsert(
+          d.players.map(p => ({
+            id: p.id,
+            first_name: p.firstName ?? p.first_name ?? '',
+            last_name: p.lastName ?? p.last_name ?? '',
+            email: p.email ?? '',
+            paid_at: p.paidAt ?? p.paid_at ?? ''
+          }))
+        );
+        if (error) return setBackupStatus('Fel vid players: ' + error.message, true);
+      }
+
+      if (d.history.length > 0) {
+        const { error } = await supabaseClient.from('round_history').upsert(
+          d.history.map(r => ({
+            round_number: r.roundNumber,
+            data: r
+          }))
+        );
+        if (error) return setBackupStatus('Fel vid round_history: ' + error.message, true);
+      }
+
+      if (d.activeRound) {
+        const { error } = await supabaseClient.from('active_round').upsert({
+          id: 'current',
+          data: d.activeRound
+        });
+        if (error) return setBackupStatus('Fel vid active_round: ' + error.message, true);
+      } else {
+        await supabaseClient.from('active_round').delete().eq('id', 'current');
+      }
+
+      if (Array.isArray(d.registrations) && d.registrations.length > 0) {
+        const { error } = await supabaseClient.from('registrations').upsert(
+          d.registrations.map(r => ({
+            id: r.id,
+            first_name: r.firstName ?? r.first_name ?? '',
+            last_name: r.lastName ?? r.last_name ?? '',
+            email: r.email ?? '',
+            paid: Boolean(r.paid),
+            created_at: r.createdAt ?? r.created_at ?? new Date().toISOString()
+          }))
+        );
+        if (error) return setBackupStatus('Fel vid registrations: ' + error.message, true);
+      }
+
+      await syncFromSupabase();
+      renderAdminAll();
+      setBackupStatus(`✓ Återställd från ${file.name}`);
+      alert('Backup återställd!');
     }
 
     // ---- ANMÄLAN & SWISH ----
