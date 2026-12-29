@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Torslanda Dartklubb</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            slate: {
+              950: '#040914',
+              900: '#091528',
+              800: '#122642',
+            },
+            sky: {
+              300: '#7dd3fc',
+              400: '#38bdf8',
+              500: '#0ea5e9',
+              600: '#0284c7',
+            },
+            amber: {
+              400: '#f59e0b',
+              500: '#d97706',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    .watermark-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.06;
+      background-image: url('./TDKflygtorn%20%281%29.svg');
+      background-repeat: no-repeat;
+      background-position: center 45%;
+      background-size: min(70vw, 680px);
+      filter: brightness(0) saturate(100%) invert(78%) sepia(24%) saturate(1350%) hue-rotate(168deg) brightness(103%) contrast(96%);
+    }
+    .logo-silver {
+      filter: brightness(0) saturate(100%) invert(86%) sepia(8%) saturate(240%) hue-rotate(175deg) brightness(98%) contrast(94%) drop-shadow(0 1px 2px rgba(0, 0, 0, 0.75));
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex items-center justify-center px-4 py-12 relative">
+  <div class="watermark-layer" aria-hidden="true"></div>
+
+  <main class="relative z-10 w-full max-w-xl bg-slate-900/95 border border-slate-800 rounded-3xl p-8 sm:p-10 text-center shadow-2xl space-y-6">
+    <div class="flex items-center justify-center">
+      <img
+        src="./TDKpilar%20%281%29.svg"
+        alt="Torslanda Dartklubb logotyp"
+        class="h-20 w-auto object-contain logo-silver"
+        onerror="this.style.display='none'"
+      >
+    </div>
+
+    <div class="space-y-3">
+      <h1 class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+        Välkomna till Torslanda Dartklubb!
+      </h1>
+      <p class="text-slate-300 text-base sm:text-lg leading-relaxed">
+        Vi tränar &amp; spelar våra hemmamatcher på Restaurang Hörnet i Torslanda! Välkomna!
+      </p>
+    </div>
+
+    <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-5 text-sm sm:text-base text-slate-200 space-y-2 text-left sm:text-center">
+      <p><span class="text-slate-400">Adress:</span> Gamla Flygplatsvägen 18, Torslanda</p>
+      <p>
+        <span class="text-slate-400">Telefon:</span>
+        <a href="tel:0707561305" class="text-sky-400 hover:text-sky-300 underline underline-offset-4">0707561305</a>
+      </p>
+      <p>
+        <span class="text-slate-400">E-post:</span>
+        <a href="mailto:torslandadartklubb@gmail.com" class="text-sky-400 hover:text-sky-300 underline underline-offset-4">torslandadartklubb@gmail.com</a>
+      </p>
+    </div>
+
+    <div class="pt-2">
+      <a
+        href="./torslandaserien/"
+        class="inline-flex items-center justify-center w-full sm:w-auto px-8 py-4 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-lg sm:text-xl shadow-lg shadow-amber-950/40 transition transform hover:-translate-y-0.5"
+      >
+        🎯 Torslandaserien
+      </a>
+    </div>
+  </main>
+</body>
+</html>
