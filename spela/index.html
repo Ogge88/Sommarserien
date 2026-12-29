@@ -328,6 +328,14 @@
       background: rgba(15, 33, 61, 0.65);
     }
 
+    .cell-scored.editable-score {
+      cursor: pointer;
+    }
+
+    .cell-scored.editable-score:hover {
+      background: rgba(56, 189, 248, 0.14);
+    }
+
     .cell-scored.active-input {
       background: var(--amber-soft) !important;
       color: #fef08a;
@@ -541,6 +549,49 @@
       line-height: 1.45;
     }
 
+    .edit-display {
+      background: var(--bg-outer);
+      border: 2px solid var(--amber-bright);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 34px;
+      font-weight: 900;
+      color: var(--amber-bright);
+      margin-bottom: 12px;
+      min-height: 62px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .edit-numpad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+
+    .edit-numpad button {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 11px;
+      color: #ffffff;
+      font-size: 22px;
+      font-weight: 800;
+      height: 48px;
+      cursor: pointer;
+    }
+
+    .edit-numpad button:active {
+      transform: scale(0.96);
+    }
+
+    .edit-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
     .checkout-darts-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -557,6 +608,10 @@
       font-size: 17px;
       font-weight: 800;
       cursor: pointer;
+    }
+
+    .edit-actions .modal-btn {
+      margin-bottom: 0;
     }
 
     .checkout-darts-grid .modal-btn {
@@ -706,6 +761,33 @@
       </div>
     </div>
 
+    <!-- MODAL: REDIGERA TIDIGARE POÄNG -->
+    <div id="editScoreModal" class="modal-overlay">
+      <div class="modal-card">
+        <h2>Ändra poäng</h2>
+        <p id="editScoreInfo">Redigera kast</p>
+        <div id="editDisplay" class="edit-display">0</div>
+        <div class="edit-numpad">
+          <button onclick="pressEditKey('1')">1</button>
+          <button onclick="pressEditKey('2')">2</button>
+          <button onclick="pressEditKey('3')">3</button>
+          <button onclick="pressEditKey('4')">4</button>
+          <button onclick="pressEditKey('5')">5</button>
+          <button onclick="pressEditKey('6')">6</button>
+          <button onclick="pressEditKey('7')">7</button>
+          <button onclick="pressEditKey('8')">8</button>
+          <button onclick="pressEditKey('9')">9</button>
+          <button onclick="pressEditBackspace()">⌫</button>
+          <button onclick="pressEditKey('0')">0</button>
+          <button onclick="clearEditInput()">Rensa</button>
+        </div>
+        <div class="edit-actions">
+          <button class="modal-btn secondary" onclick="closeEditModal()">Avbryt</button>
+          <button class="modal-btn amber" onclick="saveEditedScore()">Spara</button>
+        </div>
+      </div>
+    </div>
+
     <!-- MODAL: UTGÅNG (HUR MÅNGA PILAR) -->
     <div id="checkoutModal" class="modal-overlay">
       <div class="modal-card">
@@ -837,6 +919,7 @@
     }
 
     let pendingCheckout = null;
+    let editingCell = null; // { player, roundIndex, input }
 
     let state = {
       names: ['Spelare 1', 'Spelare 2'],
@@ -848,6 +931,7 @@
       legStarter: 0,
       currentPlayer: 0,
       rounds: [[], []],
+      dartsLog: [[], []], // Exakt antal pilar per kast (för omräkning vid redigering)
       currentInput: '',
       stats: [
         { totalScored: 0, totalDarts: 0, highScore: 0 },
@@ -863,6 +947,7 @@
       const use39Limit = document.getElementById('dartLimitToggle').checked;
 
       pendingCheckout = null;
+      editingCell = null;
       state = {
         names: [p1, p2],
         bestOf,
@@ -873,6 +958,7 @@
         legStarter: 0,
         currentPlayer: 0,
         rounds: [[], []],
+        dartsLog: [[], []],
         currentInput: '',
         stats: [
           { totalScored: 0, totalDarts: 0, highScore: 0 },
@@ -893,6 +979,7 @@
 
     function openNewMatch() {
       pendingCheckout = null;
+      editingCell = null;
       closeAllModals();
       document.getElementById('matchScreen').style.display = 'none';
       document.getElementById('setupScreen').style.display = 'flex';
@@ -916,6 +1003,22 @@
       return 501 - sum;
     }
 
+    function recalculateStatsFromRounds() {
+      for (let p = 0; p < 2; p++) {
+        let totalScored = 0;
+        let totalDarts = 0;
+        let highScore = 0;
+        for (let i = 0; i < state.rounds[p].length; i++) {
+          const score = state.rounds[p][i];
+          const darts = state.dartsLog[p][i] ?? 3;
+          totalScored += score;
+          totalDarts += darts;
+          if (score > highScore) highScore = score;
+        }
+        state.stats[p] = { totalScored, totalDarts, highScore };
+      }
+    }
+
     function showError(msg) {
       const el = document.getElementById('errorBanner');
       el.textContent = msg;
@@ -926,7 +1029,7 @@
     }
 
     function pressKey(digit) {
-      if (pendingCheckout) return;
+      if (pendingCheckout || editingCell) return;
       if (state.currentInput.length >= 3) return;
       if (state.currentInput === '0' && digit === '0') return;
       state.currentInput = state.currentInput === '0' ? digit : state.currentInput + digit;
@@ -934,7 +1037,7 @@
     }
 
     function pressBackspace() {
-      if (pendingCheckout) return;
+      if (pendingCheckout || editingCell) return;
       if (state.currentInput.length > 0) {
         state.currentInput = state.currentInput.slice(0, -1);
         render();
@@ -943,15 +1046,15 @@
       }
     }
 
+    // Enter på tomt fält = 0
     function submitScore() {
-      if (pendingCheckout || state.currentInput === '') return;
-
-      const score = parseInt(state.currentInput, 10);
+      if (pendingCheckout || editingCell) return;
+      const score = state.currentInput === '' ? 0 : parseInt(state.currentInput, 10);
       applyScoredPoints(score);
     }
 
     function submitRemainingFromCell(playerIndex) {
-      if (pendingCheckout || playerIndex !== state.currentPlayer) return;
+      if (pendingCheckout || editingCell || playerIndex !== state.currentPlayer) return;
       if (state.currentInput === '') {
         showError('Skriv vad som är kvar först, tryck sedan på Kvar.');
         return;
@@ -1002,14 +1105,14 @@
         currentPlayer: state.currentPlayer,
         legStarter: state.legStarter,
         rounds: state.rounds,
+        dartsLog: state.dartsLog,
         stats: state.stats
       })));
 
       state.rounds[p].push(score);
-      state.stats[p].totalScored += score;
-      state.stats[p].totalDarts += 3;
-      if (score > state.stats[p].highScore) state.stats[p].highScore = score;
+      state.dartsLog[p].push(3);
       state.currentInput = '';
+      recalculateStatsFromRounds();
 
       if (
         state.use39Limit &&
@@ -1022,6 +1125,116 @@
       }
 
       state.currentPlayer = p === 0 ? 1 : 0;
+      render();
+    }
+
+    // === REDIGERA TIDIGARE POÄNG ===
+    function openEditScore(player, roundIndex) {
+      if (pendingCheckout) return;
+      if (state.rounds[player][roundIndex] === undefined) return;
+
+      const currentVal = state.rounds[player][roundIndex];
+      editingCell = {
+        player,
+        roundIndex,
+        input: String(currentVal)
+      };
+
+      document.getElementById('editScoreInfo').textContent =
+        `${state.names[player]} • Vända ${(roundIndex + 1) * 3} pilar (tidigare ${currentVal})`;
+      document.getElementById('editDisplay').textContent = editingCell.input;
+      document.getElementById('editScoreModal').style.display = 'flex';
+    }
+
+    function pressEditKey(digit) {
+      if (!editingCell) return;
+      if (editingCell.input.length >= 3) return;
+      if (editingCell.input === '0' && digit === '0') return;
+      editingCell.input = editingCell.input === '0' ? digit : editingCell.input + digit;
+      document.getElementById('editDisplay').textContent = editingCell.input;
+    }
+
+    function pressEditBackspace() {
+      if (!editingCell) return;
+      editingCell.input = editingCell.input.length > 0 ? editingCell.input.slice(0, -1) : '';
+      document.getElementById('editDisplay').textContent = editingCell.input || '0';
+    }
+
+    function clearEditInput() {
+      if (!editingCell) return;
+      editingCell.input = '';
+      document.getElementById('editDisplay').textContent = '0';
+    }
+
+    function closeEditModal() {
+      editingCell = null;
+      closeModal('editScoreModal');
+    }
+
+    function saveEditedScore() {
+      if (!editingCell) return;
+      const { player, roundIndex, input } = editingCell;
+      const newScore = input === '' ? 0 : parseInt(input, 10);
+
+      if (isNaN(newScore) || newScore < 0 || newScore > 180 || BOGEY_SCORES.has(newScore)) {
+        closeEditModal();
+        showError(`Ogiltig poäng (${newScore}). Kan inte slås på 3 pilar.`);
+        return;
+      }
+
+      // Kontrollera att hela spelarens serie fortfarande är giltig (ingen bust eller 1 kvar)
+      const candidate = state.rounds[player].slice();
+      candidate[roundIndex] = newScore;
+
+      let running = 501;
+      for (let i = 0; i < candidate.length; i++) {
+        running -= candidate[i];
+        if (running < 0 || running === 1) {
+          closeEditModal();
+          showError(`Ändringen ger ogiltig rest (${running}) i vända ${(i + 1) * 3}.`);
+          return;
+        }
+        if (running === 0 && i < candidate.length - 1) {
+          closeEditModal();
+          showError('Ändringen skulle avsluta leget innan senare kast.');
+          return;
+        }
+      }
+
+      state.history.push(JSON.parse(JSON.stringify({
+        currentPlayer: state.currentPlayer,
+        legStarter: state.legStarter,
+        rounds: state.rounds,
+        dartsLog: state.dartsLog,
+        stats: state.stats
+      })));
+
+      state.rounds[player] = candidate;
+      if (running !== 0 && state.dartsLog[player][roundIndex] < 3) {
+        state.dartsLog[player][roundIndex] = 3;
+      }
+      recalculateStatsFromRounds();
+      closeEditModal();
+
+      if (running === 0) {
+        render();
+        pendingCheckout = { player, score: newScore, inputBackup: '' };
+        document.getElementById('checkoutInfo').textContent =
+          `${state.names[player]} gick ut på ${newScore}. Hur många pilar?`;
+        document.getElementById('checkoutModal').style.display = 'flex';
+        return;
+      }
+
+      if (
+        state.use39Limit &&
+        state.rounds[0].length === MAX_ROUNDS_39 &&
+        state.rounds[1].length === MAX_ROUNDS_39
+      ) {
+        render();
+        openScoringModal();
+        return;
+      }
+
       render();
     }
 
@@ -1043,14 +1256,18 @@
         currentPlayer: state.currentPlayer,
         legStarter: state.legStarter,
         rounds: state.rounds,
+        dartsLog: state.dartsLog,
         stats: state.stats
       })));
 
-      state.rounds[p].push(score);
-      state.stats[p].totalScored += score;
-      state.stats[p].totalDarts += dartsUsed;
-      if (score > state.stats[p].highScore) state.stats[p].highScore = score;
+      if (state.rounds[p][state.rounds[p].length - 1] !== score) {
+        state.rounds[p].push(score);
+        state.dartsLog[p].push(dartsUsed);
+      } else {
+        state.dartsLog[p][state.dartsLog[p].length - 1] = dartsUsed;
+      }
       state.currentInput = '';
+      recalculateStatsFromRounds();
 
       render();
       setTimeout(() => awardLeg(p), 120);
@@ -1066,6 +1283,7 @@
       state.currentPlayer = prev.currentPlayer;
       state.legStarter = prev.legStarter;
       state.rounds = prev.rounds;
+      state.dartsLog = prev.dartsLog || [[], []];
       state.stats = prev.stats;
       state.currentInput = '';
       render();
@@ -1080,6 +1298,7 @@
     function awardLeg(winnerIdx) {
       closeAllModals();
       pendingCheckout = null;
+      editingCell = null;
       state.legs[winnerIdx] += 1;
 
       if (state.legs[winnerIdx] >= state.legsToWin) {
@@ -1095,6 +1314,7 @@
       state.legStarter = nextStarter;
       state.currentPlayer = nextStarter;
       state.rounds = [[], []];
+      state.dartsLog = [[], []];
       state.currentInput = '';
       state.history = [];
       render();
@@ -1164,13 +1384,13 @@
         const previewScore = activeRem - parseInt(state.currentInput, 10);
         hintEl.innerHTML = previewScore >= 0 && previewScore <= 180
           ? `Tryck <strong>Kvar</strong> för rest ${state.currentInput} (= <strong>${previewScore}</strong> kastat)`
-          : 'Tryck <strong>Enter</strong> för poäng eller <strong>Kvar</strong> för återstående';
+          : 'Tryck <strong>Enter</strong> (tomt = 0) eller <strong>Kvar</strong>';
       } else if (checkout) {
         hintEl.innerHTML = `Utgång (${state.names[state.currentPlayer]}): <strong>${checkout}</strong>`;
       } else if (allowPick) {
         hintEl.textContent = 'Tryck på en spelare för att välja vem som börjar';
       } else {
-        hintEl.textContent = `Aktiv tur: ${state.names[state.currentPlayer]}`;
+        hintEl.textContent = 'Enter = 0 • Tryck på tidigare poäng för att ändra';
       }
 
       const scroll = document.getElementById('scoresScroll');
@@ -1212,8 +1432,27 @@
         const pick0 = allowPick && i === 0 && state.currentPlayer !== 0;
         const pick1 = allowPick && i === 0 && state.currentPlayer !== 1;
 
-        const attr0 = pick0 ? 'onclick="selectStarter(0)" title="Tryck för att välja startspelare"' : '';
-        const attr1 = pick1 ? 'onclick="selectStarter(1)" title="Tryck för att välja startspelare"' : '';
+        let attr0 = '';
+        let class0 = 'cell-scored';
+        if (isActive0) class0 += ' active-input';
+        if (has0) {
+          class0 += ' editable-score';
+          attr0 = `onclick="openEditScore(0, ${i})" title="Tryck för att ändra poäng"`;
+        } else if (pick0) {
+          class0 += ' can-pick-starter';
+          attr0 = 'onclick="selectStarter(0)" title="Tryck för att välja startspelare"';
+        }
+
+        let attr1 = '';
+        let class1 = 'cell-scored';
+        if (isActive1) class1 += ' active-input';
+        if (has1) {
+          class1 += ' editable-score';
+          attr1 = `onclick="openEditScore(1, ${i})" title="Tryck för att ändra poäng"`;
+        } else if (pick1) {
+          class1 += ' can-pick-starter';
+          attr1 = 'onclick="selectStarter(1)" title="Tryck för att välja startspelare"';
+        }
 
         const remClass0 = isActive0
           ? (state.currentInput !== '' ? 'remaining-entry-ready' : 'remaining-entry-target')
@@ -1230,10 +1469,10 @@
 
         html += `
           <div class="score-row">
-            <div class="cell-scored ${isActive0 ? 'active-input' : ''} ${pick0 ? 'can-pick-starter' : ''}" ${attr0}>${d0}</div>
+            <div class="${class0}" ${attr0}>${d0}</div>
             <div class="cell-togo ${remClass0}" ${remAttr0}>${remText0}</div>
             <div class="cell-darts">${(i + 1) * 3}</div>
-            <div class="cell-scored ${isActive1 ? 'active-input' : ''} ${pick1 ? 'can-pick-starter' : ''}" ${attr1}>${d1}</div>
+            <div class="${class1}" ${attr1}>${d1}</div>
             <div class="cell-togo ${remClass1}" ${remAttr1}>${remText1}</div>
           </div>
         `;
