@@ -57,6 +57,9 @@
       background-size: min(72vw, 760px);
       filter: brightness(0) saturate(100%) invert(78%) sepia(24%) saturate(1350%) hue-rotate(168deg) brightness(103%) contrast(96%);
     }
+    .logo-silver {
+      filter: brightness(0) saturate(100%) invert(86%) sepia(8%) saturate(240%) hue-rotate(175deg) brightness(98%) contrast(94%) drop-shadow(0 1px 2px rgba(0, 0, 0, 0.75));
+    }
   </style>
 </head>
 <body class="bg-slate-950 text-slate-100 font-sans min-h-screen flex flex-col relative">
@@ -68,8 +71,8 @@
   <header class="bg-slate-900/90 backdrop-blur border-b border-slate-800 sticky top-0 z-50 relative">
     <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
       <button onclick="showView('home')" class="flex items-center gap-3 text-left group">
-        <div id="brand-header-badge" class="w-10 h-10 rounded-full bg-emerald-600 flex items-center justify-center border-2 border-amber-400/80 shadow-lg group-hover:scale-105 transition overflow-hidden">
-          <img id="brand-logo-img" src="" alt="Klubblogotyp" class="hidden w-full h-full object-contain">
+        <div id="brand-header-badge" class="h-11 w-14 flex items-center justify-center shrink-0 group-hover:scale-105 transition">
+          <img id="brand-logo-img" src="" alt="Klubblogotyp" class="hidden max-h-11 w-auto object-contain logo-silver">
           <span id="brand-logo-fallback" class="text-xl">🎯</span>
         </div>
         <div>
@@ -318,7 +321,7 @@
             <h3 class="text-lg font-bold text-emerald-400 border-b border-slate-800 pb-2">2. Betala med Swish</h3>
             <div class="bg-slate-950 border border-slate-800 rounded-xl p-5 flex flex-col sm:flex-row items-center gap-6">
               <div class="bg-white p-2 rounded-xl shrink-0 shadow-lg text-center">
-                <img id="swish-qr-img" src="./swish-QR-large.png" alt="Swish QR-kod till Torslanda Dartklubb" class="w-44 h-auto rounded-lg object-contain mx-auto">
+                <img id="swish-qr-img" src="./swish-QR-large.jpg" alt="Swish QR-kod till Torslanda Dartklubb" class="w-44 h-auto rounded-lg object-contain mx-auto">
               </div>
               <div class="text-center sm:text-left space-y-3 flex-grow">
                 <div>
@@ -646,11 +649,20 @@
       const img = document.getElementById('brand-logo-img');
       const fallback = document.getElementById('brand-logo-fallback');
       if (!img || !fallback || !BRAND.logoUrl) return;
-      img.onload = () => {
+
+      const showLogo = () => {
         img.classList.remove('hidden');
         fallback.classList.add('hidden');
       };
+
+      img.onload = showLogo;
+      img.onerror = () => {
+        img.classList.add('hidden');
+        fallback.classList.remove('hidden');
+      };
+
       img.src = BRAND.logoUrl;
+      if (img.complete && img.naturalWidth > 0) showLogo();
     }
 
     function loadImageForCanvas(url) {
@@ -732,31 +744,36 @@
       const logoImg = await loadImageForCanvas(BRAND.logoUrl);
       if (logoImg) {
         ctx.save();
-        roundRectPath(ctx, 84, 84, 96, 96, 48);
-        ctx.clip();
-        ctx.drawImage(logoImg, 84, 84, 96, 96);
+        ctx.filter = 'brightness(0) saturate(100%) invert(86%) sepia(8%) saturate(240%) hue-rotate(175deg) brightness(98%) contrast(94%) drop-shadow(0 2px 6px rgba(0, 0, 0, 0.7))';
+        const maxW = 132;
+        const maxH = 104;
+        const ratio = Math.min(
+          maxW / (logoImg.naturalWidth || logoImg.width || maxW),
+          maxH / (logoImg.naturalHeight || logoImg.height || maxH)
+        );
+        const drawW = (logoImg.naturalWidth || logoImg.width || maxW) * ratio;
+        const drawH = (logoImg.naturalHeight || logoImg.height || maxH) * ratio;
+        const drawX = 76 + (maxW - drawW) / 2;
+        const drawY = 82 + (maxH - drawH) / 2;
+        ctx.drawImage(logoImg, drawX, drawY, drawW, drawH);
         ctx.restore();
       } else {
-        ctx.fillStyle = BRAND.primary;
-        ctx.beginPath();
-        ctx.arc(132, 132, 48, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 44px sans-serif';
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = 'bold 54px sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText('🎯', 132, 136);
+        ctx.fillText('🎯', 132, 134);
       }
 
       ctx.textAlign = 'left';
       ctx.textBaseline = 'alphabetic';
       ctx.fillStyle = '#7dd3fc';
       ctx.font = '700 22px sans-serif';
-      ctx.fillText(`${BRAND.clubName.toUpperCase()} • ${BRAND.seasonLabel.toUpperCase()}`, 204, 118);
+      ctx.fillText(`${BRAND.clubName.toUpperCase()} • ${BRAND.seasonLabel.toUpperCase()}`, 224, 118);
 
       ctx.fillStyle = '#ffffff';
       ctx.font = '800 54px sans-serif';
-      ctx.fillText(BRAND.seriesName, 204, 174);
+      ctx.fillText(BRAND.seriesName, 224, 174);
 
       const badgeText = `EFTER OMGÅNG ${history.length}`;
       ctx.font = '700 22px sans-serif';
