@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Torslanda Dartklubb</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -22,6 +23,7 @@
               600: '#0284c7',
             },
             amber: {
+              300: '#fcd34d',
               400: '#f59e0b',
               500: '#d97706',
             },
@@ -82,20 +84,228 @@
       </p>
     </div>
 
-    <div class="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
-      <a
-        href="./torslandaserien/"
-        class="inline-flex items-center justify-center w-full sm:w-auto px-7 py-4 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-lg sm:text-xl shadow-lg shadow-amber-950/40 transition transform hover:-translate-y-0.5"
+    <div class="pt-2 flex flex-col gap-3">
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+        <a
+          href="./torslandaserien/"
+          class="inline-flex items-center justify-center w-full sm:w-auto px-7 py-4 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-lg sm:text-xl shadow-lg shadow-amber-950/40 transition transform hover:-translate-y-0.5"
+        >
+          🎯 Torslandaserien
+        </a>
+        <a
+          href="./spela/"
+          class="inline-flex items-center justify-center w-full sm:w-auto px-7 py-4 rounded-2xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-lg sm:text-xl shadow-lg shadow-sky-950/40 transition transform hover:-translate-y-0.5"
+        >
+          🕹️ Spela
+        </a>
+      </div>
+
+      <button
+        type="button"
+        onclick="openMemberModal()"
+        class="inline-flex items-center justify-center w-full px-7 py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-sky-400/40 text-sky-300 hover:text-white font-bold text-base sm:text-lg transition"
       >
-        🎯 Torslandaserien
-      </a>
-      <a
-        href="./spela/"
-        class="inline-flex items-center justify-center w-full sm:w-auto px-7 py-4 rounded-2xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-lg sm:text-xl shadow-lg shadow-sky-950/40 transition transform hover:-translate-y-0.5"
-      >
-        🕹️ Spela
-      </a>
+        💳 Betala medlemsavgift (500 kr)
+      </button>
     </div>
   </main>
+
+  <!-- MODAL: BETALA MEDLEMSAVGIFT -->
+  <div
+    id="memberModal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-sm p-4"
+    onclick="handleBackdropClick(event)"
+  >
+    <div class="w-full max-w-md bg-slate-900 border border-slate-700 rounded-3xl p-6 sm:p-7 shadow-2xl relative max-h-[92vh] overflow-y-auto">
+      <button
+        type="button"
+        onclick="closeMemberModal()"
+        aria-label="Stäng"
+        class="absolute top-4 right-4 w-9 h-9 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white flex items-center justify-center font-bold"
+      >
+        ✕
+      </button>
+
+      <div class="text-center space-y-2 mb-5">
+        <h2 class="text-2xl font-extrabold text-white">Betala medlemsavgift</h2>
+        <p class="text-sm text-slate-300">
+          Swisha <strong class="text-amber-300">500 kr</strong> och skicka in dina uppgifter nedan så godkänner vi dig i medlemsregistret.
+        </p>
+      </div>
+
+      <!-- Swish-ruta -->
+      <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-4 mb-5 text-center space-y-2">
+        <div class="text-xs font-bold uppercase tracking-wider text-sky-400">Swish-nummer</div>
+        <div class="flex items-center justify-center gap-2">
+          <span id="swishNumber" class="text-2xl font-black text-white tracking-wide">1237008295</span>
+          <button
+            type="button"
+            onclick="copySwish()"
+            class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-sky-300 transition"
+          >
+            Kopiera
+          </button>
+        </div>
+        <p id="copyFeedback" class="text-xs text-emerald-400 hidden">Kopierat!</p>
+
+        <!-- Plats för QR-bild senare -->
+        <div id="qrPlaceholder" class="pt-2 flex justify-center">
+          <!-- När du har en QR-bild (t.ex. ./swish-medlem.png), byt ut texten nedan mot:
+          <img src="./swish-medlem.png" alt="Swish QR-kod 500 kr" class="w-40 h-40 rounded-xl bg-white p-2 object-contain">
+          -->
+          <span class="text-xs text-slate-500">Märk betalningen med ditt namn</span>
+        </div>
+      </div>
+
+      <!-- Formulär -->
+      <form id="memberForm" class="space-y-4 text-left" onsubmit="submitMemberForm(event)">
+        <div>
+          <label for="memberName" class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">
+            För- &amp; efternamn
+          </label>
+          <input
+            id="memberName"
+            type="text"
+            required
+            placeholder="Anders Andersson"
+            class="w-full px-4 py-3 rounded-xl bg-slate-800 border border-slate-700 text-white placeholder-slate-400 focus:outline-none focus:border-sky-400"
+          >
+        </div>
+
+        <div>
+          <label for="memberPhone" class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">
+            Telefonnummer
+          </label>
+          <input
+            id="memberPhone"
+            type="tel"
+            required
+            placeholder="070-123 45 67"
+            class="w-full px-4 py-3 rounded-xl bg-slate-800 border border-slate-700 text-white placeholder-slate-400 focus:outline-none focus:border-sky-400"
+          >
+        </div>
+
+        <div>
+          <label for="memberEmail" class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">
+            E-postadress
+          </label>
+          <input
+            id="memberEmail"
+            type="email"
+            required
+            placeholder="namn@exempel.se"
+            class="w-full px-4 py-3 rounded-xl bg-slate-800 border border-slate-700 text-white placeholder-slate-400 focus:outline-none focus:border-sky-400"
+          >
+        </div>
+
+        <label for="paymentConfirmed" class="flex items-start gap-3 bg-slate-950/80 border border-slate-800 rounded-xl p-3.5 cursor-pointer">
+          <input
+            id="paymentConfirmed"
+            type="checkbox"
+            required
+            class="mt-0.5 w-5 h-5 accent-amber-400 rounded cursor-pointer flex-shrink-0"
+          >
+          <span class="text-sm text-slate-200 font-semibold leading-snug">
+            Jag har betalat medlemsavgiften på 500:-
+          </span>
+        </label>
+
+        <div id="formError" class="hidden text-sm font-semibold text-red-300 bg-red-950/60 border border-red-800 rounded-xl p-3"></div>
+        <div id="formSuccess" class="hidden text-sm font-semibold text-emerald-300 bg-emerald-950/60 border border-emerald-800 rounded-xl p-3 text-center"></div>
+
+        <button
+          id="submitMemberBtn"
+          type="submit"
+          class="w-full py-3.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-base shadow-lg transition disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          Skicka in medlemsansökan
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // FYLL I DINA VÄRDEN FRÅN SUPABASE (Project Settings -> API)
+    const SUPABASE_URL = 'https://oeulqmuxtyvscebxyruw.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_NT-kLeXhDina-yYT4KB-2A_GNEnINje';
+
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    function openMemberModal() {
+      const modal = document.getElementById('memberModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.getElementById('formError').classList.add('hidden');
+      document.getElementById('formSuccess').classList.add('hidden');
+    }
+
+    function closeMemberModal() {
+      const modal = document.getElementById('memberModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function handleBackdropClick(e) {
+      if (e.target.id === 'memberModal') closeMemberModal();
+    }
+
+    function copySwish() {
+      navigator.clipboard?.writeText('1237008295').then(() => {
+        const fb = document.getElementById('copyFeedback');
+        fb.classList.remove('hidden');
+        setTimeout(() => fb.classList.add('hidden'), 1800);
+      });
+    }
+
+    async function submitMemberForm(e) {
+      e.preventDefault();
+
+      const fullName = document.getElementById('memberName').value.trim();
+      const phone = document.getElementById('memberPhone').value.trim();
+      const email = document.getElementById('memberEmail').value.trim();
+      const paymentConfirmed = document.getElementById('paymentConfirmed').checked;
+
+      const errorEl = document.getElementById('formError');
+      const successEl = document.getElementById('formSuccess');
+      const btn = document.getElementById('submitMemberBtn');
+
+      errorEl.classList.add('hidden');
+      successEl.classList.add('hidden');
+
+      if (!paymentConfirmed) {
+        errorEl.textContent = 'Du måste bekräfta att du har betalat medlemsavgiften på 500:-.';
+        errorEl.classList.remove('hidden');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Skickar...';
+
+      const { error } = await supabaseClient
+        .from('members')
+        .insert({
+          full_name: fullName,
+          phone: phone,
+          email: email,
+          fee_amount: 500,
+          payment_confirmed: true,
+          status: 'pending',
+          source: 'swish_form'
+        });
+
+      btn.disabled = false;
+      btn.textContent = 'Skicka in medlemsansökan';
+
+      if (error) {
+        errorEl.textContent = 'Kunde inte skicka in ansökan just nu. Kontrollera uppgifterna och försök igen.';
+        errorEl.classList.remove('hidden');
+        return;
+      }
+
+      document.getElementById('memberForm').reset();
+      successEl.textContent = 'Tack! Din ansökan är inskickad och väntar på godkännande av administratör.';
+      successEl.classList.remove('hidden');
+    }
+  </script>
 </body>
 </html>
