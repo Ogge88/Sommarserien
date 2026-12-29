@@ -34,7 +34,7 @@
         <button onclick="showView('home')" class="hidden md:inline-block text-sm text-slate-300 hover:text-white px-3 py-2 transition">
           Startsida
         </button>
-        <button onclick="showView('active-round')" class="hidden sm:inline-block text-sm text-emerald-400 hover:text-emerald-300 px-3 py-2 transition font-medium">
+        <button id="nav-active-round-btn" onclick="showView('active-round')" class="hidden text-sm text-amber-300 hover:text-amber-200 px-3 py-2 transition font-semibold">
           Aktiv omgång
         </button>
         <button onclick="showView('table')" class="hidden sm:inline-block text-sm text-slate-300 hover:text-white px-3 py-2 transition">
@@ -65,9 +65,9 @@
         </p>
 
         <div class="flex flex-col sm:flex-row flex-wrap items-center justify-center gap-4">
-          <button onclick="showView('active-round')" class="w-full sm:w-auto px-8 py-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-lg shadow-lg shadow-amber-900/30 transition transform hover:-translate-y-0.5 flex items-center justify-center gap-2">
+          <button id="home-active-round-btn" onclick="showView('active-round')" class="hidden w-full sm:w-auto px-8 py-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-lg shadow-lg shadow-amber-900/30 transition transform hover:-translate-y-0.5 flex items-center justify-center gap-2">
             <span>🎯</span> Aktiv spelomgång
-            <span id="home-active-badge" class="hidden ml-1 text-xs bg-slate-950 text-amber-300 px-2 py-0.5 rounded-full"></span>
+            <span id="home-active-badge" class="ml-1 text-xs bg-slate-950 text-amber-300 px-2 py-0.5 rounded-full"></span>
           </button>
 
           <button onclick="showView('table')" class="w-full sm:w-auto px-8 py-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-lg shadow-lg shadow-emerald-900/40 transition transform hover:-translate-y-0.5 flex items-center justify-center gap-2">
@@ -95,14 +95,14 @@
 
         <div class="bg-slate-900 border border-slate-800 rounded-xl p-6">
           <div class="text-2xl mb-3">⚡</div>
-          <h3 class="font-bold text-white text-lg mb-2">Prestationspoäng (Div 1)</h3>
+          <h3 class="font-bold text-white text-lg mb-2">Prestationspoäng (Dynamiska krav)</h3>
           <ul class="text-slate-400 text-sm space-y-1">
             <li>• <strong class="text-amber-300">180:</strong> 2p (alltid fast)</li>
-            <li>• <strong class="text-white">140+:</strong> 1p (-10/div, min 100+)</li>
-            <li>• <strong class="text-white">100+ utgång:</strong> 1p (-10/div, min 60+)</li>
-            <li>• <strong class="text-white">≤ 20 pil (kort leg):</strong> 1p (+3/div)</li>
+            <li>• <strong class="text-white">Hög poäng:</strong> 1p (140+ i Div 1, -10/div, min 100+)</li>
+            <li>• <strong class="text-white">Hög utgång:</strong> 1p (100+ i Div 1, -10/div, min 60+)</li>
+            <li>• <strong class="text-white">Kort leg:</strong> 1p (≤ 20 pil i Div 1, +3/div)</li>
           </ul>
-          <p class="text-xs text-slate-500 mt-2">Räknas in i totalen men visas separat.</p>
+          <p class="text-xs text-slate-500 mt-2">Räknas in i totalen men redovisas separat.</p>
         </div>
 
         <div class="bg-slate-900 border border-slate-800 rounded-xl p-6">
@@ -115,6 +115,15 @@
           </ul>
           <p class="text-xs text-slate-500 mt-2">Omgång 1 slumpas. Från omgång 2 seedas efter totalpoäng (förnamn A–Ö vid lika).</p>
         </div>
+      </div>
+
+      <!-- Kort förklaring av divisionssystemet -->
+      <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 mt-6">
+        <h3 class="font-bold text-white text-lg mb-2">🧩 Så fungerar divisionssystemet</h3>
+        <p class="text-slate-400 text-sm leading-relaxed">
+          Varje spelomgång delas deltagarna in i pooler med <strong class="text-slate-200">5 spelare som grund</strong> (4 går också bra; 6 används bara i undantagsfall).
+          I <strong class="text-slate-200">Omgång 1</strong> lottas grupperna slumpmässigt. Från <strong class="text-slate-200">Omgång 2 och framåt</strong> seedas spelarna utifrån sin sammanlagda totalpoäng (tabellpoäng + prestationer, med bokstavsordning på förnamn vid lika poäng) så att de högst rankade hamnar i Division 1 och övriga fyller på nedåt. Prestationskraven anpassas efter divisionen så att det alltid går att jaga bonuspoäng och priser – även i lägre divisioner.
+        </p>
       </div>
     </section>
 
@@ -144,15 +153,10 @@
       </div>
 
       <div id="active-round-content" class="hidden space-y-6">
-        <!-- Divisionsflikar -->
         <div id="active-div-tabs" class="flex flex-wrap gap-2"></div>
-
-        <!-- Tröskel-banner för vald division -->
         <div id="active-div-rules" class="bg-slate-900/90 border border-amber-500/30 rounded-xl px-4 py-3 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-slate-300"></div>
 
-        <!-- Vald division -->
         <div id="active-div-body" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <!-- Matchlista (7/12) -->
           <div class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-2xl p-5 md:p-6">
             <div class="flex items-center justify-between mb-4">
               <h3 class="text-lg font-bold text-white" id="active-div-matches-title">Matcher</h3>
@@ -161,7 +165,6 @@
             <div id="active-matches-list" class="space-y-3"></div>
           </div>
 
-          <!-- Divisionstabell (5/12) -->
           <div class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-5 md:p-6 h-fit">
             <h3 class="text-lg font-bold text-emerald-400 mb-4" id="active-div-table-title">Tabell</h3>
             <div class="overflow-x-auto">
@@ -206,9 +209,15 @@
         <div id="overall-table-container" class="overflow-x-auto"></div>
       </div>
 
-      <!-- Prestationsligan & Priser -->
-      <div class="bg-slate-900 border border-amber-500/30 rounded-2xl p-6">
-        <h3 class="text-xl font-bold text-amber-400 mb-4">🏅 Prestationsligan &amp; Priser</h3>
+      <!-- Prestationsligan & Priser per division -->
+      <div class="bg-slate-900 border border-amber-500/30 rounded-2xl p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="text-xl font-bold text-amber-400">🏅 Prestationsligan &amp; Priser</h3>
+            <p class="text-xs text-slate-400 mt-0.5">Delade förstaplatsvinnare visas per division eftersom kraven skiljer sig åt.</p>
+          </div>
+          <div id="awards-div-tabs" class="flex flex-wrap gap-1.5"></div>
+        </div>
         <div id="awards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
       </div>
 
@@ -530,6 +539,7 @@
     const KEY_HISTORY = 'sommarserien_history';
 
     let currentActiveDivIndex = 0;
+    let currentAwardsDivFilter = 'all'; // 'all' eller divisionsnummer (1, 2, 3...)
     const openPerfPanels = new Set();
 
     const PERFORMANCE_TYPES = {
@@ -640,7 +650,7 @@
       });
       document.getElementById('view-' + viewName).classList.remove('hidden');
 
-      updateHomeBadge();
+      updateActiveRoundVisibility();
       if (viewName === 'register') updateSwishQR();
       if (viewName === 'active-round') renderActiveRoundView();
       if (viewName === 'table') renderTableView();
@@ -649,14 +659,19 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function updateHomeBadge() {
+    function updateActiveRoundVisibility() {
       const active = getActiveRound();
+      const homeBtn = document.getElementById('home-active-round-btn');
+      const navBtn = document.getElementById('nav-active-round-btn');
       const badge = document.getElementById('home-active-badge');
+
       if (active) {
         badge.textContent = `Omgång ${active.roundNumber}`;
-        badge.classList.remove('hidden');
+        homeBtn.classList.remove('hidden');
+        navBtn.classList.remove('hidden');
       } else {
-        badge.classList.add('hidden');
+        homeBtn.classList.add('hidden');
+        navBtn.classList.add('hidden');
       }
     }
 
@@ -685,21 +700,34 @@
     // ---- TOTALPOÄNG & PRESTATIONER FRÅN HISTORIK ----
     function getTotalsAndAwards() {
       const history = getHistory();
-      const totals = {}; // playerId -> { tablePoints, perfPoints, total, rounds, played, counts }
+      const totals = {}; // playerId -> { tablePoints, perfPoints, total, rounds, played, counts, byDivision: { divNum: { counts } } }
+
+      const ensurePlayer = (id) => {
+        if (!totals[id]) {
+          totals[id] = {
+            tablePoints: 0,
+            perfPoints: 0,
+            total: 0,
+            rounds: {},
+            played: 0,
+            counts: { '180': 0, high_score: 0, high_out: 0, short_leg: 0 },
+            byDivision: {}
+          };
+        }
+      };
+
+      const ensureDiv = (id, divNum) => {
+        ensurePlayer(id);
+        if (!totals[id].byDivision[divNum]) {
+          totals[id].byDivision[divNum] = { '180': 0, high_score: 0, high_out: 0, short_leg: 0 };
+        }
+      };
 
       history.forEach(round => {
         round.divisions.forEach(div => {
+          const divNum = div.divNumber;
           div.standings.forEach(st => {
-            if (!totals[st.playerId]) {
-              totals[st.playerId] = {
-                tablePoints: 0,
-                perfPoints: 0,
-                total: 0,
-                rounds: {},
-                played: 0,
-                counts: { '180': 0, high_score: 0, high_out: 0, short_leg: 0 }
-              };
-            }
+            ensurePlayer(st.playerId);
             const tabPts = st.placementPoints || 0;
             const perfPts = st.perfPoints || 0;
             totals[st.playerId].tablePoints += tabPts;
@@ -711,18 +739,10 @@
 
           (div.matches || []).forEach(m => {
             (m.performances || []).forEach(perf => {
-              if (!totals[perf.playerId]) {
-                totals[perf.playerId] = {
-                  tablePoints: 0,
-                  perfPoints: 0,
-                  total: 0,
-                  rounds: {},
-                  played: 0,
-                  counts: { '180': 0, high_score: 0, high_out: 0, short_leg: 0 }
-                };
-              }
+              ensureDiv(perf.playerId, divNum);
               if (totals[perf.playerId].counts[perf.type] !== undefined) {
                 totals[perf.playerId].counts[perf.type] += 1;
+                totals[perf.playerId].byDivision[divNum][perf.type] += 1;
               }
             });
           });
@@ -936,7 +956,7 @@
       currentActiveDivIndex = 0;
       openPerfPanels.clear();
       renderAdminAll();
-      updateHomeBadge();
+      updateActiveRoundVisibility();
       alert(`Omgång ${roundNumber} skapad med ${divisions.length} divisioner!`);
     }
 
@@ -970,7 +990,7 @@
       openPerfPanels.clear();
 
       renderAdminAll();
-      updateHomeBadge();
+      updateActiveRoundVisibility();
       alert(`Omgång ${completedRound.roundNumber} är avslutad!`);
     }
 
@@ -979,7 +999,7 @@
       saveActiveRound(null);
       openPerfPanels.clear();
       renderAdminAll();
-      updateHomeBadge();
+      updateActiveRoundVisibility();
     }
 
     // ---- AKTIV SPELOMGÅNG (SPELARVY) ----
@@ -1171,6 +1191,11 @@
     }
 
     // ---- TOTALTABELL, PRESTATIONSLIGA & HISTORIK ----
+    function setAwardsDivisionFilter(filter) {
+      currentAwardsDivFilter = filter;
+      renderTableView();
+    }
+
     function renderTableView() {
       const history = getHistory();
       const players = getPlayers();
@@ -1181,9 +1206,14 @@
 
       const playerMap = {};
       players.forEach(p => playerMap[p.id] = { name: getFullName(p), firstName: splitName(p).firstName });
-      history.forEach(r => r.divisions.forEach(d => d.standings.forEach(s => {
-        if (!playerMap[s.playerId]) playerMap[s.playerId] = { name: s.name, firstName: s.firstName || s.name };
-      })));
+      const divNumbersSet = new Set();
+
+      history.forEach(r => r.divisions.forEach(d => {
+        divNumbersSet.add(d.divNumber);
+        d.standings.forEach(s => {
+          if (!playerMap[s.playerId]) playerMap[s.playerId] = { name: s.name, firstName: s.firstName || s.name };
+        });
+      }));
 
       if (history.length === 0) {
         container.innerHTML = `<p class="text-sm text-slate-400 italic bg-slate-950/50 border border-slate-800 rounded-xl p-6 text-center">Inga avslutade omgångar ännu.</p>`;
@@ -1195,8 +1225,7 @@
           tablePoints: data.tablePoints,
           perfPoints: data.perfPoints,
           total: data.total,
-          played: data.played,
-          counts: data.counts
+          played: data.played
         })).sort((a, b) => {
           if (b.total !== a.total) return b.total - a.total;
           if (b.tablePoints !== a.tablePoints) return b.tablePoints - a.tablePoints;
@@ -1231,38 +1260,69 @@
         `;
       }
 
-      // Prestationsligan / Priser
+      // Divisionsflikar för Prestationsligan
+      const sortedDivNums = [...divNumbersSet].sort((a, b) => a - b);
+      if (currentAwardsDivFilter !== 'all' && !divNumbersSet.has(currentAwardsDivFilter)) {
+        currentAwardsDivFilter = 'all';
+      }
+
+      const tabsHtml = [
+        `<button onclick="setAwardsDivisionFilter('all')" class="px-3 py-1 rounded-lg text-xs font-bold border transition ${currentAwardsDivFilter === 'all' ? 'bg-amber-500 text-slate-950 border-amber-400' : 'bg-slate-950 text-slate-300 border-slate-800 hover:bg-slate-800'}">Alla</button>`,
+        ...sortedDivNums.map(dNum => `
+          <button onclick="setAwardsDivisionFilter(${dNum})" class="px-3 py-1 rounded-lg text-xs font-bold border transition ${currentAwardsDivFilter === dNum ? 'bg-amber-500 text-slate-950 border-amber-400' : 'bg-slate-950 text-slate-300 border-slate-800 hover:bg-slate-800'}">
+            Div ${dNum}
+          </button>
+        `)
+      ].join('');
+      document.getElementById('awards-div-tabs').innerHTML = tabsHtml;
+
       const awardDefs = [
-        { key: '180',        title: 'Flest 180',        icon: '🎯' },
-        { key: 'high_score', title: 'Flest höga poäng', icon: '🔥' },
-        { key: 'high_out',   title: 'Flest höga utgångar', icon: '🚪' },
-        { key: 'short_leg',  title: 'Flest korta leg',  icon: '⚡' }
+        { key: '180',        title: 'Flest 180',          icon: '🎯' },
+        { key: 'high_score', title: 'Flest höga poäng',   icon: '🔥' },
+        { key: 'high_out',   title: 'Flest höga utgångar',icon: '🚪' },
+        { key: 'short_leg',  title: 'Flest korta leg',    icon: '⚡' }
       ];
 
       document.getElementById('awards-grid').innerHTML = awardDefs.map(aw => {
-        const leaders = Object.entries(totalsMap)
-          .map(([id, d]) => ({ name: playerMap[id]?.name || 'Okänd', count: d.counts?.[aw.key] || 0 }))
+        const entries = Object.entries(totalsMap)
+          .map(([id, d]) => {
+            const count = currentAwardsDivFilter === 'all'
+              ? (d.counts?.[aw.key] || 0)
+              : (d.byDivision?.[currentAwardsDivFilter]?.[aw.key] || 0);
+            return { name: playerMap[id]?.name || 'Okänd', count };
+          })
           .filter(x => x.count > 0)
-          .sort((a, b) => b.count - a.count)
-          .slice(0, 3);
+          .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'sv'));
+
+        const topScore = entries[0]?.count || 0;
+        const winners = entries.filter(e => e.count === topScore);
+        const topThree = entries.slice(0, 3);
 
         return `
-          <div class="bg-slate-950 border border-slate-800 rounded-xl p-4">
-            <div class="flex items-center gap-2 mb-3">
-              <span class="text-xl">${aw.icon}</span>
-              <h4 class="font-bold text-white text-sm">${aw.title}</h4>
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center gap-2 mb-2">
+                <span class="text-xl">${aw.icon}</span>
+                <h4 class="font-bold text-white text-sm">${aw.title}</h4>
+              </div>
+              ${entries.length === 0
+                ? `<p class="text-xs text-slate-500 italic">Inga registrerade ännu.</p>`
+                : `<ol class="space-y-1.5 text-xs">
+                    ${topThree.map((l, i) => `
+                      <li class="flex items-center justify-between">
+                        <span class="text-slate-200 truncate">${i + 1}. ${escapeHtml(l.name)}</span>
+                        <span class="font-mono font-bold text-amber-300 ml-2">${l.count} st</span>
+                      </li>
+                    `).join('')}
+                  </ol>`
+              }
             </div>
-            ${leaders.length === 0
-              ? `<p class="text-xs text-slate-500 italic">Inga registrerade ännu.</p>`
-              : `<ol class="space-y-1.5 text-xs">
-                  ${leaders.map((l, i) => `
-                    <li class="flex items-center justify-between">
-                      <span class="text-slate-200 truncate">${i + 1}. ${escapeHtml(l.name)}</span>
-                      <span class="font-mono font-bold text-amber-300 ml-2">${l.count} st</span>
-                    </li>
-                  `).join('')}
-                </ol>`
-            }
+            ${winners.length > 0 ? `
+              <div class="mt-3 pt-2 border-t border-slate-800/80 text-[11px] text-emerald-400">
+                ${winners.length > 1 ? 'Delad ledning: ' : 'Ledare: '}
+                <strong>${winners.map(w => escapeHtml(w.name)).join(', ')}</strong>
+              </div>
+            ` : ''}
           </div>
         `;
       }).join('');
@@ -1583,7 +1643,7 @@
     }
 
     updateSwishQR();
-    updateHomeBadge();
+    updateActiveRoundVisibility();
   </script>
 
 </body>
