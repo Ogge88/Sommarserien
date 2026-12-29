@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Sommarserien i Dart – Torslanda Dartklubb</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     .fade-in {
       animation: fadeIn 0.25s ease-in-out;
@@ -117,7 +118,6 @@
         </div>
       </div>
 
-      <!-- Kort förklaring av divisionssystemet -->
       <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 mt-6">
         <h3 class="font-bold text-white text-lg mb-2">🧩 Så fungerar divisionssystemet</h3>
         <p class="text-slate-400 text-sm leading-relaxed">
@@ -200,7 +200,6 @@
         </button>
       </div>
 
-      <!-- Totaltabell -->
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
           <h3 class="text-xl font-bold text-emerald-400">🏆 Totaltabell (Tabellpoäng + Prestationspoäng)</h3>
@@ -209,7 +208,6 @@
         <div id="overall-table-container" class="overflow-x-auto"></div>
       </div>
 
-      <!-- Prestationsligan & Priser per division -->
       <div class="bg-slate-900 border border-amber-500/30 rounded-2xl p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -221,7 +219,6 @@
         <div id="awards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
       </div>
 
-      <!-- Historik avslutade omgångar -->
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
         <h3 class="text-xl font-bold text-white mb-4">📜 Tidigare omgångar</h3>
         <div id="history-list" class="space-y-4"></div>
@@ -343,7 +340,6 @@
           </button>
         </div>
 
-        <!-- Skapa & hantera spelomgång -->
         <div class="bg-slate-900 border border-amber-500/40 rounded-2xl p-6">
           <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
             <h3 class="text-xl font-bold text-amber-400">🎲 Skapa &amp; hantera spelomgång</h3>
@@ -396,7 +392,6 @@
           </div>
         </div>
 
-        <!-- Inkomna anmälningar -->
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
           <div class="flex items-center justify-between mb-4">
             <h3 class="text-xl font-bold text-white">Inkomna anmälningar</h3>
@@ -405,7 +400,6 @@
           <div id="pending-list" class="space-y-3"></div>
         </div>
 
-        <!-- Lägg till spelare manuellt -->
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
           <h3 class="text-xl font-bold text-white mb-2">➕ Lägg till spelare manuellt</h3>
           <form onsubmit="handleManualAddPlayer(event)" class="grid grid-cols-1 md:grid-cols-4 gap-3 items-end mt-4">
@@ -430,7 +424,6 @@
           </form>
         </div>
 
-        <!-- Skapade spelare -->
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
             <div class="flex items-center gap-3">
@@ -449,7 +442,6 @@
           <div id="created-list" class="space-y-2 max-h-[420px] overflow-y-auto pr-1"></div>
         </div>
 
-        <!-- Massutskick e-post -->
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
           <h3 class="text-xl font-bold text-white mb-2">✉️ Skicka e-post till spelare</h3>
           <form onsubmit="handleSendBulkEmail(event)" class="space-y-4 mt-4">
@@ -532,14 +524,26 @@
 
   <!-- JAVASCRIPT -->
   <script>
+    // FYLL I DINA SUPABASE-UPPGIFTER HÄR:
+    const SUPABASE_URL = 'DIN_SUPABASE_URL';
+    const SUPABASE_ANON_KEY = 'DIN_SUPABASE_ANON_KEY';
+
+    const supabaseClient = (SUPABASE_URL.startsWith('http') && SUPABASE_ANON_KEY.length > 20)
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
+
     const SWISH_NUMBER = '1237008295';
-    const KEY_REGISTRATIONS = 'sommarserien_registrations';
-    const KEY_PLAYERS = 'sommarserien_players';
-    const KEY_ACTIVE_ROUND = 'sommarserien_active_round';
-    const KEY_HISTORY = 'sommarserien_history';
+
+    // Lokal cache i minnet (synkas mot Supabase)
+    let state = {
+      registrations: [],
+      players: [],
+      activeRound: null,
+      history: []
+    };
 
     let currentActiveDivIndex = 0;
-    let currentAwardsDivFilter = 'all'; // 'all' eller divisionsnummer (1, 2, 3...)
+    let currentAwardsDivFilter = 'all';
     const openPerfPanels = new Set();
 
     const PERFORMANCE_TYPES = {
@@ -614,20 +618,6 @@
       { firstName: 'Viktor', lastName: 'Henriksson', email: 'viktor.henriksson@test.se' }
     ];
 
-    const loadJSON = (key, fallback) => {
-      try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
-    };
-    const saveJSON = (key, val) => localStorage.setItem(key, JSON.stringify(val));
-
-    const getRegistrations = () => loadJSON(KEY_REGISTRATIONS, []);
-    const saveRegistrations = d => saveJSON(KEY_REGISTRATIONS, d);
-    const getPlayers = () => loadJSON(KEY_PLAYERS, []);
-    const savePlayers = d => saveJSON(KEY_PLAYERS, d);
-    const getActiveRound = () => loadJSON(KEY_ACTIVE_ROUND, null);
-    const saveActiveRound = d => d === null ? localStorage.removeItem(KEY_ACTIVE_ROUND) : saveJSON(KEY_ACTIVE_ROUND, d);
-    const getHistory = () => loadJSON(KEY_HISTORY, []);
-    const saveHistory = d => saveJSON(KEY_HISTORY, d);
-
     function getFullName(person) {
       if (person.firstName || person.lastName) return `${person.firstName || ''} ${person.lastName || ''}`.trim();
       return person.name || '';
@@ -643,14 +633,58 @@
       return div.innerHTML;
     }
 
+    // ---- SUPABASE SYNK ----
+    async function syncFromSupabase() {
+      if (!supabaseClient) {
+        console.warn('Supabase-nycklar saknas – kör i lokalt minne tills du fyllt i SUPABASE_URL och SUPABASE_ANON_KEY.');
+        return;
+      }
+
+      const [regRes, plRes, actRes, histRes] = await Promise.all([
+        supabaseClient.from('registrations').select('*').order('created_at', { ascending: true }),
+        supabaseClient.from('players').select('*').order('first_name', { ascending: true }),
+        supabaseClient.from('active_round').select('*').eq('id', 'current').maybeSingle(),
+        supabaseClient.from('round_history').select('*').order('round_number', { ascending: true })
+      ]);
+
+      if (!regRes.error && regRes.data) {
+        state.registrations = regRes.data.map(r => ({
+          id: r.id,
+          firstName: r.first_name,
+          lastName: r.last_name,
+          email: r.email,
+          paid: r.paid,
+          createdAt: r.created_at
+        }));
+      }
+      if (!plRes.error && plRes.data) {
+        state.players = plRes.data.map(p => ({
+          id: p.id,
+          firstName: p.first_name,
+          lastName: p.last_name,
+          email: p.email,
+          paidAt: p.paid_at
+        }));
+      }
+      if (!actRes.error) {
+        state.activeRound = actRes.data ? actRes.data.data : null;
+      }
+      if (!histRes.error && histRes.data) {
+        state.history = histRes.data.map(h => h.data);
+      }
+
+      updateActiveRoundVisibility();
+    }
+
     // ---- NAVIGATION ----
-    function showView(viewName) {
+    async function showView(viewName) {
       ['home', 'active-round', 'table', 'register', 'admin'].forEach(v => {
         document.getElementById('view-' + v).classList.add('hidden');
       });
       document.getElementById('view-' + viewName).classList.remove('hidden');
 
-      updateActiveRoundVisibility();
+      await syncFromSupabase();
+
       if (viewName === 'register') updateSwishQR();
       if (viewName === 'active-round') renderActiveRoundView();
       if (viewName === 'table') renderTableView();
@@ -660,13 +694,12 @@
     }
 
     function updateActiveRoundVisibility() {
-      const active = getActiveRound();
       const homeBtn = document.getElementById('home-active-round-btn');
       const navBtn = document.getElementById('nav-active-round-btn');
       const badge = document.getElementById('home-active-badge');
 
-      if (active) {
-        badge.textContent = `Omgång ${active.roundNumber}`;
+      if (state.activeRound) {
+        badge.textContent = `Omgång ${state.activeRound.roundNumber}`;
         homeBtn.classList.remove('hidden');
         navBtn.classList.remove('hidden');
       } else {
@@ -697,25 +730,17 @@
       return [n];
     }
 
-    // ---- TOTALPOÄNG & PRESTATIONER FRÅN HISTORIK ----
     function getTotalsAndAwards() {
-      const history = getHistory();
-      const totals = {}; // playerId -> { tablePoints, perfPoints, total, rounds, played, counts, byDivision: { divNum: { counts } } }
-
+      const totals = {};
       const ensurePlayer = (id) => {
         if (!totals[id]) {
           totals[id] = {
-            tablePoints: 0,
-            perfPoints: 0,
-            total: 0,
-            rounds: {},
-            played: 0,
+            tablePoints: 0, perfPoints: 0, total: 0, rounds: {}, played: 0,
             counts: { '180': 0, high_score: 0, high_out: 0, short_leg: 0 },
             byDivision: {}
           };
         }
       };
-
       const ensureDiv = (id, divNum) => {
         ensurePlayer(id);
         if (!totals[id].byDivision[divNum]) {
@@ -723,7 +748,7 @@
         }
       };
 
-      history.forEach(round => {
+      state.history.forEach(round => {
         round.divisions.forEach(div => {
           const divNum = div.divNumber;
           div.standings.forEach(st => {
@@ -748,23 +773,15 @@
           });
         });
       });
-
       return totals;
     }
 
-    // ---- BERÄKNA DIVISIONSTABELL ----
     function computeDivisionStandings(division) {
       const stats = {};
       division.players.forEach(p => {
         stats[p.id] = {
-          playerId: p.id,
-          name: p.name,
-          firstName: p.firstName || p.name.split(' ')[0] || '',
-          played: 0,
-          legsFor: 0,
-          legsAgainst: 0,
-          points: 0,
-          perfPoints: 0
+          playerId: p.id, name: p.name, firstName: p.firstName || p.name.split(' ')[0] || '',
+          played: 0, legsFor: 0, legsAgainst: 0, points: 0, perfPoints: 0
         };
       });
 
@@ -772,17 +789,16 @@
       division.matches.forEach(m => {
         if (m.result) {
           const [a, b] = m.result.split('-').map(Number);
-          const s1 = stats[m.p1.id];
-          const s2 = stats[m.p2.id];
+          const s1 = stats[m.p1.id], s2 = stats[m.p2.id];
           if (s1 && s2) {
             s1.played++; s2.played++;
             s1.legsFor += a; s1.legsAgainst += b;
             s2.legsFor += b; s2.legsAgainst += a;
 
-            if (a === 2 && b === 0) { s1.points += 3; s2.points += 0; }
+            if (a === 2 && b === 0) { s1.points += 3; }
             else if (a === 2 && b === 1) { s1.points += 2; s2.points += 1; }
             else if (a === 1 && b === 2) { s1.points += 1; s2.points += 2; }
-            else if (a === 0 && b === 2) { s1.points += 0; s2.points += 3; }
+            else if (a === 0 && b === 2) { s2.points += 3; }
 
             h2h[`${m.p1.id}|${m.p2.id}`] = a > b ? 1 : -1;
             h2h[`${m.p2.id}|${m.p1.id}`] = b > a ? 1 : -1;
@@ -800,26 +816,21 @@
         if (y.points !== x.points) return y.points - x.points;
         const direct = h2h[`${x.playerId}|${y.playerId}`];
         if (direct !== undefined) return -direct;
-        const diffX = x.legsFor - x.legsAgainst;
-        const diffY = y.legsFor - y.legsAgainst;
+        const diffX = x.legsFor - x.legsAgainst, diffY = y.legsFor - y.legsAgainst;
         if (diffY !== diffX) return diffY - diffX;
         return x.firstName.localeCompare(y.firstName, 'sv');
       });
 
       const size = division.players.length;
       const scale = PLACEMENT_POINTS[size] || list.map((_, i) => Math.max(1, 7 - i));
-      return list.map((row, idx) => ({
-        ...row,
-        rank: idx + 1,
-        placementPoints: scale[idx] ?? 1
-      }));
+      return list.map((row, idx) => ({ ...row, rank: idx + 1, placementPoints: scale[idx] ?? 1 }));
     }
 
-    // ---- SKAPA NY OMGÅNG (ADMIN) ----
+    // ---- SKAPA / AVSLUTA OMGÅNG ----
     function renderRoundChecklist() {
-      const players = getPlayers();
-      const history = getHistory();
-      const active = getActiveRound();
+      const players = state.players;
+      const history = state.history;
+      const active = state.activeRound;
       const statusBadge = document.getElementById('admin-round-status-badge');
       const activeBox = document.getElementById('admin-active-round-box');
       const createBox = document.getElementById('admin-create-round-box');
@@ -849,8 +860,7 @@
 
       const totals = getTotalsAndAwards();
       const sortedPlayers = [...players].sort((a, b) => {
-        const ptA = totals[a.id]?.total || 0;
-        const ptB = totals[b.id]?.total || 0;
+        const ptA = totals[a.id]?.total || 0, ptB = totals[b.id]?.total || 0;
         if (ptB !== ptA) return ptB - ptA;
         return splitName(a).firstName.localeCompare(splitName(b).firstName, 'sv');
       });
@@ -882,29 +892,23 @@
       const checked = document.querySelectorAll('.round-player-checkbox:checked').length;
       document.getElementById('selected-round-count').textContent = checked;
       const preview = document.getElementById('pool-preview-text');
-      if (checked < 4) {
-        preview.textContent = '(Minst 4 spelare krävs)';
-      } else {
+      if (checked < 4) preview.textContent = '(Minst 4 spelare krävs)';
+      else {
         const sizes = calculatePoolSizes(checked);
         preview.textContent = `→ ${sizes.length} divisioner (${sizes.join(', ')} spelare)`;
       }
     }
 
-    function createNewRound() {
+    async function createNewRound() {
       const selectedIds = Array.from(document.querySelectorAll('.round-player-checkbox:checked')).map(cb => cb.value);
-      if (selectedIds.length < 4) {
-        alert('Välj minst 4 spelare för att skapa en omgång.');
-        return;
-      }
+      if (selectedIds.length < 4) return alert('Välj minst 4 spelare för att skapa en omgång.');
 
-      const allPlayers = getPlayers();
       const selectedPlayers = selectedIds
-        .map(id => allPlayers.find(p => p.id === id))
+        .map(id => state.players.find(p => p.id === id))
         .filter(Boolean)
         .map(p => ({ id: p.id, name: getFullName(p), firstName: splitName(p).firstName }));
 
-      const history = getHistory();
-      const roundNumber = history.length + 1;
+      const roundNumber = state.history.length + 1;
       const totals = getTotalsAndAwards();
 
       let ordered;
@@ -916,8 +920,7 @@
         }
       } else {
         ordered = [...selectedPlayers].sort((a, b) => {
-          const ptA = totals[a.id]?.total || 0;
-          const ptB = totals[b.id]?.total || 0;
+          const ptA = totals[a.id]?.total || 0, ptB = totals[b.id]?.total || 0;
           if (ptB !== ptA) return ptB - ptA;
           return a.firstName.localeCompare(b.firstName, 'sv');
         });
@@ -926,33 +929,37 @@
       const poolSizes = calculatePoolSizes(ordered.length);
       const divisions = [];
       let cursor = 0;
-
       poolSizes.forEach((size, idx) => {
         const groupPlayers = ordered.slice(cursor, cursor + size);
         cursor += size;
         const order = MATCH_ORDERS[size] || [];
-        const matches = order.map(([i, j], mIdx) => ({
-          id: `d${idx + 1}-m${mIdx + 1}`,
-          orderIndex: mIdx + 1,
-          p1: groupPlayers[i - 1],
-          p2: groupPlayers[j - 1],
-          result: null,
-          performances: []
-        }));
-
         divisions.push({
           divNumber: idx + 1,
           players: groupPlayers,
-          matches
+          matches: order.map(([i, j], mIdx) => ({
+            id: `d${idx + 1}-m${mIdx + 1}`,
+            orderIndex: mIdx + 1,
+            p1: groupPlayers[i - 1],
+            p2: groupPlayers[j - 1],
+            result: null,
+            performances: []
+          }))
         });
       });
 
-      saveActiveRound({
+      const activeRound = {
         roundNumber,
         createdAt: new Date().toLocaleString('sv-SE', { dateStyle: 'short', timeStyle: 'short' }),
         seeded: roundNumber > 1,
         divisions
-      });
+      };
+
+      if (supabaseClient) {
+        const { error } = await supabaseClient.from('active_round').upsert({ id: 'current', data: activeRound });
+        if (error) return alert('Kunde inte spara omgång i Supabase: ' + error.message);
+      }
+
+      state.activeRound = activeRound;
       currentActiveDivIndex = 0;
       openPerfPanels.clear();
       renderAdminAll();
@@ -960,15 +967,15 @@
       alert(`Omgång ${roundNumber} skapad med ${divisions.length} divisioner!`);
     }
 
-    function finishActiveRound() {
-      const active = getActiveRound();
+    async function finishActiveRound() {
+      const active = state.activeRound;
       if (!active) return;
 
       let unplayed = 0;
       active.divisions.forEach(d => d.matches.forEach(m => { if (!m.result) unplayed++; }));
       const msg = unplayed > 0
-        ? `Det finns ${unplayed} ospelade matcher. Avsluta Omgång ${active.roundNumber} ändå och spara poängen?`
-        : `Avsluta Omgång ${active.roundNumber} och spara tabell- och prestationspoäng till totalen?`;
+        ? `Det finns ${unplayed} ospelade matcher. Avsluta Omgång ${active.roundNumber} ändå?`
+        : `Avsluta Omgång ${active.roundNumber} och spara poängen till totalen?`;
       if (!confirm(msg)) return;
 
       const completedRound = {
@@ -983,28 +990,47 @@
         }))
       };
 
-      const history = getHistory();
-      history.push(completedRound);
-      saveHistory(history);
-      saveActiveRound(null);
-      openPerfPanels.clear();
+      if (supabaseClient) {
+        const { error: hErr } = await supabaseClient.from('round_history').upsert({
+          round_number: completedRound.roundNumber,
+          data: completedRound
+        });
+        if (hErr) return alert('Kunde inte spara historik i Supabase: ' + hErr.message);
 
+        const { error: dErr } = await supabaseClient.from('active_round').delete().eq('id', 'current');
+        if (dErr) return alert('Kunde inte rensa aktiv omgång: ' + dErr.message);
+      }
+
+      state.history.push(completedRound);
+      state.activeRound = null;
+      openPerfPanels.clear();
       renderAdminAll();
       updateActiveRoundVisibility();
       alert(`Omgång ${completedRound.roundNumber} är avslutad!`);
     }
 
-    function cancelActiveRound() {
+    async function cancelActiveRound() {
       if (!confirm('Radera den pågående omgången utan att spara poängen?')) return;
-      saveActiveRound(null);
+      if (supabaseClient) {
+        const { error } = await supabaseClient.from('active_round').delete().eq('id', 'current');
+        if (error) return alert('Fel vid radering: ' + error.message);
+      }
+      state.activeRound = null;
       openPerfPanels.clear();
       renderAdminAll();
       updateActiveRoundVisibility();
     }
 
-    // ---- AKTIV SPELOMGÅNG (SPELARVY) ----
+    async function persistActiveRound() {
+      if (supabaseClient && state.activeRound) {
+        const { error } = await supabaseClient.from('active_round').upsert({ id: 'current', data: state.activeRound });
+        if (error) alert('Kunde inte spara i Supabase: ' + error.message);
+      }
+    }
+
+    // ---- AKTIV SPELOMGÅNG ----
     function renderActiveRoundView() {
-      const active = getActiveRound();
+      const active = state.activeRound;
       const noBox = document.getElementById('no-active-round');
       const content = document.getElementById('active-round-content');
 
@@ -1061,7 +1087,7 @@
           return `
             <span class="inline-flex items-center gap-1.5 text-xs border px-2 py-0.5 rounded-full ${meta.badge}">
               <strong>${escapeHtml(perf.playerName)}</strong>: ${escapeHtml(meta.label)} (+${perf.points}p)
-              <button type="button" onclick="removeMatchPerformance(${currentActiveDivIndex}, '${m.id}', '${perf.id}')" class="hover:text-white ml-0.5" title="Ta bort">×</button>
+              <button type="button" onclick="removeMatchPerformance(${currentActiveDivIndex}, '${m.id}', '${perf.id}')" class="hover:text-white ml-0.5">×</button>
             </span>
           `;
         }).join('');
@@ -1091,9 +1117,7 @@
                 </button>
               </div>
             </div>
-
             ${perfChips ? `<div class="flex flex-wrap gap-1.5 pt-1">${perfChips}</div>` : ''}
-
             ${isOpen ? `
               <div class="bg-slate-900 border border-slate-800 rounded-lg p-3 space-y-2">
                 <p class="text-xs text-slate-400 font-medium">Lägg till prestation i matchen:</p>
@@ -1133,22 +1157,16 @@
       `).join('');
     }
 
-    function selectActiveDivision(idx) {
-      currentActiveDivIndex = idx;
-      renderActiveRoundView();
-    }
-
+    function selectActiveDivision(idx) { currentActiveDivIndex = idx; renderActiveRoundView(); }
     function togglePerfPanel(matchId) {
-      if (openPerfPanels.has(matchId)) openPerfPanels.delete(matchId);
-      else openPerfPanels.add(matchId);
+      if (openPerfPanels.has(matchId)) openPerfPanels.delete(matchId); else openPerfPanels.add(matchId);
       renderActiveRoundView();
     }
 
-    function addMatchPerformance(divIdx, matchId) {
-      const active = getActiveRound();
+    async function addMatchPerformance(divIdx, matchId) {
+      const active = state.activeRound;
       if (!active) return;
-      const div = active.divisions[divIdx];
-      const match = div.matches.find(m => m.id === matchId);
+      const match = active.divisions[divIdx].matches.find(m => m.id === matchId);
       if (!match) return;
 
       const playerId = document.getElementById(`perf-player-${matchId}`).value;
@@ -1160,52 +1178,43 @@
       match.performances = match.performances || [];
       match.performances.push({
         id: `perf-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-        playerId: playerObj.id,
-        playerName: playerObj.name,
-        type,
-        points: meta.points
+        playerId: playerObj.id, playerName: playerObj.name, type, points: meta.points
       });
-
-      saveActiveRound(active);
+      await persistActiveRound();
       renderActiveRoundView();
     }
 
-    function removeMatchPerformance(divIdx, matchId, perfId) {
-      const active = getActiveRound();
+    async function removeMatchPerformance(divIdx, matchId, perfId) {
+      const active = state.activeRound;
       if (!active) return;
       const match = active.divisions[divIdx].matches.find(m => m.id === matchId);
       if (!match) return;
       match.performances = (match.performances || []).filter(p => p.id !== perfId);
-      saveActiveRound(active);
+      await persistActiveRound();
       renderActiveRoundView();
     }
 
-    function setMatchResult(divIdx, matchId, score) {
-      const active = getActiveRound();
+    async function setMatchResult(divIdx, matchId, score) {
+      const active = state.activeRound;
       if (!active) return;
       const match = active.divisions[divIdx].matches.find(m => m.id === matchId);
       if (!match) return;
       match.result = match.result === score ? null : score;
-      saveActiveRound(active);
+      await persistActiveRound();
       renderActiveRoundView();
     }
 
-    // ---- TOTALTABELL, PRESTATIONSLIGA & HISTORIK ----
-    function setAwardsDivisionFilter(filter) {
-      currentAwardsDivFilter = filter;
-      renderTableView();
-    }
+    // ---- TABELL & PRESTATIONSLIGA ----
+    function setAwardsDivisionFilter(filter) { currentAwardsDivFilter = filter; renderTableView(); }
 
     function renderTableView() {
-      const history = getHistory();
-      const players = getPlayers();
+      const history = state.history;
       const totalsMap = getTotalsAndAwards();
-
       document.getElementById('total-rounds-badge').textContent = `${history.length} omgångar`;
       const container = document.getElementById('overall-table-container');
 
       const playerMap = {};
-      players.forEach(p => playerMap[p.id] = { name: getFullName(p), firstName: splitName(p).firstName });
+      state.players.forEach(p => playerMap[p.id] = { name: getFullName(p), firstName: splitName(p).firstName });
       const divNumbersSet = new Set();
 
       history.forEach(r => r.divisions.forEach(d => {
@@ -1219,28 +1228,16 @@
         container.innerHTML = `<p class="text-sm text-slate-400 italic bg-slate-950/50 border border-slate-800 rounded-xl p-6 text-center">Inga avslutade omgångar ännu.</p>`;
       } else {
         const rows = Object.entries(totalsMap).map(([playerId, data]) => ({
-          playerId,
-          name: playerMap[playerId]?.name || 'Okänd',
-          firstName: playerMap[playerId]?.firstName || '',
-          tablePoints: data.tablePoints,
-          perfPoints: data.perfPoints,
-          total: data.total,
-          played: data.played
-        })).sort((a, b) => {
-          if (b.total !== a.total) return b.total - a.total;
-          if (b.tablePoints !== a.tablePoints) return b.tablePoints - a.tablePoints;
-          return a.firstName.localeCompare(b.firstName, 'sv');
-        });
+          playerId, name: playerMap[playerId]?.name || 'Okänd', firstName: playerMap[playerId]?.firstName || '',
+          tablePoints: data.tablePoints, perfPoints: data.perfPoints, total: data.total, played: data.played
+        })).sort((a, b) => b.total - a.total || b.tablePoints - a.tablePoints || a.firstName.localeCompare(b.firstName, 'sv'));
 
         container.innerHTML = `
           <table class="w-full text-sm text-left">
             <thead>
               <tr class="text-xs text-slate-400 uppercase border-b border-slate-800">
-                <th class="py-2 pr-3">#</th>
-                <th class="py-2 px-2">Spelare</th>
-                <th class="py-2 px-2 text-center">Omg</th>
-                <th class="py-2 px-2 text-right">Tabell</th>
-                <th class="py-2 px-2 text-right text-sky-400">Prestation</th>
+                <th class="py-2 pr-3">#</th><th class="py-2 px-2">Spelare</th><th class="py-2 px-2 text-center">Omg</th>
+                <th class="py-2 px-2 text-right">Tabell</th><th class="py-2 px-2 text-right text-sky-400">Prestation</th>
                 <th class="py-2 pl-3 text-right text-emerald-400">Totalt</th>
               </tr>
             </thead>
@@ -1260,13 +1257,10 @@
         `;
       }
 
-      // Divisionsflikar för Prestationsligan
       const sortedDivNums = [...divNumbersSet].sort((a, b) => a - b);
-      if (currentAwardsDivFilter !== 'all' && !divNumbersSet.has(currentAwardsDivFilter)) {
-        currentAwardsDivFilter = 'all';
-      }
+      if (currentAwardsDivFilter !== 'all' && !divNumbersSet.has(currentAwardsDivFilter)) currentAwardsDivFilter = 'all';
 
-      const tabsHtml = [
+      document.getElementById('awards-div-tabs').innerHTML = [
         `<button onclick="setAwardsDivisionFilter('all')" class="px-3 py-1 rounded-lg text-xs font-bold border transition ${currentAwardsDivFilter === 'all' ? 'bg-amber-500 text-slate-950 border-amber-400' : 'bg-slate-950 text-slate-300 border-slate-800 hover:bg-slate-800'}">Alla</button>`,
         ...sortedDivNums.map(dNum => `
           <button onclick="setAwardsDivisionFilter(${dNum})" class="px-3 py-1 rounded-lg text-xs font-bold border transition ${currentAwardsDivFilter === dNum ? 'bg-amber-500 text-slate-950 border-amber-400' : 'bg-slate-950 text-slate-300 border-slate-800 hover:bg-slate-800'}">
@@ -1274,65 +1268,43 @@
           </button>
         `)
       ].join('');
-      document.getElementById('awards-div-tabs').innerHTML = tabsHtml;
 
       const awardDefs = [
-        { key: '180',        title: 'Flest 180',          icon: '🎯' },
-        { key: 'high_score', title: 'Flest höga poäng',   icon: '🔥' },
-        { key: 'high_out',   title: 'Flest höga utgångar',icon: '🚪' },
-        { key: 'short_leg',  title: 'Flest korta leg',    icon: '⚡' }
+        { key: '180', title: 'Flest 180', icon: '🎯' },
+        { key: 'high_score', title: 'Flest höga poäng', icon: '🔥' },
+        { key: 'high_out', title: 'Flest höga utgångar', icon: '🚪' },
+        { key: 'short_leg', title: 'Flest korta leg', icon: '⚡' }
       ];
 
       document.getElementById('awards-grid').innerHTML = awardDefs.map(aw => {
         const entries = Object.entries(totalsMap)
-          .map(([id, d]) => {
-            const count = currentAwardsDivFilter === 'all'
-              ? (d.counts?.[aw.key] || 0)
-              : (d.byDivision?.[currentAwardsDivFilter]?.[aw.key] || 0);
-            return { name: playerMap[id]?.name || 'Okänd', count };
-          })
+          .map(([id, d]) => ({
+            name: playerMap[id]?.name || 'Okänd',
+            count: currentAwardsDivFilter === 'all' ? (d.counts?.[aw.key] || 0) : (d.byDivision?.[currentAwardsDivFilter]?.[aw.key] || 0)
+          }))
           .filter(x => x.count > 0)
           .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'sv'));
 
         const topScore = entries[0]?.count || 0;
         const winners = entries.filter(e => e.count === topScore);
-        const topThree = entries.slice(0, 3);
-
         return `
           <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 flex flex-col justify-between">
             <div>
-              <div class="flex items-center gap-2 mb-2">
-                <span class="text-xl">${aw.icon}</span>
-                <h4 class="font-bold text-white text-sm">${aw.title}</h4>
-              </div>
+              <div class="flex items-center gap-2 mb-2"><span class="text-xl">${aw.icon}</span><h4 class="font-bold text-white text-sm">${aw.title}</h4></div>
               ${entries.length === 0
                 ? `<p class="text-xs text-slate-500 italic">Inga registrerade ännu.</p>`
-                : `<ol class="space-y-1.5 text-xs">
-                    ${topThree.map((l, i) => `
-                      <li class="flex items-center justify-between">
-                        <span class="text-slate-200 truncate">${i + 1}. ${escapeHtml(l.name)}</span>
-                        <span class="font-mono font-bold text-amber-300 ml-2">${l.count} st</span>
-                      </li>
-                    `).join('')}
-                  </ol>`
+                : `<ol class="space-y-1.5 text-xs">${entries.slice(0, 3).map((l, i) => `<li class="flex items-center justify-between"><span class="text-slate-200 truncate">${i + 1}. ${escapeHtml(l.name)}</span><span class="font-mono font-bold text-amber-300 ml-2">${l.count} st</span></li>`).join('')}</ol>`
               }
             </div>
-            ${winners.length > 0 ? `
-              <div class="mt-3 pt-2 border-t border-slate-800/80 text-[11px] text-emerald-400">
-                ${winners.length > 1 ? 'Delad ledning: ' : 'Ledare: '}
-                <strong>${winners.map(w => escapeHtml(w.name)).join(', ')}</strong>
-              </div>
-            ` : ''}
+            ${winners.length > 0 ? `<div class="mt-3 pt-2 border-t border-slate-800/80 text-[11px] text-emerald-400">${winners.length > 1 ? 'Delad ledning: ' : 'Ledare: '}<strong>${winners.map(w => escapeHtml(w.name)).join(', ')}</strong></div>` : ''}
           </div>
         `;
       }).join('');
 
-      // Historik
       const histContainer = document.getElementById('history-list');
-      if (history.length === 0) {
-        histContainer.innerHTML = `<p class="text-sm text-slate-500 italic">Ingen historik än.</p>`;
-      } else {
-        histContainer.innerHTML = [...history].reverse().map(r => `
+      histContainer.innerHTML = history.length === 0
+        ? `<p class="text-sm text-slate-500 italic">Ingen historik än.</p>`
+        : [...history].reverse().map(r => `
           <details class="bg-slate-950 border border-slate-800 rounded-xl p-4 group">
             <summary class="cursor-pointer font-bold text-white flex items-center justify-between list-none">
               <span>Omgång ${r.roundNumber} <span class="text-xs font-normal text-slate-400 ml-2">(${r.divisions.length} divisioner • ${r.finishedAt})</span></span>
@@ -1343,19 +1315,13 @@
                 <div class="bg-slate-900 border border-slate-800 rounded-lg p-3">
                   <h4 class="text-xs font-bold text-emerald-400 uppercase mb-2">Division ${d.divNumber}</h4>
                   <ul class="space-y-1 text-xs">
-                    ${d.standings.map(s => `
-                      <li class="flex items-center justify-between gap-2">
-                        <span class="text-slate-200 truncate">${s.rank}. ${escapeHtml(s.name)}</span>
-                        <span class="font-mono text-slate-300 shrink-0">${s.placementPoints}p <span class="text-sky-300">+${s.perfPoints || 0}p</span></span>
-                      </li>
-                    `).join('')}
+                    ${d.standings.map(s => `<li class="flex items-center justify-between gap-2"><span class="text-slate-200 truncate">${s.rank}. ${escapeHtml(s.name)}</span><span class="font-mono text-slate-300 shrink-0">${s.placementPoints}p <span class="text-sky-300">+${s.perfPoints || 0}p</span></span></li>`).join('')}
                   </ul>
                 </div>
               `).join('')}
             </div>
           </details>
         `).join('');
-      }
     }
 
     // ---- ANMÄLAN & SWISH ----
@@ -1376,21 +1342,26 @@
       });
     }
 
-    function handleRegister(event) {
+    async function handleRegister(event) {
       event.preventDefault();
-      const firstName = document.getElementById('player-firstname').value.trim();
-      const lastName = document.getElementById('player-lastname').value.trim();
-      const email = document.getElementById('player-email').value.trim();
-
-      const registrations = getRegistrations();
-      registrations.push({
+      const reg = {
         id: Date.now().toString(),
-        firstName, lastName, email,
+        firstName: document.getElementById('player-firstname').value.trim(),
+        lastName: document.getElementById('player-lastname').value.trim(),
+        email: document.getElementById('player-email').value.trim(),
         paid: false,
         createdAt: new Date().toLocaleString('sv-SE', { dateStyle: 'short', timeStyle: 'short' })
-      });
-      saveRegistrations(registrations);
+      };
 
+      if (supabaseClient) {
+        const { error } = await supabaseClient.from('registrations').insert({
+          id: reg.id, first_name: reg.firstName, last_name: reg.lastName,
+          email: reg.email, paid: false, created_at: reg.createdAt
+        });
+        if (error) return alert('Kunde inte spara anmälan i Supabase: ' + error.message);
+      }
+
+      state.registrations.push(reg);
       document.getElementById('register-form').classList.add('hidden');
       document.getElementById('register-success').classList.remove('hidden');
     }
@@ -1423,98 +1394,112 @@
       document.getElementById('admin-login-box').classList.remove('hidden');
     }
 
-    function renderAdminAll() {
-      renderRoundChecklist();
+    function renderAdminAll() { renderRoundChecklist(); renderAdminLists(); }
+
+    async function seedTestPlayers() {
+      const existingEmails = new Set(state.players.map(p => (p.email || '').toLowerCase()));
+      const now = new Date().toLocaleString('sv-SE', { dateStyle: 'short', timeStyle: 'short' });
+      const toAdd = TEST_PLAYERS
+        .filter(tp => !existingEmails.has(tp.email.toLowerCase()))
+        .map((tp, idx) => ({
+          id: `test-${Date.now()}-${idx}`,
+          firstName: tp.firstName, lastName: tp.lastName, email: tp.email,
+          paidAt: `Testspelare (${now})`
+        }));
+
+      if (toAdd.length === 0) return alert('Alla 35 testspelare finns redan i listan.');
+
+      if (supabaseClient) {
+        const { error } = await supabaseClient.from('players').insert(toAdd.map(p => ({
+          id: p.id, first_name: p.firstName, last_name: p.lastName, email: p.email, paid_at: p.paidAt
+        })));
+        if (error) return alert('Fel vid testspelare i Supabase: ' + error.message);
+      }
+
+      state.players.push(...toAdd);
+      renderAdminAll();
+      alert(`Lade till ${toAdd.length} testspelare!`);
+    }
+
+    async function clearAllPlayers() {
+      if (!confirm('Är du säker på att du vill radera ALLA skapade spelare?')) return;
+      if (supabaseClient) {
+        const { error } = await supabaseClient.from('players').delete().neq('id', '');
+        if (error) return alert('Fel vid rensning: ' + error.message);
+      }
+      state.players = [];
+      renderAdminAll();
+    }
+
+    async function togglePaid(id) {
+      const reg = state.registrations.find(r => r.id === id);
+      if (!reg) return;
+      reg.paid = !reg.paid;
+      if (supabaseClient) {
+        const { error } = await supabaseClient.from('registrations').update({ paid: reg.paid }).eq('id', id);
+        if (error) return alert('Fel vid uppdatering: ' + error.message);
+      }
       renderAdminLists();
     }
 
-    function seedTestPlayers() {
-      const players = getPlayers();
-      const existingEmails = new Set(players.map(p => (p.email || '').toLowerCase()));
-      const now = new Date().toLocaleString('sv-SE', { dateStyle: 'short', timeStyle: 'short' });
-      let added = 0;
-
-      TEST_PLAYERS.forEach((tp, index) => {
-        if (!existingEmails.has(tp.email.toLowerCase())) {
-          players.push({
-            id: `test-${Date.now()}-${index}`,
-            firstName: tp.firstName,
-            lastName: tp.lastName,
-            email: tp.email,
-            paidAt: `Testspelare (${now})`
-          });
-          added++;
-        }
-      });
-
-      savePlayers(players);
-      renderAdminAll();
-      alert(added > 0 ? `Lade till ${added} testspelare!` : 'Alla 35 testspelare finns redan i listan.');
-    }
-
-    function clearAllPlayers() {
-      if (!confirm('Är du säker på att du vill radera ALLA skapade spelare?')) return;
-      savePlayers([]);
-      renderAdminAll();
-    }
-
-    function togglePaid(id) {
-      const registrations = getRegistrations();
-      const reg = registrations.find(r => r.id === id);
-      if (reg) {
-        reg.paid = !reg.paid;
-        saveRegistrations(registrations);
-        renderAdminLists();
-      }
-    }
-
-    function createPlayer(id) {
-      const registrations = getRegistrations();
-      const index = registrations.findIndex(r => r.id === id);
-      if (index === -1) return;
-      const reg = registrations[index];
+    async function createPlayer(id) {
+      const idx = state.registrations.findIndex(r => r.id === id);
+      if (idx === -1) return;
+      const reg = state.registrations[idx];
       if (!reg.paid) return;
 
       const { firstName, lastName } = splitName(reg);
-      const players = getPlayers();
-      players.push({
-        id: reg.id,
-        firstName, lastName,
-        email: reg.email,
+      const player = {
+        id: reg.id, firstName, lastName, email: reg.email,
         paidAt: new Date().toLocaleString('sv-SE', { dateStyle: 'short', timeStyle: 'short' })
-      });
-      savePlayers(players);
+      };
 
-      registrations.splice(index, 1);
-      saveRegistrations(registrations);
+      if (supabaseClient) {
+        const { error: pErr } = await supabaseClient.from('players').insert({
+          id: player.id, first_name: player.firstName, last_name: player.lastName,
+          email: player.email, paid_at: player.paidAt
+        });
+        if (pErr) return alert('Kunde inte skapa spelare: ' + pErr.message);
+        await supabaseClient.from('registrations').delete().eq('id', id);
+      }
+
+      state.players.push(player);
+      state.registrations.splice(idx, 1);
       renderAdminAll();
     }
 
-    function deleteRegistration(id) {
+    async function deleteRegistration(id) {
       if (!confirm('Vill du ta bort denna anmälan?')) return;
-      saveRegistrations(getRegistrations().filter(r => r.id !== id));
+      if (supabaseClient) await supabaseClient.from('registrations').delete().eq('id', id);
+      state.registrations = state.registrations.filter(r => r.id !== id);
       renderAdminLists();
     }
 
-    function handleManualAddPlayer(event) {
+    async function handleManualAddPlayer(event) {
       event.preventDefault();
-      const firstName = document.getElementById('manual-firstname').value.trim();
-      const lastName = document.getElementById('manual-lastname').value.trim();
-      const email = document.getElementById('manual-email').value.trim();
-
-      const players = getPlayers();
-      players.push({
+      const player = {
         id: Date.now().toString(),
-        firstName, lastName, email,
+        firstName: document.getElementById('manual-firstname').value.trim(),
+        lastName: document.getElementById('manual-lastname').value.trim(),
+        email: document.getElementById('manual-email').value.trim(),
         paidAt: 'Manuellt tillagd ' + new Date().toLocaleString('sv-SE', { dateStyle: 'short', timeStyle: 'short' })
-      });
-      savePlayers(players);
+      };
+
+      if (supabaseClient) {
+        const { error } = await supabaseClient.from('players').insert({
+          id: player.id, first_name: player.firstName, last_name: player.lastName,
+          email: player.email, paid_at: player.paidAt
+        });
+        if (error) return alert('Kunde inte lägga till spelare: ' + error.message);
+      }
+
+      state.players.push(player);
       event.target.reset();
       renderAdminAll();
     }
 
     function openEditModal(id) {
-      const player = getPlayers().find(p => p.id === id);
+      const player = state.players.find(p => p.id === id);
       if (!player) return;
       const { firstName, lastName } = splitName(player);
       document.getElementById('edit-player-id').value = player.id;
@@ -1524,39 +1509,40 @@
       document.getElementById('edit-modal').classList.remove('hidden');
     }
 
-    function closeEditModal() {
-      document.getElementById('edit-modal').classList.add('hidden');
-    }
+    function closeEditModal() { document.getElementById('edit-modal').classList.add('hidden'); }
 
-    function saveEditedPlayer(event) {
+    async function saveEditedPlayer(event) {
       event.preventDefault();
       const id = document.getElementById('edit-player-id').value;
-      const players = getPlayers();
-      const player = players.find(p => p.id === id);
-      if (player) {
-        player.firstName = document.getElementById('edit-firstname').value.trim();
-        player.lastName = document.getElementById('edit-lastname').value.trim();
-        player.email = document.getElementById('edit-email').value.trim();
-        delete player.name;
-        savePlayers(players);
+      const firstName = document.getElementById('edit-firstname').value.trim();
+      const lastName = document.getElementById('edit-lastname').value.trim();
+      const email = document.getElementById('edit-email').value.trim();
+
+      if (supabaseClient) {
+        const { error } = await supabaseClient.from('players')
+          .update({ first_name: firstName, last_name: lastName, email })
+          .eq('id', id);
+        if (error) return alert('Kunde inte uppdatera spelare: ' + error.message);
       }
+
+      const player = state.players.find(p => p.id === id);
+      if (player) { player.firstName = firstName; player.lastName = lastName; player.email = email; }
       closeEditModal();
       renderAdminAll();
     }
 
-    function deletePlayer(id) {
+    async function deletePlayer(id) {
       if (!confirm('Vill du radera denna spelare från databasen?')) return;
-      savePlayers(getPlayers().filter(p => p.id !== id));
+      if (supabaseClient) await supabaseClient.from('players').delete().eq('id', id);
+      state.players = state.players.filter(p => p.id !== id);
       renderAdminAll();
     }
 
     function getSelectedEmails() {
       const target = document.getElementById('email-recipients').value;
-      const players = getPlayers();
-      const pending = getRegistrations();
       let list = [];
-      if (target === 'players' || target === 'all') list = list.concat(players.map(p => p.email));
-      if (target === 'pending' || target === 'all') list = list.concat(pending.map(r => r.email));
+      if (target === 'players' || target === 'all') list = list.concat(state.players.map(p => p.email));
+      if (target === 'pending' || target === 'all') list = list.concat(state.registrations.map(r => r.email));
       return [...new Set(list.filter(Boolean))];
     }
 
@@ -1564,11 +1550,7 @@
       event.preventDefault();
       const emails = getSelectedEmails();
       const fb = document.getElementById('email-feedback');
-      if (emails.length === 0) {
-        fb.textContent = 'Inga mottagare hittades i den valda listan.';
-        fb.className = 'text-xs text-amber-400 mt-1';
-        return;
-      }
+      if (!emails.length) { fb.textContent = 'Inga mottagare hittades.'; fb.className = 'text-xs text-amber-400 mt-1'; return; }
       const subject = document.getElementById('email-subject').value.trim();
       const body = document.getElementById('email-body').value.trim();
       window.location.href = `mailto:?bcc=${encodeURIComponent(emails.join(','))}&subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
@@ -1579,11 +1561,7 @@
     function copyEmailList() {
       const emails = getSelectedEmails();
       const fb = document.getElementById('email-feedback');
-      if (emails.length === 0) {
-        fb.textContent = 'Inga e-postadresser att kopiera.';
-        fb.className = 'text-xs text-amber-400 mt-1';
-        return;
-      }
+      if (!emails.length) { fb.textContent = 'Inga e-postadresser att kopiera.'; fb.className = 'text-xs text-amber-400 mt-1'; return; }
       navigator.clipboard.writeText(emails.join(', ')).then(() => {
         fb.textContent = `✓ Kopierade ${emails.length} e-postadresser till urklipp.`;
         fb.className = 'text-xs text-emerald-400 mt-1';
@@ -1591,17 +1569,13 @@
     }
 
     function renderAdminLists() {
-      const registrations = getRegistrations();
-      const players = getPlayers();
-
-      document.getElementById('pending-count').textContent = `${registrations.length} st`;
-      document.getElementById('created-count').textContent = `${players.length} st`;
+      document.getElementById('pending-count').textContent = `${state.registrations.length} st`;
+      document.getElementById('created-count').textContent = `${state.players.length} st`;
 
       const pendingContainer = document.getElementById('pending-list');
-      if (registrations.length === 0) {
-        pendingContainer.innerHTML = `<p class="text-sm text-slate-500 italic bg-slate-950/50 border border-slate-800 rounded-lg p-4 text-center">Inga väntande anmälningar just nu.</p>`;
-      } else {
-        pendingContainer.innerHTML = registrations.map(reg => `
+      pendingContainer.innerHTML = state.registrations.length === 0
+        ? `<p class="text-sm text-slate-500 italic bg-slate-950/50 border border-slate-800 rounded-lg p-4 text-center">Inga väntande anmälningar just nu.</p>`
+        : state.registrations.map(reg => `
           <div class="bg-slate-950 border ${reg.paid ? 'border-emerald-500/40' : 'border-slate-800'} rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
               <p class="font-bold text-white text-base">${escapeHtml(getFullName(reg))}</p>
@@ -1612,21 +1586,16 @@
                 <input type="checkbox" ${reg.paid ? 'checked' : ''} onchange="togglePaid('${reg.id}')" class="w-4 h-4 accent-emerald-500">
                 <span class="text-sm font-medium ${reg.paid ? 'text-emerald-400' : 'text-slate-300'}">Betalat (Swish)</span>
               </label>
-              <button onclick="createPlayer('${reg.id}')" ${!reg.paid ? 'disabled' : ''} 
-                class="px-4 py-2 rounded-lg text-sm font-bold transition ${reg.paid ? 'bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer' : 'bg-slate-800 text-slate-500 cursor-not-allowed'}">
-                Skapa spelare
-              </button>
+              <button onclick="createPlayer('${reg.id}')" ${!reg.paid ? 'disabled' : ''} class="px-4 py-2 rounded-lg text-sm font-bold transition ${reg.paid ? 'bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer' : 'bg-slate-800 text-slate-500 cursor-not-allowed'}">Skapa spelare</button>
               <button onclick="deleteRegistration('${reg.id}')" title="Ta bort anmälan" class="text-slate-500 hover:text-red-400 px-2 py-1 text-sm transition">🗑️</button>
             </div>
           </div>
         `).join('');
-      }
 
       const createdContainer = document.getElementById('created-list');
-      if (players.length === 0) {
-        createdContainer.innerHTML = `<p class="text-sm text-slate-500 italic bg-slate-950/50 border border-slate-800 rounded-lg p-4 text-center">Inga skapade spelare ännu.</p>`;
-      } else {
-        createdContainer.innerHTML = players.map(p => `
+      createdContainer.innerHTML = state.players.length === 0
+        ? `<p class="text-sm text-slate-500 italic bg-slate-950/50 border border-slate-800 rounded-lg p-4 text-center">Inga skapade spelare ännu.</p>`
+        : state.players.map(p => `
           <div class="bg-slate-950 border border-emerald-900/40 rounded-lg px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <span class="font-bold text-white">${escapeHtml(getFullName(p))}</span>
@@ -1639,11 +1608,10 @@
             </div>
           </div>
         `).join('');
-      }
     }
 
     updateSwishQR();
-    updateActiveRoundVisibility();
+    syncFromSupabase();
   </script>
 
 </body>
