@@ -22,8 +22,9 @@
   <header class="bg-slate-900/90 backdrop-blur border-b border-slate-800 sticky top-0 z-50">
     <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
       <button onclick="showView('home')" class="flex items-center gap-3 text-left group">
-        <div class="w-10 h-10 rounded-full bg-emerald-600 flex items-center justify-center border-2 border-red-500 shadow-lg group-hover:scale-105 transition">
-          <span class="text-xl">🎯</span>
+        <div id="brand-header-badge" class="w-10 h-10 rounded-full bg-emerald-600 flex items-center justify-center border-2 border-red-500 shadow-lg group-hover:scale-105 transition overflow-hidden">
+          <img id="brand-logo-img" src="" alt="Klubblogotyp" class="hidden w-full h-full object-contain">
+          <span id="brand-logo-fallback" class="text-xl">🎯</span>
         </div>
         <div>
           <h1 class="font-bold text-lg tracking-tight text-white leading-none">Sommarserien</h1>
@@ -195,7 +196,11 @@
     <section id="view-table" class="hidden fade-in space-y-8">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <h2 class="text-2xl md:text-3xl font-bold text-white">📊 Tabell &amp; Resultat</h2>
-        <div class="flex items-center gap-3">
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+          <button type="button" onclick="exportStandingsImage()"
+            class="text-xs sm:text-sm bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-4 py-2 rounded-lg transition">
+            🖼️ Spara SoMe-bild (PNG)
+          </button>
           <button type="button" onclick="exportStandingsCsv()"
             class="text-xs sm:text-sm bg-emerald-700 hover:bg-emerald-600 text-white font-semibold px-4 py-2 rounded-lg transition">
             📥 Exportera CSV (Excel)
@@ -563,13 +568,24 @@
     const SUPABASE_URL = 'https://oeulqmuxtyvscebxyruw.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_NT-kLeXhDina-yYT4KB-2A_GNEnINje';
 
+    const BRAND = {
+      clubName: 'Torslanda Dartklubb',
+      seriesName: 'Sommarserien i Dart',
+      seasonLabel: 'Säsongen 2027',
+      logoUrl: '', // T.ex. './assets/tdk-logo.png' (samma domän för säker PNG-export)
+      bgTop: '#020617',
+      bgAccent: '#064e3b',
+      primary: '#10b981',
+      accent: '#f59e0b',
+      danger: '#ef4444'
+    };
+
     const supabaseClient = (SUPABASE_URL.startsWith('http') && SUPABASE_ANON_KEY.length > 20)
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
       : null;
 
     const SWISH_NUMBER = '1237008295';
 
-    // Lokal cache i minnet (synkas mot Supabase)
     let state = {
       registrations: [],
       players: [],
@@ -580,6 +596,220 @@
     let currentActiveDivIndex = 0;
     let currentAwardsDivFilter = 'all';
     const openPerfPanels = new Set();
+
+    function applyBrandLogo() {
+      const img = document.getElementById('brand-logo-img');
+      const fallback = document.getElementById('brand-logo-fallback');
+      if (!img || !fallback || !BRAND.logoUrl) return;
+      img.onload = () => {
+        img.classList.remove('hidden');
+        fallback.classList.add('hidden');
+      };
+      img.src = BRAND.logoUrl;
+    }
+
+    function loadImageForCanvas(url) {
+      return new Promise((resolve) => {
+        if (!url) return resolve(null);
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => resolve(img);
+        img.onerror = () => resolve(null);
+        img.src = url;
+      });
+    }
+
+    function roundRectPath(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    async function exportStandingsImage() {
+      const history = state.history;
+      if (!history.length) {
+        return alert('Det finns inga avslutade omgångar att exportera som bild ännu.');
+      }
+
+      const totalsMap = getTotalsAndAwards();
+      const playerMap = {};
+      state.players.forEach(p => playerMap[p.id] = { name: getFullName(p), firstName: splitName(p).firstName });
+      history.forEach(r => r.divisions.forEach(d => d.standings.forEach(s => {
+        if (!playerMap[s.playerId]) playerMap[s.playerId] = { name: s.name, firstName: s.firstName || s.name };
+      })));
+
+      const rows = Object.entries(totalsMap).map(([playerId, data]) => ({
+        playerId,
+        name: playerMap[playerId]?.name || 'Okänd',
+        firstName: playerMap[playerId]?.firstName || '',
+        played: data.played,
+        tablePoints: data.tablePoints,
+        perfPoints: data.perfPoints,
+        total: data.total,
+        c180: data.counts?.['180'] || 0,
+        highOut: data.counts?.high_out || 0,
+        shortLeg: data.counts?.short_leg || 0
+      })).sort((a, b) => b.total - a.total || b.tablePoints - a.tablePoints || a.firstName.localeCompare(b.firstName, 'sv'));
+
+      const topRows = rows.slice(0, 10);
+      const canvas = document.createElement('canvas');
+      canvas.width = 1080;
+      canvas.height = 1350;
+      const ctx = canvas.getContext('2d');
+
+      // Bakgrundsgradient
+      const grad = ctx.createLinearGradient(0, 0, 1080, 1350);
+      grad.addColorStop(0, BRAND.bgTop);
+      grad.addColorStop(0.42, BRAND.bgAccent);
+      grad.addColorStop(1, '#090d16');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 1080, 1350);
+
+      // Yttre ram
+      roundRectPath(ctx, 40, 40, 1000, 1270, 32);
+      ctx.strokeStyle = 'rgba(16, 185, 129, 0.35)';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      // Logotyp eller emblem
+      const logoImg = await loadImageForCanvas(BRAND.logoUrl);
+      if (logoImg) {
+        ctx.save();
+        roundRectPath(ctx, 84, 84, 96, 96, 48);
+        ctx.clip();
+        ctx.drawImage(logoImg, 84, 84, 96, 96);
+        ctx.restore();
+      } else {
+        ctx.fillStyle = BRAND.primary;
+        ctx.beginPath();
+        ctx.arc(132, 132, 48, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 44px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('🎯', 132, 136);
+      }
+
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = '#6ee7b7';
+      ctx.font = '700 22px sans-serif';
+      ctx.fillText(`${BRAND.clubName.toUpperCase()} • ${BRAND.seasonLabel.toUpperCase()}`, 204, 118);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 54px sans-serif';
+      ctx.fillText(BRAND.seriesName, 204, 174);
+
+      // Omgångs-badge
+      const badgeText = `EFTER OMGÅNG ${history.length}`;
+      ctx.font = '700 22px sans-serif';
+      const badgeW = ctx.measureText(badgeText).width + 44;
+      roundRectPath(ctx, 84, 214, badgeW, 44, 22);
+      ctx.fillStyle = 'rgba(245, 158, 11, 0.18)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(245, 158, 11, 0.5)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.fillStyle = BRAND.accent;
+      ctx.fillText(badgeText, 106, 244);
+
+      // Tabellkort
+      roundRectPath(ctx, 84, 286, 912, 740, 24);
+      ctx.fillStyle = 'rgba(2, 6, 23, 0.78)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.2)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '700 20px sans-serif';
+      ctx.fillText('#', 116, 336);
+      ctx.fillText('SPELARE', 180, 336);
+      ctx.textAlign = 'right';
+      ctx.fillText('TABELL', 690, 336);
+      ctx.fillText('PREST', 810, 336);
+      ctx.fillStyle = BRAND.primary;
+      ctx.fillText('TOTALT', 964, 336);
+
+      topRows.forEach((row, idx) => {
+        const y = 362 + idx * 64;
+        if (idx % 2 === 0) {
+          roundRectPath(ctx, 104, y, 872, 56, 12);
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.75)';
+          ctx.fill();
+        }
+
+        const rankColor = idx === 0 ? '#fbbf24' : idx === 1 ? '#e2e8f0' : idx === 2 ? '#fb923c' : '#94a3b8';
+        ctx.textAlign = 'left';
+        ctx.fillStyle = rankColor;
+        ctx.font = '800 26px sans-serif';
+        ctx.fillText(`${idx + 1}`, 122, y + 37);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '700 27px sans-serif';
+        ctx.fillText(row.name.slice(0, 24), 180, y + 37);
+
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = '600 24px sans-serif';
+        ctx.fillText(`${row.tablePoints}p`, 690, y + 37);
+
+        ctx.fillStyle = '#7dd3fc';
+        ctx.fillText(`+${row.perfPoints}p`, 810, y + 37);
+
+        ctx.fillStyle = '#34d399';
+        ctx.font = '800 28px sans-serif';
+        ctx.fillText(`${row.total}p`, 964, y + 37);
+      });
+
+      // Prestationsledare längst ner i kortet
+      const top180 = [...rows].filter(r => r.c180 > 0).sort((a, b) => b.c180 - a.c180)[0];
+      const topOut = [...rows].filter(r => r.highOut > 0).sort((a, b) => b.highOut - a.highOut)[0];
+      const topShort = [...rows].filter(r => r.shortLeg > 0).sort((a, b) => b.shortLeg - a.shortLeg)[0];
+
+      roundRectPath(ctx, 84, 1054, 912, 144, 22);
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(245, 158, 11, 0.35)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = BRAND.accent;
+      ctx.font = '700 20px sans-serif';
+      ctx.fillText('PRESTATIONSLIGAN (TOTALT)', 116, 1096);
+
+      const highlights = [
+        `🎯 Flest 180: ${top180 ? `${top180.name} (${top180.c180})` : '–'}`,
+        `🚪 Hög utgång: ${topOut ? `${topOut.name} (${topOut.highOut})` : '–'}`,
+        `⚡ Kort leg: ${topShort ? `${topShort.name} (${topShort.shortLeg})` : '–'}`
+      ];
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = '600 23px sans-serif';
+      highlights.forEach((txt, i) => {
+        ctx.fillText(txt, 116 + i * 292, 1152);
+      });
+
+      // Sidfot
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '500 20px sans-serif';
+      ctx.fillText('sommarserien.vercel.app', 84, 1264);
+      ctx.textAlign = 'right';
+      ctx.fillText(rows.length > 10 ? `Visar topp 10 av ${rows.length} spelare` : `${rows.length} spelare`, 996, 1264);
+
+      const stamp = new Date().toISOString().slice(0, 10);
+      const a = document.createElement('a');
+      a.href = canvas.toDataURL('image/png');
+      a.download = `sommarserien-omg${history.length}-${stamp}.png`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
 
     const PERFORMANCE_TYPES = {
       '180':        { label: '180',         points: 2, badge: 'bg-amber-500/20 text-amber-300 border-amber-500/40' },
@@ -1848,6 +2078,7 @@
         `).join('');
     }
 
+    applyBrandLogo();
     updateSwishQR();
     syncFromSupabase();
   </script>
