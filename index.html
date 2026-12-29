@@ -124,7 +124,7 @@
           <button onclick="showView('table')" class="w-full sm:w-auto px-8 py-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-lg shadow-lg shadow-emerald-900/40 transition transform hover:-translate-y-0.5 flex items-center justify-center gap-2">
             <span>📊</span> Se tabell &amp; resultat
           </button>
-          
+
           <button onclick="showView('register')" class="w-full sm:w-auto px-8 py-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-lg shadow-lg shadow-amber-900/30 transition transform hover:-translate-y-0.5 flex items-center justify-center gap-2">
             <span>✍️</span> Anmäl spelare
           </button>
@@ -326,7 +326,7 @@
             <h3 class="text-lg font-bold text-emerald-400 border-b border-slate-800 pb-2">2. Betala med Swish</h3>
             <div class="bg-slate-950 border border-slate-800 rounded-xl p-5 flex flex-col sm:flex-row items-center gap-6">
               <div class="bg-white p-2 rounded-xl shrink-0 shadow-lg text-center">
-                <img id="swish-qr-img" src="./swish-QR-large.jpg" alt="Swish QR-kod till Torslanda Dartklubb" class="w-44 h-auto rounded-lg object-contain mx-auto">
+                <img id="swish-qr-img" src="./swish-QR-large.png" alt="Swish QR-kod till Torslanda Dartklubb" class="w-44 h-auto rounded-lg object-contain mx-auto">
               </div>
               <div class="text-center sm:text-left space-y-3 flex-grow">
                 <div>
@@ -496,14 +496,9 @@
               <h3 class="text-xl font-bold text-emerald-400">Skapade spelare (Databas)</h3>
               <span id="created-count" class="text-xs font-bold bg-emerald-500/20 text-emerald-300 px-2.5 py-1 rounded-full border border-emerald-500/30">0 st</span>
             </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <button onclick="seedTestPlayers()" class="text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1.5 rounded-lg transition">
-                🧪 Fyll på 35 testspelare
-              </button>
-              <button onclick="clearAllPlayers()" class="text-xs bg-slate-800 hover:bg-red-950 text-red-400 px-3 py-1.5 rounded-lg border border-slate-700 hover:border-red-500/40 transition">
-                Rensa alla
-              </button>
-            </div>
+            <button onclick="clearAllPlayers()" class="text-xs bg-slate-800 hover:bg-red-950 text-red-400 px-3 py-1.5 rounded-lg border border-slate-700 hover:border-red-500/40 transition">
+              Rensa alla
+            </button>
           </div>
           <div id="created-list" class="space-y-2 max-h-[420px] overflow-y-auto pr-1"></div>
         </div>
@@ -935,44 +930,6 @@
       5: [7, 5, 3, 2, 1],
       6: [7, 5, 3, 2, 1, 1]
     };
-
-    const TEST_PLAYERS = [
-      { firstName: 'Erik', lastName: 'Andersson', email: 'erik.andersson@test.se' },
-      { firstName: 'Anna', lastName: 'Johansson', email: 'anna.johansson@test.se' },
-      { firstName: 'Lars', lastName: 'Karlsson', email: 'lars.karlsson@test.se' },
-      { firstName: 'Maria', lastName: 'Nilsson', email: 'maria.nilsson@test.se' },
-      { firstName: 'Anders', lastName: 'Eriksson', email: 'anders.eriksson@test.se' },
-      { firstName: 'Karin', lastName: 'Larsson', email: 'karin.larsson@test.se' },
-      { firstName: 'Johan', lastName: 'Olsson', email: 'johan.olsson@test.se' },
-      { firstName: 'Sara', lastName: 'Persson', email: 'sara.persson@test.se' },
-      { firstName: 'Per', lastName: 'Svensson', email: 'per.svensson@test.se' },
-      { firstName: 'Emma', lastName: 'Gustafsson', email: 'emma.gustafsson@test.se' },
-      { firstName: 'Mikael', lastName: 'Pettersson', email: 'mikael.pettersson@test.se' },
-      { firstName: 'Lina', lastName: 'Jonsson', email: 'lina.jonsson@test.se' },
-      { firstName: 'Henrik', lastName: 'Jansson', email: 'henrik.jansson@test.se' },
-      { firstName: 'Sofia', lastName: 'Hansson', email: 'sofia.hansson@test.se' },
-      { firstName: 'Daniel', lastName: 'Bengtsson', email: 'daniel.bengtsson@test.se' },
-      { firstName: 'Elin', lastName: 'Jönsson', email: 'elin.jonsson@test.se' },
-      { firstName: 'Martin', lastName: 'Lindberg', email: 'martin.lindberg@test.se' },
-      { firstName: 'Julia', lastName: 'Jakobsson', email: 'julia.jakobsson@test.se' },
-      { firstName: 'Fredrik', lastName: 'Magnusson', email: 'fredrik.magnusson@test.se' },
-      { firstName: 'Hanna', lastName: 'Olofsson', email: 'hanna.olofsson@test.se' },
-      { firstName: 'Andreas', lastName: 'Lindström', email: 'andreas.lindstrom@test.se' },
-      { firstName: 'Malin', lastName: 'Lindqvist', email: 'malin.lindqvist@test.se' },
-      { firstName: 'Stefan', lastName: 'Lindgren', email: 'stefan.lindgren@test.se' },
-      { firstName: 'Ida', lastName: 'Berg', email: 'ida.berg@test.se' },
-      { firstName: 'Mattias', lastName: 'Axelsson', email: 'mattias.axelsson@test.se' },
-      { firstName: 'Frida', lastName: 'Bergström', email: 'frida.bergstrom@test.se' },
-      { firstName: 'Jonas', lastName: 'Lundberg', email: 'jonas.lundberg@test.se' },
-      { firstName: 'Johanna', lastName: 'Lind', email: 'johanna.lind@test.se' },
-      { firstName: 'Niklas', lastName: 'Lundgren', email: 'niklas.lundgren@test.se' },
-      { firstName: 'Klara', lastName: 'Lundqvist', email: 'klara.lundqvist@test.se' },
-      { firstName: 'Patrik', lastName: 'Mattsson', email: 'patrik.mattsson@test.se' },
-      { firstName: 'Olivia', lastName: 'Berglund', email: 'olivia.berglund@test.se' },
-      { firstName: 'Simon', lastName: 'Fredriksson', email: 'simon.fredriksson@test.se' },
-      { firstName: 'Maja', lastName: 'Sandberg', email: 'maja.sandberg@test.se' },
-      { firstName: 'Viktor', lastName: 'Henriksson', email: 'viktor.henriksson@test.se' }
-    ];
 
     function getFullName(person) {
       if (person.firstName || person.lastName) return `${person.firstName || ''} ${person.lastName || ''}`.trim();
@@ -1943,31 +1900,6 @@
     }
 
     function renderAdminAll() { renderRoundChecklist(); renderAdminLists(); }
-
-    async function seedTestPlayers() {
-      const existingEmails = new Set(state.players.map(p => (p.email || '').toLowerCase()));
-      const now = new Date().toLocaleString('sv-SE', { dateStyle: 'short', timeStyle: 'short' });
-      const toAdd = TEST_PLAYERS
-        .filter(tp => !existingEmails.has(tp.email.toLowerCase()))
-        .map((tp, idx) => ({
-          id: `test-${Date.now()}-${idx}`,
-          firstName: tp.firstName, lastName: tp.lastName, email: tp.email,
-          paidAt: `Testspelare (${now})`
-        }));
-
-      if (toAdd.length === 0) return alert('Alla 35 testspelare finns redan i listan.');
-
-      if (supabaseClient) {
-        const { error } = await supabaseClient.from('players').insert(toAdd.map(p => ({
-          id: p.id, first_name: p.firstName, last_name: p.lastName, email: p.email, paid_at: p.paidAt
-        })));
-        if (error) return alert('Fel vid testspelare i Supabase: ' + error.message);
-      }
-
-      state.players.push(...toAdd);
-      renderAdminAll();
-      alert(`Lade till ${toAdd.length} testspelare!`);
-    }
 
     async function clearAllPlayers() {
       if (!confirm('Är du säker på att du vill radera ALLA skapade spelare?')) return;
