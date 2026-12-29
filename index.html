@@ -316,17 +316,22 @@
       <div id="admin-login-box" class="bg-slate-900 border border-slate-800 rounded-2xl p-6 md:p-8 max-w-md mx-auto">
         <h3 class="text-lg font-bold text-white mb-2">Logga in som administratör</h3>
         <p class="text-slate-400 text-sm mb-6">
-          Tillfälligt lösenord: <code class="bg-slate-800 px-1.5 py-0.5 rounded text-emerald-400">admin</code>
+          Logga in med ditt admin-konto från Supabase Auth.
         </p>
 
         <form onsubmit="handleAdminLogin(event)" class="space-y-4">
           <div>
-            <label class="block text-sm font-medium text-slate-300 mb-1">Lösenord</label>
+            <label for="admin-email" class="block text-sm font-medium text-slate-300 mb-1">E-post</label>
+            <input type="email" id="admin-email" required placeholder="admin@exempel.se"
+              class="w-full bg-slate-950 border border-slate-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-emerald-500">
+          </div>
+          <div>
+            <label for="admin-password" class="block text-sm font-medium text-slate-300 mb-1">Lösenord</label>
             <input type="password" id="admin-password" required placeholder="••••••••"
               class="w-full bg-slate-950 border border-slate-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-emerald-500">
           </div>
-          <p id="admin-login-error" class="text-xs text-red-400 hidden">Fel lösenord. Försök med "admin".</p>
-          <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 rounded-lg transition">
+          <p id="admin-login-error" class="text-xs text-red-400 hidden"></p>
+          <button type="submit" id="admin-login-btn" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 rounded-lg transition">
             Logga in
           </button>
         </form>
@@ -524,7 +529,6 @@
 
   <!-- JAVASCRIPT -->
   <script>
-    // FYLL I DINA SUPABASE-UPPGIFTER HÄR:
     const SUPABASE_URL = 'https://oeulqmuxtyvscebxyruw.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_NT-kLeXhDina-yYT4KB-2A_GNEnINje';
 
@@ -635,10 +639,7 @@
 
     // ---- SUPABASE SYNK ----
     async function syncFromSupabase() {
-      if (!supabaseClient) {
-        console.warn('Supabase-nycklar saknas – kör i lokalt minne tills du fyllt i SUPABASE_URL och SUPABASE_ANON_KEY.');
-        return;
-      }
+      if (!supabaseClient) return;
 
       const [regRes, plRes, actRes, histRes] = await Promise.all([
         supabaseClient.from('registrations').select('*').order('created_at', { ascending: true }),
@@ -688,7 +689,10 @@
       if (viewName === 'register') updateSwishQR();
       if (viewName === 'active-round') renderActiveRoundView();
       if (viewName === 'table') renderTableView();
-      if (viewName === 'admin') renderAdminAll();
+      if (viewName === 'admin') {
+        const loggedIn = await checkAdminSession();
+        if (loggedIn) renderAdminAll();
+      }
 
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -1373,22 +1377,50 @@
       updateSwishQR();
     }
 
-    // ---- ADMIN ----
-    function handleAdminLogin(event) {
-      event.preventDefault();
-      const pw = document.getElementById('admin-password').value;
-      const err = document.getElementById('admin-login-error');
-      if (pw === 'admin') {
-        err.classList.add('hidden');
-        document.getElementById('admin-login-box').classList.add('hidden');
-        document.getElementById('admin-dashboard').classList.remove('hidden');
-        renderAdminAll();
-      } else {
-        err.classList.remove('hidden');
-      }
+    // ---- ADMIN (SUPABASE AUTH) ----
+    async function checkAdminSession() {
+      if (!supabaseClient) return false;
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      const isLoggedIn = !!session;
+      document.getElementById('admin-login-box').classList.toggle('hidden', isLoggedIn);
+      document.getElementById('admin-dashboard').classList.toggle('hidden', !isLoggedIn);
+      return isLoggedIn;
     }
 
-    function handleAdminLogout() {
+    async function handleAdminLogin(event) {
+      event.preventDefault();
+      if (!supabaseClient) return;
+
+      const email = document.getElementById('admin-email').value.trim();
+      const password = document.getElementById('admin-password').value;
+      const err = document.getElementById('admin-login-error');
+      const btn = document.getElementById('admin-login-btn');
+
+      err.classList.add('hidden');
+      btn.disabled = true;
+      btn.textContent = 'Loggar in...';
+
+      const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+
+      btn.disabled = false;
+      btn.textContent = 'Logga in';
+
+      if (error) {
+        err.textContent = 'Inloggningen misslyckades: ' + error.message;
+        err.classList.remove('hidden');
+        return;
+      }
+
+      document.getElementById('admin-password').value = '';
+      await syncFromSupabase();
+      document.getElementById('admin-login-box').classList.add('hidden');
+      document.getElementById('admin-dashboard').classList.remove('hidden');
+      renderAdminAll();
+    }
+
+    async function handleAdminLogout() {
+      if (supabaseClient) await supabaseClient.auth.signOut();
+      state.registrations = [];
       document.getElementById('admin-password').value = '';
       document.getElementById('admin-dashboard').classList.add('hidden');
       document.getElementById('admin-login-box').classList.remove('hidden');
