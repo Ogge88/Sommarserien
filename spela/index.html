@@ -6,19 +6,22 @@
   <title>Spela - Torslanda Dartklubb</title>
   <style>
     :root {
-      --bg-void: #040914;
-      --bg-panel: #091528;
-      --bg-elevated: #122642;
-      --border-subtle: rgba(148, 163, 184, 0.22);
-      --border-strong: rgba(125, 211, 252, 0.35);
-      --text-main: #f1f5f9;
-      --text-muted: #94a3b8;
+      --bg-outer: #0b1930;
+      --bg-shell: #102442;
+      --bg-surface: #17325a;
+      --bg-elevated: #214375;
+      --bg-table: #13294a;
+      --bg-table-alt: #1a355e;
+      --border-subtle: rgba(186, 214, 245, 0.24);
+      --border-strong: rgba(125, 211, 252, 0.55);
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
       --sky: #38bdf8;
-      --sky-soft: rgba(56, 189, 248, 0.16);
-      --silver: #cbd5e1;
+      --sky-soft: rgba(56, 189, 248, 0.2);
+      --silver: #e2e8f0;
       --amber: #f59e0b;
       --amber-bright: #fbbf24;
-      --amber-soft: rgba(245, 158, 11, 0.24);
+      --amber-soft: rgba(251, 191, 36, 0.25);
       --danger: #ef4444;
     }
 
@@ -34,8 +37,8 @@
       height: 100%;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background:
-        radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.12), transparent 55%),
-        var(--bg-void);
+        radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.22), transparent 55%),
+        var(--bg-outer);
       color: var(--text-main);
       overflow: hidden;
     }
@@ -45,7 +48,7 @@
       inset: 0;
       pointer-events: none;
       z-index: 0;
-      opacity: 0.05;
+      opacity: 0.06;
       background-image: url('../TDKflygtorn%20%281%29.svg');
       background-repeat: no-repeat;
       background-position: center 45%;
@@ -58,14 +61,14 @@
       max-width: 490px;
       height: 100dvh;
       margin: 0 auto;
-      background: rgba(9, 21, 40, 0.96);
+      background: var(--bg-shell);
       border-left: 1px solid var(--border-subtle);
       border-right: 1px solid var(--border-subtle);
       display: flex;
       flex-direction: column;
       position: relative;
       z-index: 1;
-      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.72);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
     }
 
     /* === SETUP SKÄRM === */
@@ -77,6 +80,7 @@
       justify-content: center;
       gap: 14px;
       overflow-y: auto;
+      background: linear-gradient(180deg, #163058 0%, #102442 100%);
     }
 
     .setup-brand {
@@ -91,7 +95,7 @@
       height: 54px;
       width: auto;
       object-fit: contain;
-      filter: brightness(0) saturate(100%) invert(86%) sepia(8%) saturate(240%) hue-rotate(175deg) brightness(98%) contrast(94%) drop-shadow(0 2px 6px rgba(0, 0, 0, 0.65));
+      filter: brightness(0) saturate(100%) invert(90%) sepia(8%) saturate(220%) hue-rotate(175deg) brightness(103%) contrast(95%) drop-shadow(0 2px 6px rgba(0, 0, 0, 0.45));
     }
 
     .setup-screen h1 {
@@ -105,13 +109,13 @@
     .setup-subtitle {
       font-size: 13px;
       color: var(--sky);
-      font-weight: 700;
+      font-weight: 800;
       letter-spacing: 0.08em;
       text-transform: uppercase;
     }
 
     .setup-card {
-      background: rgba(4, 9, 20, 0.75);
+      background: rgba(23, 50, 90, 0.85);
       border: 1px solid var(--border-subtle);
       border-radius: 18px;
       padding: 16px;
@@ -159,7 +163,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      background: rgba(18, 38, 66, 0.65);
+      background: var(--bg-elevated);
       padding: 13px 14px;
       border-radius: 14px;
       border: 1px solid var(--border-subtle);
@@ -193,16 +197,12 @@
       font-size: 19px;
       font-weight: 900;
       background: linear-gradient(135deg, var(--amber-bright), var(--amber));
-      color: var(--bg-void);
+      color: #0b1930;
       border: none;
       border-radius: 16px;
       cursor: pointer;
-      box-shadow: 0 10px 24px rgba(245, 158, 11, 0.25);
+      box-shadow: 0 10px 24px rgba(245, 158, 11, 0.28);
       transition: transform 0.12s, filter 0.12s;
-    }
-
-    .btn-start:hover {
-      filter: brightness(1.05);
     }
 
     .btn-start:active {
@@ -217,12 +217,6 @@
       font-weight: 600;
       padding: 6px;
       border-radius: 10px;
-      transition: color 0.15s, background 0.15s;
-    }
-
-    .btn-back-home:hover {
-      color: #ffffff;
-      background: rgba(255, 255, 255, 0.05);
     }
 
     /* === MATCH SKÄRM === */
@@ -233,7 +227,7 @@
     }
 
     .header-bar {
-      background: linear-gradient(180deg, #0c1d38 0%, var(--bg-void) 100%);
+      background: linear-gradient(180deg, #1d3c6b 0%, #132849 100%);
       border-bottom: 1px solid var(--border-subtle);
       color: #ffffff;
       display: grid;
@@ -249,16 +243,24 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      padding: 5px 8px;
+      padding: 6px 10px;
       border-radius: 999px;
       text-align: center;
       color: var(--silver);
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
     }
 
     .header-name.starter-badge {
-      background: rgba(56, 189, 248, 0.12);
-      color: var(--sky);
-      border: 1px solid rgba(56, 189, 248, 0.25);
+      background: rgba(56, 189, 248, 0.18);
+      color: #e0f2fe;
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+
+    .header-name.can-pick-starter {
+      cursor: pointer;
+      border-style: dashed;
+      border-color: rgba(251, 191, 36, 0.45);
     }
 
     .header-legs {
@@ -272,7 +274,7 @@
     .table-header {
       display: grid;
       grid-template-columns: 1fr 1.15fr 0.72fr 1fr 1.15fr;
-      background: rgba(18, 38, 66, 0.92);
+      background: var(--bg-elevated);
       border-bottom: 1px solid var(--border-subtle);
       font-size: 11px;
       font-weight: 800;
@@ -280,19 +282,19 @@
       letter-spacing: 0.06em;
       text-align: center;
       padding: 7px 0;
-      color: var(--silver);
+      color: #ffffff;
       flex-shrink: 0;
     }
 
     .table-header > div {
-      border-right: 1px solid rgba(148, 163, 184, 0.12);
+      border-right: 1px solid rgba(226, 232, 240, 0.14);
     }
     .table-header > div:last-child { border-right: none; }
 
     .scores-scroll {
       flex: 1;
       overflow-y: auto;
-      background: rgba(4, 9, 20, 0.65);
+      background: var(--bg-table);
       display: flex;
       flex-direction: column;
     }
@@ -301,7 +303,7 @@
       display: grid;
       grid-template-columns: 1fr 1.15fr 0.72fr 1fr 1.15fr;
       min-height: 50px;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+      border-bottom: 1px solid rgba(226, 232, 240, 0.14);
       text-align: center;
       align-items: center;
       font-size: 22px;
@@ -313,51 +315,52 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      border-right: 1px solid rgba(148, 163, 184, 0.12);
+      border-right: 1px solid rgba(226, 232, 240, 0.14);
     }
     .score-row > div:last-child { border-right: none; }
 
     .cell-scored {
       color: var(--text-main);
-      background: rgba(9, 21, 40, 0.45);
+      background: var(--bg-table);
     }
 
     .cell-scored.empty-bg {
-      background: rgba(4, 9, 20, 0.45);
+      background: rgba(15, 33, 61, 0.65);
     }
 
     .cell-scored.active-input {
       background: var(--amber-soft) !important;
-      color: var(--amber-bright);
-      box-shadow: inset 0 0 0 2px var(--amber);
+      color: #fef08a;
+      box-shadow: inset 0 0 0 2px var(--amber-bright);
       font-weight: 900;
     }
 
-    .cell-scored.can-swap-starter {
+    .cell-scored.can-pick-starter {
       cursor: pointer;
+      background: rgba(251, 191, 36, 0.08);
     }
 
     .cell-togo {
-      background: rgba(9, 21, 40, 0.75);
+      background: var(--bg-table-alt);
       color: #ffffff;
       font-size: 24px;
       font-weight: 800;
     }
 
     .cell-darts {
-      background: rgba(18, 38, 66, 0.75);
-      color: var(--sky);
+      background: var(--bg-elevated);
+      color: #bae6fd;
       font-size: 17px;
       font-weight: 800;
     }
 
     .big-scores {
-      background: var(--bg-void);
+      background: #122645;
       border-top: 1px solid var(--border-subtle);
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
-      padding: 10px 10px 8px 10px;
+      padding: 10px 10px 6px 10px;
       flex-shrink: 0;
     }
 
@@ -369,22 +372,47 @@
       line-height: 1;
       border-radius: 14px;
       color: var(--silver);
-      background: var(--bg-panel);
+      background: var(--bg-surface);
       border: 1px solid var(--border-subtle);
       transition: all 0.15s ease;
     }
 
     .big-score-box.active {
-      background: linear-gradient(180deg, #16325b 0%, #0d203d 100%);
+      background: linear-gradient(180deg, #27518c 0%, #1a3966 100%);
       color: #ffffff;
-      border-color: var(--amber);
-      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.25);
+      border-color: var(--amber-bright);
+      box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.28);
+    }
+
+    .big-score-box.can-pick-starter {
+      cursor: pointer;
+    }
+
+    .checkout-hint {
+      background: #152c4f;
+      color: #bae6fd;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+      padding: 5px 10px;
+      min-height: 27px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border-top: 1px solid rgba(186, 214, 245, 0.14);
+      flex-shrink: 0;
+    }
+
+    .checkout-hint strong {
+      color: var(--amber-bright);
+      letter-spacing: 0.03em;
     }
 
     .error-banner {
-      background: rgba(239, 68, 68, 0.18);
-      border-top: 1px solid rgba(239, 68, 68, 0.5);
-      color: #fca5a5;
+      background: rgba(239, 68, 68, 0.26);
+      border-top: 1px solid rgba(248, 113, 113, 0.65);
+      color: #fee2e2;
       text-align: center;
       font-size: 13px;
       font-weight: 800;
@@ -394,7 +422,7 @@
     }
 
     .action-bar {
-      background: var(--bg-panel);
+      background: var(--bg-surface);
       border-top: 1px solid var(--border-subtle);
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -407,17 +435,11 @@
       background: var(--bg-elevated);
       border: 1px solid var(--border-subtle);
       border-radius: 10px;
-      color: var(--silver);
+      color: #ffffff;
       font-size: 13px;
       font-weight: 800;
       padding: 8px 4px;
       cursor: pointer;
-      transition: background 0.12s, color 0.12s, border-color 0.12s;
-    }
-
-    .action-bar button:hover {
-      color: #ffffff;
-      border-color: var(--border-strong);
     }
 
     .action-bar button:active {
@@ -425,7 +447,7 @@
     }
 
     .numpad {
-      background: var(--bg-void);
+      background: #102340;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 7px;
@@ -446,11 +468,11 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: background 0.12s, transform 0.08s, border-color 0.12s;
+      transition: background 0.12s, transform 0.08s;
     }
 
     .numpad button:hover {
-      background: #1a3760;
+      background: #2b5491;
       border-color: var(--border-strong);
     }
 
@@ -460,18 +482,18 @@
 
     .numpad button.btn-enter {
       background: linear-gradient(135deg, var(--amber-bright), var(--amber));
-      color: var(--bg-void);
+      color: #0b1930;
       border: none;
       font-size: 19px;
       font-weight: 900;
-      box-shadow: 0 6px 16px rgba(245, 158, 11, 0.22);
+      box-shadow: 0 6px 16px rgba(245, 158, 11, 0.25);
     }
 
     /* === MODAL === */
     .modal-overlay {
       position: absolute;
       inset: 0;
-      background: rgba(4, 9, 20, 0.86);
+      background: rgba(11, 25, 48, 0.82);
       backdrop-filter: blur(5px);
       display: none;
       align-items: center;
@@ -483,12 +505,12 @@
     .modal-card {
       width: 100%;
       max-width: 380px;
-      background: var(--bg-panel);
+      background: var(--bg-surface);
       border: 1px solid var(--border-strong);
       border-radius: 20px;
       padding: 24px 20px;
       text-align: center;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
     }
 
     .modal-card h2 {
@@ -521,11 +543,6 @@
       font-size: 17px;
       font-weight: 800;
       cursor: pointer;
-      transition: transform 0.1s, filter 0.1s;
-    }
-
-    .modal-btn:active {
-      transform: scale(0.98);
     }
 
     .checkout-darts-grid .modal-btn {
@@ -535,12 +552,12 @@
 
     .modal-btn.primary {
       background: var(--sky);
-      color: var(--bg-void);
+      color: #0b1930;
     }
 
     .modal-btn.amber {
       background: linear-gradient(135deg, var(--amber-bright), var(--amber));
-      color: var(--bg-void);
+      color: #0b1930;
     }
 
     .modal-btn.secondary {
@@ -562,7 +579,7 @@
     }
 
     .stats-table th {
-      color: var(--sky);
+      color: #bae6fd;
       font-weight: 800;
       text-transform: uppercase;
       font-size: 12px;
@@ -628,9 +645,9 @@
     <!-- MATCH SKÄRM -->
     <div id="matchScreen" class="match-screen">
       <div class="header-bar">
-        <div id="headerP1" class="header-name">* Spelare 1</div>
+        <div id="headerP1" class="header-name" onclick="selectStarter(0)">* Spelare 1</div>
         <div id="headerLegs" class="header-legs">0 - 0</div>
-        <div id="headerP2" class="header-name">Spelare 2</div>
+        <div id="headerP2" class="header-name" onclick="selectStarter(1)">Spelare 2</div>
       </div>
 
       <div class="table-header">
@@ -644,9 +661,11 @@
       <div id="scoresScroll" class="scores-scroll"></div>
 
       <div class="big-scores">
-        <div id="bigP1" class="big-score-box active">501</div>
-        <div id="bigP2" class="big-score-box">501</div>
+        <div id="bigP1" class="big-score-box active" onclick="selectStarter(0)">501</div>
+        <div id="bigP2" class="big-score-box" onclick="selectStarter(1)">501</div>
       </div>
+
+      <div id="checkoutHint" class="checkout-hint">Tryck på en spelare i första raden för att välja vem som börjar</div>
 
       <div id="errorBanner" class="error-banner">Ogiltig poäng!</div>
 
@@ -731,6 +750,79 @@
     const BOGEY_SCORES = new Set([163, 166, 169, 172, 173, 175, 176, 178, 179]);
     const MAX_ROUNDS_39 = 13;
 
+    // Vanliga 3-pilars utgångsförslag (double-out)
+    const CHECKOUTS = {
+      170: 'T20 • T20 • Bull',
+      167: 'T20 • T19 • Bull',
+      164: 'T20 • T18 • Bull',
+      161: 'T20 • T17 • Bull',
+      160: 'T20 • T20 • D20',
+      158: 'T20 • T20 • D19',
+      157: 'T20 • T19 • D20',
+      156: 'T20 • T20 • D18',
+      155: 'T20 • T19 • D19',
+      154: 'T20 • T18 • D20',
+      153: 'T20 • T19 • D18',
+      152: 'T20 • T20 • D16',
+      151: 'T20 • T17 • D20',
+      150: 'T20 • T18 • D18',
+      149: 'T20 • T19 • D16',
+      148: 'T20 • T16 • D20',
+      147: 'T20 • T17 • D18',
+      146: 'T20 • T18 • D16',
+      145: 'T20 • T15 • D20',
+      144: 'T20 • T20 • D12',
+      143: 'T20 • T17 • D16',
+      142: 'T20 • T14 • D20',
+      141: 'T20 • T19 • D12',
+      140: 'T20 • T20 • D10',
+      138: 'T20 • T18 • D12',
+      136: 'T20 • T20 • D8',
+      135: 'T20 • T17 • D12',
+      132: 'Bull • Bull • D16',
+      130: 'T20 • T20 • D5',
+      127: 'T20 • T17 • D8',
+      126: 'T19 • T19 • D6',
+      125: 'Bull • T20 • D10',
+      124: 'T20 • T16 • D8',
+      123: 'T19 • T16 • D12',
+      122: 'T18 • T20 • D4',
+      121: 'T20 • T11 • D14',
+      120: 'T20 • 20 • D20',
+      110: 'T20 • 18 • D16',
+      100: 'T20 • D20',
+      90:  'T18 • D18',
+      80:  'T20 • D10',
+      70:  'T18 • D8',
+      60:  '20 • D20',
+      50:  'Bull',
+      40:  'D20',
+      36:  'D18',
+      32:  'D16',
+      24:  'D12',
+      20:  'D10',
+      16:  'D8',
+      12:  'D6',
+      8:   'D4',
+      4:   'D2',
+      2:   'D1'
+    };
+
+    function getCheckoutSuggestion(rem) {
+      if (rem < 2 || rem > 170 || BOGEY_SCORES.has(rem)) return null;
+      if (CHECKOUTS[rem]) return CHECKOUTS[rem];
+      if (rem <= 40 && rem % 2 === 0) return `D${rem / 2}`;
+      if (rem > 40 && rem <= 60) {
+        const d = rem - 40;
+        if (d <= 20) return `${d} • D20`;
+      }
+      if (rem > 60 && rem < 100) {
+        const t = rem - 40;
+        if (t <= 60 && t % 3 === 0) return `T${t / 3} • D20`;
+      }
+      return 'Utgång möjlig';
+    }
+
     let pendingCheckout = null;
 
     let state = {
@@ -793,15 +885,15 @@
       document.getElementById('setupScreen').style.display = 'flex';
     }
 
-    function canSwapStarter() {
+    function canPickStarter() {
       return state.rounds[0].length === 0 && state.rounds[1].length === 0;
     }
 
-    function swapStarter() {
-      if (!canSwapStarter()) return;
-      const next = state.currentPlayer === 0 ? 1 : 0;
-      state.currentPlayer = next;
-      state.legStarter = next;
+    function selectStarter(playerIndex) {
+      if (!canPickStarter()) return;
+      if (state.currentPlayer === playerIndex && state.legStarter === playerIndex) return;
+      state.currentPlayer = playerIndex;
+      state.legStarter = playerIndex;
       state.currentInput = '';
       render();
     }
@@ -1003,12 +1095,16 @@
     }
 
     function render() {
+      const allowPick = canPickStarter();
+
       const p1El = document.getElementById('headerP1');
       const p2El = document.getElementById('headerP2');
       p1El.textContent = (state.legStarter === 0 ? '* ' : '') + state.names[0];
       p2El.textContent = (state.legStarter === 1 ? '* ' : '') + state.names[1];
       p1El.classList.toggle('starter-badge', state.legStarter === 0);
       p2El.classList.toggle('starter-badge', state.legStarter === 1);
+      p1El.classList.toggle('can-pick-starter', allowPick && state.legStarter !== 0);
+      p2El.classList.toggle('can-pick-starter', allowPick && state.legStarter !== 1);
 
       document.getElementById('headerLegs').textContent = `${state.legs[0]} - ${state.legs[1]}`;
 
@@ -1020,9 +1116,21 @@
       bigP2.textContent = rem1;
       bigP1.classList.toggle('active', state.currentPlayer === 0);
       bigP2.classList.toggle('active', state.currentPlayer === 1);
+      bigP1.classList.toggle('can-pick-starter', allowPick && state.currentPlayer !== 0);
+      bigP2.classList.toggle('can-pick-starter', allowPick && state.currentPlayer !== 1);
+
+      const hintEl = document.getElementById('checkoutHint');
+      const activeRem = state.currentPlayer === 0 ? rem0 : rem1;
+      const checkout = getCheckoutSuggestion(activeRem);
+      if (checkout) {
+        hintEl.innerHTML = `Utgång (${state.names[state.currentPlayer]}): <strong>${checkout}</strong>`;
+      } else if (allowPick) {
+        hintEl.textContent = 'Tryck på en spelare för att välja vem som börjar';
+      } else {
+        hintEl.textContent = `Aktiv tur: ${state.names[state.currentPlayer]}`;
+      }
 
       const scroll = document.getElementById('scoresScroll');
-      const allowSwap = canSwapStarter();
 
       let html = `
         <div class="score-row">
@@ -1058,15 +1166,18 @@
         const d0 = has0 ? s0 : (isActive0 ? state.currentInput : '');
         const d1 = has1 ? s1 : (isActive1 ? state.currentInput : '');
 
-        const swapAttr0 = isActive0 && allowSwap ? 'onclick="swapStarter()" title="Tryck för att byta startspelare"' : '';
-        const swapAttr1 = isActive1 && allowSwap ? 'onclick="swapStarter()" title="Tryck för att byta startspelare"' : '';
+        const pick0 = allowPick && i === 0 && state.currentPlayer !== 0;
+        const pick1 = allowPick && i === 0 && state.currentPlayer !== 1;
+
+        const attr0 = pick0 ? 'onclick="selectStarter(0)" title="Tryck för att välja startspelare"' : '';
+        const attr1 = pick1 ? 'onclick="selectStarter(1)" title="Tryck för att välja startspelare"' : '';
 
         html += `
           <div class="score-row">
-            <div class="cell-scored ${isActive0 ? 'active-input' : ''} ${isActive0 && allowSwap ? 'can-swap-starter' : ''}" ${swapAttr0}>${d0}</div>
+            <div class="cell-scored ${isActive0 ? 'active-input' : ''} ${pick0 ? 'can-pick-starter' : ''}" ${attr0}>${d0}</div>
             <div class="cell-togo">${has0 ? running0 : ''}</div>
             <div class="cell-darts">${(i + 1) * 3}</div>
-            <div class="cell-scored ${isActive1 ? 'active-input' : ''} ${isActive1 && allowSwap ? 'can-swap-starter' : ''}" ${swapAttr1}>${d1}</div>
+            <div class="cell-scored ${isActive1 ? 'active-input' : ''} ${pick1 ? 'can-pick-starter' : ''}" ${attr1}>${d1}</div>
             <div class="cell-togo">${has1 ? running1 : ''}</div>
           </div>
         `;
