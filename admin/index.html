@@ -126,14 +126,21 @@
           <div class="text-xs font-bold uppercase tracking-wider text-emerald-400">Godkända medlemmar</div>
           <div id="approvedCount" class="text-3xl font-black text-white mt-1">0</div>
         </div>
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between gap-3">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between gap-2">
           <div class="text-xs font-bold uppercase tracking-wider text-sky-400">Kalkylark / Excel</div>
           <button
             type="button"
-            onclick="exportMembersCsv()"
-            class="w-full py-2.5 px-4 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-sm transition"
+            onclick="exportMembersCsv(',')"
+            class="w-full py-2 px-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs transition"
           >
-            Exportera medlemsregister (.csv)
+            Exportera för Google Kalkylark (.csv)
+          </button>
+          <button
+            type="button"
+            onclick="copyForGoogleSheets()"
+            class="w-full py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-sky-400/40 text-sky-300 font-bold text-xs transition"
+          >
+            Kopiera tabell (klistra in i Kalkylark)
           </button>
         </div>
       </div>
@@ -602,7 +609,7 @@
       await loadMembers();
     }
 
-    function exportMembersCsv() {
+    function getApprovedExportRows() {
       const approved = allMembers.filter(m => m.status === 'approved');
       const headers = ['Förnamn', 'Efternamn', 'Telefon', 'E-post', 'Avgift (kr)', 'Status', 'Källa', 'Datum'];
 
@@ -621,8 +628,13 @@
         ];
       });
 
+      return { headers, rows };
+    }
+
+    function exportMembersCsv(delimiter = ',') {
+      const { headers, rows } = getApprovedExportRows();
       const csvCell = (v) => `"${String(v).replace(/"/g, '""')}"`;
-      const csvContent = '\uFEFF' + [headers, ...rows].map(r => r.map(csvCell).join(';')).join('\r\n');
+      const csvContent = '\uFEFF' + [headers, ...rows].map(r => r.map(csvCell).join(delimiter)).join('\r\n');
 
       const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
@@ -633,6 +645,20 @@
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
+    }
+
+    async function copyForGoogleSheets() {
+      const { headers, rows } = getApprovedExportRows();
+      const tsv = [headers, ...rows]
+        .map(r => r.map(v => String(v).replace(/\t|\r|\n/g, ' ')).join('\t'))
+        .join('\n');
+
+      try {
+        await navigator.clipboard.writeText(tsv);
+        showFeedback('Kopierat! Öppna ett tomt Google Kalkylark och tryck Ctrl + V.');
+      } catch (err) {
+        showFeedback('Kunde inte kopiera automatiskt. Använd CSV-exporten i stället.', true);
+      }
     }
 
     checkSession();
