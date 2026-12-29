@@ -347,6 +347,20 @@
       font-weight: 800;
     }
 
+    .cell-togo.remaining-entry-target {
+      cursor: pointer;
+      background: rgba(56, 189, 248, 0.16);
+      color: #e0f2fe;
+      box-shadow: inset 0 0 0 1.5px rgba(56, 189, 248, 0.65);
+    }
+
+    .cell-togo.remaining-entry-ready {
+      cursor: pointer;
+      background: rgba(56, 189, 248, 0.28);
+      color: #ffffff;
+      box-shadow: inset 0 0 0 2px var(--sky);
+    }
+
     .cell-darts {
       background: var(--bg-elevated);
       color: #bae6fd;
@@ -750,7 +764,6 @@
     const BOGEY_SCORES = new Set([163, 166, 169, 172, 173, 175, 176, 178, 179]);
     const MAX_ROUNDS_39 = 13;
 
-    // Vanliga 3-pilars utgångsförslag (double-out)
     const CHECKOUTS = {
       170: 'T20 • T20 • Bull',
       167: 'T20 • T19 • Bull',
@@ -934,6 +947,31 @@
       if (pendingCheckout || state.currentInput === '') return;
 
       const score = parseInt(state.currentInput, 10);
+      applyScoredPoints(score);
+    }
+
+    function submitRemainingFromCell(playerIndex) {
+      if (pendingCheckout || playerIndex !== state.currentPlayer) return;
+      if (state.currentInput === '') {
+        showError('Skriv vad som är kvar först, tryck sedan på Kvar.');
+        return;
+      }
+
+      const remainingInput = parseInt(state.currentInput, 10);
+      const rem = getRemaining(playerIndex);
+
+      if (isNaN(remainingInput) || remainingInput < 0 || remainingInput > rem) {
+        showError(`Ogiltig rest (${remainingInput}). Måste vara 0–${rem}.`);
+        state.currentInput = '';
+        render();
+        return;
+      }
+
+      const score = rem - remainingInput;
+      applyScoredPoints(score);
+    }
+
+    function applyScoredPoints(score) {
       const p = state.currentPlayer;
       const rem = getRemaining(p);
 
@@ -1122,7 +1160,12 @@
       const hintEl = document.getElementById('checkoutHint');
       const activeRem = state.currentPlayer === 0 ? rem0 : rem1;
       const checkout = getCheckoutSuggestion(activeRem);
-      if (checkout) {
+      if (state.currentInput !== '') {
+        const previewScore = activeRem - parseInt(state.currentInput, 10);
+        hintEl.innerHTML = previewScore >= 0 && previewScore <= 180
+          ? `Tryck <strong>Kvar</strong> för rest ${state.currentInput} (= <strong>${previewScore}</strong> kastat)`
+          : 'Tryck <strong>Enter</strong> för poäng eller <strong>Kvar</strong> för återstående';
+      } else if (checkout) {
         hintEl.innerHTML = `Utgång (${state.names[state.currentPlayer]}): <strong>${checkout}</strong>`;
       } else if (allowPick) {
         hintEl.textContent = 'Tryck på en spelare för att välja vem som börjar';
@@ -1172,13 +1215,26 @@
         const attr0 = pick0 ? 'onclick="selectStarter(0)" title="Tryck för att välja startspelare"' : '';
         const attr1 = pick1 ? 'onclick="selectStarter(1)" title="Tryck för att välja startspelare"' : '';
 
+        const remClass0 = isActive0
+          ? (state.currentInput !== '' ? 'remaining-entry-ready' : 'remaining-entry-target')
+          : '';
+        const remClass1 = isActive1
+          ? (state.currentInput !== '' ? 'remaining-entry-ready' : 'remaining-entry-target')
+          : '';
+
+        const remAttr0 = isActive0 ? 'onclick="submitRemainingFromCell(0)" title="Tryck för att registrera återstående poäng"' : '';
+        const remAttr1 = isActive1 ? 'onclick="submitRemainingFromCell(1)" title="Tryck för att registrera återstående poäng"' : '';
+
+        const remText0 = has0 ? running0 : (isActive0 ? '↩' : '');
+        const remText1 = has1 ? running1 : (isActive1 ? '↩' : '');
+
         html += `
           <div class="score-row">
             <div class="cell-scored ${isActive0 ? 'active-input' : ''} ${pick0 ? 'can-pick-starter' : ''}" ${attr0}>${d0}</div>
-            <div class="cell-togo">${has0 ? running0 : ''}</div>
+            <div class="cell-togo ${remClass0}" ${remAttr0}>${remText0}</div>
             <div class="cell-darts">${(i + 1) * 3}</div>
             <div class="cell-scored ${isActive1 ? 'active-input' : ''} ${pick1 ? 'can-pick-starter' : ''}" ${attr1}>${d1}</div>
-            <div class="cell-togo">${has1 ? running1 : ''}</div>
+            <div class="cell-togo ${remClass1}" ${remAttr1}>${remText1}</div>
           </div>
         `;
       }
