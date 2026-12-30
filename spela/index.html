@@ -36,13 +36,13 @@
       padding: 0;
       width: 100%;
       height: 100%;
-      height: 100dvh;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background:
         radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.22), transparent 55%),
         var(--bg-outer);
       color: var(--text-main);
       overflow: hidden;
+      overscroll-behavior: none;
     }
 
     .watermark-layer {
@@ -59,18 +59,16 @@
     }
 
     .app-container {
+      position: fixed;
+      inset: 0;
       width: 100%;
       max-width: 490px;
-      height: 100vh;
-      height: 100dvh;
-      max-height: 100dvh;
       margin: 0 auto;
       background: var(--bg-shell);
       border-left: 1px solid var(--border-subtle);
       border-right: 1px solid var(--border-subtle);
       display: flex;
       flex-direction: column;
-      position: relative;
       z-index: 1;
       overflow: hidden;
       box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
@@ -312,12 +310,13 @@
     .score-row {
       display: grid;
       grid-template-columns: 1fr 1.15fr 0.72fr 1fr 1.15fr;
-      min-height: 48px;
+      height: clamp(36px, 5.4vh, 48px);
+      min-height: 36px;
       flex-shrink: 0;
       border-bottom: 1px solid rgba(226, 232, 240, 0.14);
       text-align: center;
       align-items: center;
-      font-size: 22px;
+      font-size: clamp(17px, 2.6vh, 22px);
       font-weight: 700;
     }
 
@@ -362,7 +361,7 @@
     .cell-togo {
       background: var(--bg-table-alt);
       color: #ffffff;
-      font-size: 24px;
+      font-size: clamp(18px, 2.8vh, 24px);
       font-weight: 800;
     }
 
@@ -398,10 +397,10 @@
     }
 
     .big-score-box {
-      font-size: 56px;
+      font-size: clamp(38px, 6.2vh, 56px);
       font-weight: 900;
       text-align: center;
-      padding: 8px 6px;
+      padding: clamp(5px, 1vh, 8px) 6px;
       line-height: 1;
       border-radius: 14px;
       color: var(--silver);
@@ -494,9 +493,9 @@
       border: 1px solid var(--border-subtle);
       border-radius: 13px;
       color: #ffffff;
-      font-size: 27px;
+      font-size: clamp(22px, 3.2vh, 27px);
       font-weight: 700;
-      height: 54px;
+      height: clamp(44px, 6.5vh, 54px);
       cursor: pointer;
       display: flex;
       align-items: center;
@@ -1083,7 +1082,6 @@
       render();
     }
 
-    // Punkt 6: Sudda rensar ENDAST pågående inmatning (rör inte tidigare kast)
     function pressBackspace() {
       if (pendingCheckout || editingCell) return;
       if (state.currentInput.length > 0) {
