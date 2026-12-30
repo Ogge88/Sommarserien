@@ -70,7 +70,8 @@
   <!-- TOPPMENY (NAVBAR) -->
   <header class="bg-slate-900/90 backdrop-blur border-b border-slate-800 sticky top-0 z-50 relative">
     <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
-      <button onclick="showView('home')" class="flex items-center gap-3 text-left group">
+      <!-- Punkt 3: Logotypen backar till torslandadartklubb.se -->
+      <a href="https://torslandadartklubb.se/" class="flex items-center gap-3 text-left group" title="Till startsidan torslandadartklubb.se">
         <div id="brand-header-badge" class="h-11 w-14 flex items-center justify-center shrink-0 group-hover:scale-105 transition">
           <img id="brand-logo-img" src="" alt="Klubblogotyp" class="hidden max-h-11 w-auto object-contain logo-silver">
           <span id="brand-logo-fallback" class="text-xl">🎯</span>
@@ -79,7 +80,7 @@
           <h1 class="font-bold text-lg tracking-tight text-white leading-none">Torslandaserien</h1>
           <span class="text-xs text-emerald-400 font-medium tracking-wider uppercase">Torslanda Dartklubb</span>
         </div>
-      </button>
+      </a>
 
       <nav class="flex items-center gap-2 sm:gap-3">
         <button onclick="showView('home')" class="hidden md:inline-block text-sm text-slate-300 hover:text-white px-3 py-2 transition">
@@ -210,7 +211,7 @@
           <div class="lg:col-span-7 bg-slate-900/95 border border-slate-800 rounded-2xl p-5 md:p-6">
             <div class="flex items-center justify-between mb-4">
               <h3 class="text-lg font-bold text-white" id="active-div-matches-title">Matcher</h3>
-              <span class="text-xs text-slate-400">Resultat &amp; prestationer</span>
+              <span class="text-xs text-slate-400">Resultat &amp; prestationer (Realtid)</span>
             </div>
             <div id="active-matches-list" class="space-y-3"></div>
           </div>
@@ -248,7 +249,7 @@
         <div class="flex flex-wrap items-center gap-2 sm:gap-3">
           <button type="button" onclick="exportStandingsImage()"
             class="text-xs sm:text-sm bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-4 py-2 rounded-lg transition">
-            🖼️ Spara SoMe-bild (PNG)
+            🖼️ Spara SoMo-bild (PNG)
           </button>
           <button type="button" onclick="exportStandingsCsv()"
             class="text-xs sm:text-sm bg-emerald-700 hover:bg-emerald-600 text-white font-semibold px-4 py-2 rounded-lg transition">
@@ -641,6 +642,7 @@
     let currentActiveDivIndex = 0;
     let currentAwardsDivFilter = 'all';
     const openPerfPanels = new Set();
+    let activeRoundChannel = null;
 
     function applyBrandLogo() {
       const img = document.getElementById('brand-logo-img');
@@ -723,17 +725,17 @@
       const topRows = rows.slice(0, 10);
       const canvas = document.createElement('canvas');
       canvas.width = 1080;
-      canvas.height = 1350;
+      canvas.height = 1300;
       const ctx = canvas.getContext('2d');
 
-      const grad = ctx.createLinearGradient(0, 0, 1080, 1350);
+      const grad = ctx.createLinearGradient(0, 0, 1080, 1300);
       grad.addColorStop(0, BRAND.bgTop);
       grad.addColorStop(0.42, BRAND.bgAccent);
       grad.addColorStop(1, '#090d16');
       ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, 1080, 1350);
+      ctx.fillRect(0, 0, 1080, 1300);
 
-      roundRectPath(ctx, 40, 40, 1000, 1270, 32);
+      roundRectPath(ctx, 40, 40, 1000, 1220, 32);
       ctx.strokeStyle = 'rgba(14, 165, 233, 0.35)';
       ctx.lineWidth = 3;
       ctx.stroke();
@@ -882,11 +884,7 @@
         ctx.fillText(fitText(ctx, tile.value, 384), tx + 16, ty + 43);
       });
 
-      ctx.fillStyle = '#94a3b8';
-      ctx.font = '500 20px sans-serif';
-      ctx.fillText('torslandaserien.vercel.app', 84, 1272);
-      ctx.textAlign = 'right';
-      ctx.fillText(rows.length > 10 ? `Visar topp 10 av ${rows.length} spelare` : `${rows.length} spelare`, 996, 1272);
+      // Punkt 1: Sidfoten (torslandaserien.vercel.app) är borttagen
 
       const stamp = new Date().toISOString().slice(0, 10);
       const a = document.createElement('a');
@@ -984,6 +982,30 @@
       }
 
       updateActiveRoundVisibility();
+    }
+
+    // Punkt 4: Realtidsuppdatering via Supabase Realtime
+    function subscribeToActiveRound() {
+      if (!supabaseClient || activeRoundChannel) return;
+
+      activeRoundChannel = supabaseClient
+        .channel('active_round_live')
+        .on(
+          'postgres_changes',
+          { event: '*', schema: 'public', table: 'active_round' },
+          (payload) => {
+            if (payload.eventType === 'DELETE') {
+              state.activeRound = null;
+            } else if (payload.new && payload.new.id === 'current') {
+              state.activeRound = payload.new.data || null;
+            }
+            updateActiveRoundVisibility();
+            if (!document.getElementById('view-active-round').classList.contains('hidden')) {
+              renderActiveRoundView();
+            }
+          }
+        )
+        .subscribe();
     }
 
     // ---- NAVIGATION ----
@@ -2092,6 +2114,7 @@
 
     applyBrandLogo();
     syncFromSupabase();
+    subscribeToActiveRound();
   </script>
 
 </body>
