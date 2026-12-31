@@ -639,6 +639,11 @@
       color: #0b1930;
     }
 
+    .modal-btn.danger {
+      background: var(--danger);
+      color: #ffffff;
+    }
+
     .modal-btn.secondary {
       background: var(--bg-elevated);
       border-color: var(--border-subtle);
@@ -754,7 +759,7 @@
         <button onclick="openNewMatch()">Ny match</button>
         <button onclick="undoLastThrow()">Ångra</button>
         <button onclick="openStatsModal()">Stats</button>
-        <button onclick="window.location.href='https://torslandadartklubb.se/'">Start</button>
+        <button onclick="openLeaveHomeModal()">Avsluta</button>
       </div>
 
       <div class="numpad">
@@ -770,6 +775,26 @@
         <button onclick="pressBackspace()">⌫</button>
         <button onclick="pressKey('0')">0</button>
         <button class="btn-enter" onclick="submitScore()">Enter</button>
+      </div>
+    </div>
+
+    <!-- MODAL: BEKRÄFTA NY MATCH -->
+    <div id="confirmNewMatchModal" class="modal-overlay">
+      <div class="modal-card">
+        <h2>Starta ny match?</h2>
+        <p>Pågående match och alla poäng i detta leg rensas. Vill du gå till inställningarna för en ny match?</p>
+        <button class="modal-btn danger" onclick="confirmNewMatch()">Ja, avbryt och gör ny match</button>
+        <button class="modal-btn secondary" onclick="closeModal('confirmNewMatchModal')">Nej, fortsätt matchen</button>
+      </div>
+    </div>
+
+    <!-- MODAL: BEKRÄFTA AVSLUTA / LÄMNA TILL START -->
+    <div id="confirmLeaveModal" class="modal-overlay">
+      <div class="modal-card">
+        <h2>Avsluta matchen?</h2>
+        <p>Du lämnar räkneverket och går till Torslanda Dartklubbs startsida. Pågående match sparas inte.</p>
+        <button class="modal-btn danger" onclick="confirmLeaveHome()">Ja, lämna till startsidan</button>
+        <button class="modal-btn secondary" onclick="closeModal('confirmLeaveModal')">Nej, stanna i matchen</button>
       </div>
     </div>
 
@@ -848,7 +873,7 @@
         <h2 id="winnerTitle">Match klar!</h2>
         <p id="winnerSubtitle"></p>
         <button class="modal-btn amber" onclick="rematch()">Spela igen</button>
-        <button class="modal-btn secondary" onclick="openNewMatch()">Ny match / Inställningar</button>
+        <button class="modal-btn secondary" onclick="confirmNewMatch()">Ny match / Inställningar</button>
       </div>
     </div>
 
@@ -1023,12 +1048,44 @@
       startMatch();
     }
 
+    function hasMatchProgress() {
+      return (
+        state.legs[0] > 0 ||
+        state.legs[1] > 0 ||
+        state.rounds[0].length > 0 ||
+        state.rounds[1].length > 0 ||
+        state.currentInput !== ''
+      );
+    }
+
     function openNewMatch() {
+      if (pendingCheckout || editingCell) return;
+      if (!hasMatchProgress()) {
+        confirmNewMatch();
+        return;
+      }
+      document.getElementById('confirmNewMatchModal').style.display = 'flex';
+    }
+
+    function confirmNewMatch() {
       pendingCheckout = null;
       editingCell = null;
       closeAllModals();
       document.getElementById('matchScreen').style.display = 'none';
       document.getElementById('setupScreen').style.display = 'flex';
+    }
+
+    function openLeaveHomeModal() {
+      if (pendingCheckout || editingCell) return;
+      if (!hasMatchProgress()) {
+        confirmLeaveHome();
+        return;
+      }
+      document.getElementById('confirmLeaveModal').style.display = 'flex';
+    }
+
+    function confirmLeaveHome() {
+      window.location.href = 'https://torslandadartklubb.se/';
     }
 
     function canPickStarter() {
