@@ -1,1 +1,1041 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Träna - Torslanda Dartklubb</title>
+  <style>
+    :root {
+      --bg-outer: #0b1930;
+      --bg-shell: #102442;
+      --bg-surface: #17325a;
+      --bg-elevated: #214375;
+      --bg-table: #13294a;
+      --bg-table-alt: #1a355e;
+      --border-subtle: rgba(186, 214, 245, 0.24);
+      --border-strong: rgba(125, 211, 252, 0.55);
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
+      --sky: #38bdf8;
+      --sky-soft: rgba(56, 189, 248, 0.2);
+      --silver: #e2e8f0;
+      --amber: #f59e0b;
+      --amber-bright: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.25);
+      --ok: #22c55e;
+      --danger: #ef4444;
+    }
 
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.22), transparent 55%),
+        var(--bg-outer);
+      color: var(--text-main);
+      overflow: hidden;
+      overscroll-behavior: none;
+    }
+
+    .watermark-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.06;
+      background-image: url('../TDKflygtorn%20%281%29.svg');
+      background-repeat: no-repeat;
+      background-position: center 45%;
+      background-size: min(75vw, 640px);
+      filter: brightness(0) saturate(100%) invert(78%) sepia(24%) saturate(1350%) hue-rotate(168deg) brightness(103%) contrast(96%);
+    }
+
+    .app-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      max-width: 490px;
+      margin: 0 auto;
+      background: var(--bg-shell);
+      border-left: 1px solid var(--border-subtle);
+      border-right: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      z-index: 1;
+      overflow: hidden;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
+    }
+
+    /* === MENY / START === */
+    .menu-screen {
+      flex: 1;
+      min-height: 0;
+      padding: 20px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
+      background: linear-gradient(180deg, #163058 0%, #102442 100%);
+    }
+
+    .brand-header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 2px;
+    }
+
+    .brand-logo {
+      height: 48px;
+      width: auto;
+      object-fit: contain;
+      filter: brightness(0) saturate(100%) invert(90%) sepia(8%) saturate(220%) hue-rotate(175deg) brightness(103%) contrast(95%) drop-shadow(0 2px 6px rgba(0, 0, 0, 0.45));
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--sky);
+    }
+
+    .menu-screen h1 {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .mode-card {
+      background: rgba(23, 50, 90, 0.9);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 14px 12px;
+      text-align: left;
+      color: #ffffff;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      transition: transform 0.1s, border-color 0.15s;
+    }
+
+    .mode-card:hover {
+      border-color: var(--border-strong);
+    }
+
+    .mode-card:active {
+      transform: scale(0.98);
+    }
+
+    .mode-card strong {
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--amber-bright);
+    }
+
+    .mode-card span {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    .mode-card .pb {
+      margin-top: auto;
+      padding-top: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #bae6fd;
+    }
+
+    .records-card {
+      background: rgba(19, 41, 74, 0.9);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .records-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--silver);
+    }
+
+    .btn-mini {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 140px;
+      overflow-y: auto;
+    }
+
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      background: var(--bg-surface);
+      padding: 7px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(186, 214, 245, 0.14);
+    }
+
+    .history-item small {
+      color: var(--text-muted);
+      font-size: 11px;
+    }
+
+    .back-link {
+      text-align: center;
+      color: var(--silver);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 6px;
+    }
+
+    /* === TRÄNINGSSKÄRM === */
+    .train-screen {
+      display: none;
+      flex-direction: column;
+      height: 100%;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .top-bar {
+      background: linear-gradient(180deg, #1d3c6b 0%, #132849 100%);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .top-title {
+      font-size: 16px;
+      font-weight: 900;
+      color: #ffffff;
+    }
+
+    .top-meta {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--amber-bright);
+    }
+
+    .hero-panel {
+      background: #122645;
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 12px 14px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .stat-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 8px 6px;
+      text-align: center;
+    }
+
+    .stat-box small {
+      display: block;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .stat-box strong {
+      display: block;
+      margin-top: 2px;
+      font-size: clamp(20px, 3.6vh, 28px);
+      font-weight: 900;
+      color: #ffffff;
+    }
+
+    .stat-box.accent strong {
+      color: var(--amber-bright);
+    }
+
+    .target-banner {
+      background: #152c4f;
+      border-bottom: 1px solid rgba(186, 214, 245, 0.16);
+      padding: 8px 12px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: #bae6fd;
+      flex-shrink: 0;
+    }
+
+    .target-banner strong {
+      color: var(--amber-bright);
+    }
+
+    .log-scroll {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      background: var(--bg-table);
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .log-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg-surface);
+      border: 1px solid rgba(186, 214, 245, 0.14);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .log-row .ok { color: #86efac; }
+    .log-row .miss { color: #fca5a5; }
+
+    .error-banner {
+      background: rgba(239, 68, 68, 0.28);
+      border-top: 1px solid rgba(248, 113, 113, 0.65);
+      color: #fee2e2;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 6px 10px;
+      display: none;
+      flex-shrink: 0;
+    }
+
+    .action-bar {
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border-subtle);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      padding: 7px 8px;
+      flex-shrink: 0;
+    }
+
+    .action-bar button {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 8px 4px;
+      cursor: pointer;
+    }
+
+    .controls-area {
+      background: #102340;
+      border-top: 1px solid var(--border-subtle);
+      padding: 8px 8px 10px 8px;
+      flex-shrink: 0;
+    }
+
+    .numpad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+
+    .numpad button, .hit-grid button {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 13px;
+      color: #ffffff;
+      font-size: clamp(20px, 3vh, 25px);
+      font-weight: 800;
+      height: clamp(44px, 6.2vh, 52px);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .numpad button:active, .hit-grid button:active {
+      transform: scale(0.96);
+    }
+
+    .numpad button.btn-enter {
+      background: linear-gradient(135deg, var(--amber-bright), var(--amber));
+      color: #0b1930;
+      border: none;
+      font-size: 18px;
+      font-weight: 900;
+    }
+
+    .hit-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .hit-grid button.hit {
+      background: rgba(34, 197, 94, 0.22);
+      border-color: rgba(134, 239, 172, 0.55);
+      color: #dcfce7;
+    }
+
+    .hit-grid button.miss {
+      background: rgba(239, 68, 68, 0.22);
+      border-color: rgba(252, 165, 165, 0.55);
+      color: #fee2e2;
+    }
+
+    .input-preview {
+      text-align: center;
+      font-size: 26px;
+      font-weight: 900;
+      color: var(--amber-bright);
+      padding: 2px 0 6px 0;
+      min-height: 34px;
+    }
+
+    /* === MODAL === */
+    .modal-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(11, 25, 48, 0.84);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 50;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 380px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 20px;
+      padding: 22px 18px;
+      text-align: center;
+    }
+
+    .modal-card h2 {
+      margin: 0 0 8px 0;
+      font-size: 23px;
+      font-weight: 900;
+    }
+
+    .modal-card p {
+      margin: 0 0 16px 0;
+      font-size: 14px;
+      color: var(--silver);
+      line-height: 1.45;
+    }
+
+    .modal-btn {
+      width: 100%;
+      padding: 13px;
+      margin-bottom: 10px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .modal-btn.amber {
+      background: linear-gradient(135deg, var(--amber-bright), var(--amber));
+      color: #0b1930;
+    }
+
+    .modal-btn.danger {
+      background: var(--danger);
+      color: #ffffff;
+    }
+
+    .modal-btn.secondary {
+      background: var(--bg-elevated);
+      border-color: var(--border-subtle);
+      color: #ffffff;
+    }
+  </style>
+</head>
+<body>
+  <div class="watermark-layer" aria-hidden="true"></div>
+
+  <div class="app-container">
+    <!-- MENY -->
+    <div id="menuScreen" class="menu-screen">
+      <div class="brand-header">
+        <a href="https://torslandadartklubb.se/" title="Till startsidan">
+          <img src="../TDKpilar%20%281%29.svg" alt="Torslanda Dartklubb" class="brand-logo" onerror="this.style.display='none'">
+        </a>
+        <div class="brand-sub">Torslanda Dartklubb • Lokalt läge</div>
+        <h1>Träna</h1>
+      </div>
+
+      <div class="mode-grid">
+        <button class="mode-card" onclick="startTraining('highscore')">
+          <strong>100 Darts</strong>
+          <span>33 vändor (99 pilar) – bygg snitt och högsta score.</span>
+          <div id="pbHighscore" class="pb">PB: –</div>
+        </button>
+
+        <button class="mode-card" onclick="startTraining('atc')">
+          <strong>Around the Clock</strong>
+          <span>1–20 + Bull i ordning. Räkna hur många pilar det tar.</span>
+          <div id="pbAtc" class="pb">PB: –</div>
+        </button>
+
+        <button class="mode-card" onclick="startTraining('bobs27')">
+          <strong>Bob's 27</strong>
+          <span>Starta på 27. Träffa dubblar D1–D20 + Bull.</span>
+          <div id="pbBobs27" class="pb">PB: –</div>
+        </button>
+
+        <button class="mode-card" onclick="startTraining('checkout')">
+          <strong>Utgångar</strong>
+          <span>20 slumpmässiga finishar (40–170) med förslag.</span>
+          <div id="pbCheckout" class="pb">PB: –</div>
+        </button>
+      </div>
+
+      <div class="records-card">
+        <div class="records-top">
+          <span>Senaste pass (denna enhet)</span>
+          <button class="btn-mini" onclick="clearLocalData()">Rensa</button>
+        </div>
+        <div id="historyList" class="history-list"></div>
+      </div>
+
+      <a href="https://torslandadartklubb.se/" class="back-link">← Tillbaka till startsidan</a>
+    </div>
+
+    <!-- TRÄNING -->
+    <div id="trainScreen" class="train-screen">
+      <div class="top-bar">
+        <div id="trainTitle" class="top-title">100 Darts</div>
+        <div id="trainMeta" class="top-meta">Vända 1/33</div>
+      </div>
+
+      <div class="hero-panel">
+        <div class="stat-box accent">
+          <small id="stat1Label">Poäng</small>
+          <strong id="stat1Val">0</strong>
+        </div>
+        <div class="stat-box">
+          <small id="stat2Label">Snitt (3p)</small>
+          <strong id="stat2Val">0.0</strong>
+        </div>
+        <div class="stat-box">
+          <small id="stat3Label">Pilar</small>
+          <strong id="stat3Val">0</strong>
+        </div>
+      </div>
+
+      <div id="targetBanner" class="target-banner">Mata in din 3-pilarsvända (0–180)</div>
+
+      <div id="logScroll" class="log-scroll"></div>
+
+      <div id="errorBanner" class="error-banner">Ogiltig inmatning!</div>
+
+      <div class="action-bar">
+        <button onclick="undoStep()">Ångra</button>
+        <button onclick="requestFinish()">Avsluta pass</button>
+        <button onclick="requestLeaveMenu()">Meny</button>
+      </div>
+
+      <div id="controlsArea" class="controls-area"></div>
+    </div>
+
+    <!-- MODAL: BEKRÄFTA MENY -->
+    <div id="confirmMenuModal" class="modal-overlay">
+      <div class="modal-card">
+        <h2>Lämna passet?</h2>
+        <p>Det pågående träningspasset sparas inte om du går tillbaka till menyn.</p>
+        <button class="modal-btn danger" onclick="goToMenu()">Ja, gå till menyn</button>
+        <button class="modal-btn secondary" onclick="closeModal('confirmMenuModal')">Nej, fortsätt träna</button>
+      </div>
+    </div>
+
+    <!-- MODAL: SAMMANFATTNING -->
+    <div id="summaryModal" class="modal-overlay">
+      <div class="modal-card">
+        <h2 id="summaryTitle">Pass klart!</h2>
+        <p id="summaryText"></p>
+        <button class="modal-btn amber" onclick="restartCurrentMode()">Kör igen</button>
+        <button class="modal-btn secondary" onclick="goToMenu()">Till menyn</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'tdk_train_local_v1';
+    const BOGEY_SCORES = new Set([163, 166, 169, 172, 173, 175, 176, 178, 179]);
+    const CHECKOUT_POOL = [
+      40, 41, 42, 48, 50, 52, 56, 60, 61, 64, 65, 68, 70, 72, 75, 76, 80, 81, 84, 85,
+      88, 90, 92, 95, 96, 100, 101, 104, 105, 108, 110, 112, 116, 120, 121, 124, 125,
+      128, 130, 132, 135, 136, 140, 141, 144, 145, 150, 152, 156, 160, 164, 167, 170
+    ];
+    const HINTS = {
+      170: 'T20 • T20 • Bull', 167: 'T20 • T19 • Bull', 164: 'T20 • T18 • Bull',
+      160: 'T20 • T20 • D20', 156: 'T20 • T20 • D18', 152: 'T20 • T20 • D16',
+      150: 'T20 • T18 • D18', 140: 'T20 • T20 • D10', 132: 'Bull • Bull • D16',
+      125: 'Bull • T20 • D10', 120: 'T20 • 20 • D20', 100: 'T20 • D20',
+      80: 'T20 • D10', 60: '20 • D20', 50: 'Bull', 40: 'D20'
+    };
+
+    const ATC_TARGETS = [
+      ...Array.from({ length: 20 }, (_, i) => String(i + 1)),
+      'Bull'
+    ];
+    const BOBS_TARGETS = [
+      ...Array.from({ length: 20 }, (_, i) => `D${i + 1}`),
+      'Bull'
+    ];
+
+    let localStore = loadStore();
+    let session = null;
+
+    function loadStore() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { pb: {}, history: [] };
+        const parsed = JSON.parse(raw);
+        return {
+          pb: parsed.pb || {},
+          history: Array.isArray(parsed.history) ? parsed.history : []
+        };
+      } catch {
+        return { pb: {}, history: [] };
+      }
+    }
+
+    function saveStore() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(localStore));
+      } catch {}
+    }
+
+    function clearLocalData() {
+      localStore = { pb: {}, history: [] };
+      saveStore();
+      renderMenu();
+    }
+
+    function renderMenu() {
+      const pb = localStore.pb;
+      document.getElementById('pbHighscore').textContent =
+        pb.highscore ? `PB: ${pb.highscore.avg} snitt (${pb.highscore.total}p)` : 'PB: –';
+      document.getElementById('pbAtc').textContent =
+        pb.atc ? `PB: ${pb.atc.darts} pilar` : 'PB: –';
+      document.getElementById('pbBobs27').textContent =
+        pb.bobs27 ? `PB: ${pb.bobs27.score} poäng` : 'PB: –';
+      document.getElementById('pbCheckout').textContent =
+        pb.checkout ? `PB: ${pb.checkout.hits}/20` : 'PB: –';
+
+      const list = document.getElementById('historyList');
+      if (!localStore.history.length) {
+        list.innerHTML = '<div class="history-item"><small>Inga sparade träningspass ännu.</small></div>';
+        return;
+      }
+
+      list.innerHTML = localStore.history.slice(0, 8).map(item => `
+        <div class="history-item">
+          <div>
+            <strong>${item.label}</strong>
+            <small>${item.date}</small>
+          </div>
+          <span>${item.summary}</span>
+        </div>
+      `).join('');
+    }
+
+    function startTraining(mode) {
+      if (mode === 'highscore') {
+        session = { mode, title: '100 Darts', maxRounds: 33, round: 0, total: 0, darts: 0, input: '', logs: [], history: [] };
+      } else if (mode === 'atc') {
+        session = { mode, title: 'Around the Clock', step: 0, darts: 0, logs: [], history: [] };
+      } else if (mode === 'bobs27') {
+        session = { mode, title: "Bob's 27", step: 0, score: 27, darts: 0, busted: false, logs: [], history: [] };
+      } else if (mode === 'checkout') {
+        const targets = Array.from({ length: 20 }, () => CHECKOUT_POOL[Math.floor(Math.random() * CHECKOUT_POOL.length)]);
+        session = { mode, title: 'Utgångar', targets, index: 0, hits: 0, showHint: false, logs: [], history: [] };
+      }
+
+      closeModal('summaryModal');
+      closeModal('confirmMenuModal');
+      document.getElementById('menuScreen').style.display = 'none';
+      document.getElementById('trainScreen').style.display = 'flex';
+      renderTrain();
+    }
+
+    function restartCurrentMode() {
+      if (!session) return;
+      startTraining(session.mode);
+    }
+
+    function requestLeaveMenu() {
+      if (!session || session.logs.length === 0) {
+        goToMenu();
+        return;
+      }
+      document.getElementById('confirmMenuModal').style.display = 'flex';
+    }
+
+    function goToMenu() {
+      session = null;
+      closeModal('confirmMenuModal');
+      closeModal('summaryModal');
+      document.getElementById('trainScreen').style.display = 'none';
+      document.getElementById('menuScreen').style.display = 'flex';
+      renderMenu();
+    }
+
+    function requestFinish() {
+      if (!session) return;
+      finishSession(true);
+    }
+
+    function showError(msg) {
+      const el = document.getElementById('errorBanner');
+      el.textContent = msg;
+      el.style.display = 'block';
+      setTimeout(() => { el.style.display = 'none'; }, 2000);
+    }
+
+    function snapshot() {
+      return JSON.parse(JSON.stringify(session));
+    }
+
+    function undoStep() {
+      if (!session || !session.history.length) return;
+      const prev = session.history.pop();
+      session = prev;
+      renderTrain();
+    }
+
+    /* === 100 DARTS === */
+    function pressKey(d) {
+      if (!session || session.mode !== 'highscore') return;
+      if (session.input.length >= 3) return;
+      if (session.input === '0' && d === '0') return;
+      session.input = session.input === '0' ? d : session.input + d;
+      renderTrain();
+    }
+
+    function pressBack() {
+      if (!session || session.mode !== 'highscore') return;
+      session.input = session.input.slice(0, -1);
+      renderTrain();
+    }
+
+    function submitHighscore() {
+      if (!session || session.mode !== 'highscore') return;
+      const val = session.input === '' ? 0 : parseInt(session.input, 10);
+      if (isNaN(val) || val < 0 || val > 180 || BOGEY_SCORES.has(val)) {
+        showError('Ogiltig 3-pilars poäng.');
+        session.input = '';
+        renderTrain();
+        return;
+      }
+
+      const prev = snapshot();
+      prev.history = [];
+      session.history.push(prev);
+
+      session.round += 1;
+      session.total += val;
+      session.darts += 3;
+      session.input = '';
+      session.logs.unshift({ text: `Vända ${session.round}: ${val}p`, cls: val >= 100 ? 'ok' : '' });
+
+      if (session.round >= session.maxRounds) {
+        renderTrain();
+        finishSession(false);
+        return;
+      }
+      renderTrain();
+    }
+
+    /* === AROUND THE CLOCK === */
+    function atcHit(dartsUsed) {
+      if (!session || session.mode !== 'atc') return;
+      const prev = snapshot();
+      prev.history = [];
+      session.history.push(prev);
+
+      const target = ATC_TARGETS[session.step];
+      session.darts += dartsUsed;
+      session.logs.unshift({ text: `${target}: träff på ${dartsUsed} pil${dartsUsed > 1 ? 'ar' : ''}`, cls: 'ok' });
+      session.step += 1;
+
+      if (session.step >= ATC_TARGETS.length) {
+        renderTrain();
+        finishSession(false);
+        return;
+      }
+      renderTrain();
+    }
+
+    function atcMiss() {
+      if (!session || session.mode !== 'atc') return;
+      const prev = snapshot();
+      prev.history = [];
+      session.history.push(prev);
+
+      const target = ATC_TARGETS[session.step];
+      session.darts += 3;
+      session.logs.unshift({ text: `${target}: miss (3 pilar)`, cls: 'miss' });
+      renderTrain();
+    }
+
+    /* === BOB'S 27 === */
+    function bobsHit(hits) {
+      if (!session || session.mode !== 'bobs27' || session.busted) return;
+      const prev = snapshot();
+      prev.history = [];
+      session.history.push(prev);
+
+      const target = BOBS_TARGETS[session.step];
+      const value = session.step === 20 ? 50 : (session.step + 1) * 2;
+      const delta = hits === 0 ? -value : hits * value;
+      session.score += delta;
+      session.darts += 3;
+      session.logs.unshift({
+        text: `${target}: ${hits} träff (${delta >= 0 ? '+' : ''}${delta} → ${session.score})`,
+        cls: hits > 0 ? 'ok' : 'miss'
+      });
+
+      if (session.score < 0) {
+        session.busted = true;
+        renderTrain();
+        finishSession(false);
+        return;
+      }
+
+      session.step += 1;
+      if (session.step >= BOBS_TARGETS.length) {
+        renderTrain();
+        finishSession(false);
+        return;
+      }
+      renderTrain();
+    }
+
+    /* === UTGÅNGAR === */
+    function toggleHint() {
+      if (!session || session.mode !== 'checkout') return;
+      session.showHint = !session.showHint;
+      renderTrain();
+    }
+
+    function checkoutResult(success) {
+      if (!session || session.mode !== 'checkout') return;
+      const prev = snapshot();
+      prev.history = [];
+      session.history.push(prev);
+
+      const target = session.targets[session.index];
+      if (success) session.hits += 1;
+      session.logs.unshift({
+        text: `${target}: ${success ? 'Lyckad' : 'Miss'}`,
+        cls: success ? 'ok' : 'miss'
+      });
+      session.index += 1;
+      session.showHint = false;
+
+      if (session.index >= session.targets.length) {
+        renderTrain();
+        finishSession(false);
+        return;
+      }
+      renderTrain();
+    }
+
+    function finishSession(early) {
+      if (!session) return;
+      const date = new Date().toLocaleDateString('sv-SE', { month: 'short', day: 'numeric' });
+      let summary = '';
+      let title = early ? 'Pass avbrutet' : 'Pass klart!';
+
+      if (session.mode === 'highscore') {
+        const avg = session.darts ? ((session.total / session.darts) * 3).toFixed(1) : '0.0';
+        summary = `${avg} snitt (${session.total}p)`;
+        const prevPb = localStore.pb.highscore;
+        if (!prevPb || parseFloat(avg) > parseFloat(prevPb.avg)) {
+          localStore.pb.highscore = { avg, total: session.total };
+        }
+      } else if (session.mode === 'atc') {
+        summary = `${session.darts} pilar`;
+        const prevPb = localStore.pb.atc;
+        if (!early && (!prevPb || session.darts < prevPb.darts)) {
+          localStore.pb.atc = { darts: session.darts };
+        }
+      } else if (session.mode === 'bobs27') {
+        summary = session.busted ? 'Ute (0)' : `${session.score} poäng`;
+        const prevPb = localStore.pb.bobs27;
+        if (!session.busted && (!prevPb || session.score > prevPb.score)) {
+          localStore.pb.bobs27 = { score: session.score };
+        }
+      } else if (session.mode === 'checkout') {
+        summary = `${session.hits}/${session.index || 1} träff`;
+        const prevPb = localStore.pb.checkout;
+        if (!prevPb || session.hits > prevPb.hits) {
+          localStore.pb.checkout = { hits: session.hits };
+        }
+      }
+
+      if (session.logs.length > 0) {
+        localStore.history.unshift({ label: session.title, date, summary });
+        localStore.history = localStore.history.slice(0, 25);
+        saveStore();
+      }
+
+      document.getElementById('summaryTitle').textContent = title;
+      document.getElementById('summaryText').textContent = `${session.title}: ${summary}`;
+      document.getElementById('summaryModal').style.display = 'flex';
+    }
+
+    function renderTrain() {
+      const controls = document.getElementById('controlsArea');
+      const banner = document.getElementById('targetBanner');
+      document.getElementById('trainTitle').textContent = session.title;
+
+      if (session.mode === 'highscore') {
+        const avg = session.darts ? ((session.total / session.darts) * 3).toFixed(1) : '0.0';
+        document.getElementById('trainMeta').textContent = `Vända ${Math.min(session.round + 1, session.maxRounds)}/${session.maxRounds}`;
+        document.getElementById('stat1Label').textContent = 'Poäng';
+        document.getElementById('stat1Val').textContent = session.total;
+        document.getElementById('stat2Label').textContent = 'Snitt (3p)';
+        document.getElementById('stat2Val').textContent = avg;
+        document.getElementById('stat3Label').textContent = 'Pilar';
+        document.getElementById('stat3Val').textContent = session.darts;
+        banner.textContent = 'Mata in 3-pilars poäng (tomt = 0)';
+        controls.innerHTML = `
+          <div class="input-preview">${session.input || '0'}</div>
+          <div class="numpad">
+            <button onclick="pressKey('1')">1</button><button onclick="pressKey('2')">2</button><button onclick="pressKey('3')">3</button>
+            <button onclick="pressKey('4')">4</button><button onclick="pressKey('5')">5</button><button onclick="pressKey('6')">6</button>
+            <button onclick="pressKey('7')">7</button><button onclick="pressKey('8')">8</button><button onclick="pressKey('9')">9</button>
+            <button onclick="pressBack()">⌫</button><button onclick="pressKey('0')">0</button>
+            <button class="btn-enter" onclick="submitHighscore()">Enter</button>
+          </div>
+        `;
+      } else if (session.mode === 'atc') {
+        const target = ATC_TARGETS[Math.min(session.step, ATC_TARGETS.length - 1)];
+        document.getElementById('trainMeta').textContent = `Mål: ${target}`;
+        document.getElementById('stat1Label').textContent = 'Mål';
+        document.getElementById('stat1Val').textContent = target;
+        document.getElementById('stat2Label').textContent = 'Klara';
+        document.getElementById('stat2Val').textContent = `${session.step}/${ATC_TARGETS.length}`;
+        document.getElementById('stat3Label').textContent = 'Pilar';
+        document.getElementById('stat3Val').textContent = session.darts;
+        banner.innerHTML = `Träffa <strong>${target}</strong> – hur många pilar behövdes?`;
+        controls.innerHTML = `
+          <div class="hit-grid">
+            <button class="hit" onclick="atcHit(1)">Träff (1 pil)</button>
+            <button class="hit" onclick="atcHit(2)">Träff (2 pilar)</button>
+            <button class="hit" onclick="atcHit(3)">Träff (3 pilar)</button>
+            <button class="miss" onclick="atcMiss()">Miss (3 pilar)</button>
+          </div>
+        `;
+      } else if (session.mode === 'bobs27') {
+        const target = BOBS_TARGETS[Math.min(session.step, BOBS_TARGETS.length - 1)];
+        document.getElementById('trainMeta').textContent = `${target}`;
+        document.getElementById('stat1Label').textContent = 'Poäng';
+        document.getElementById('stat1Val').textContent = session.score;
+        document.getElementById('stat2Label').textContent = 'Mål';
+        document.getElementById('stat2Val').textContent = target;
+        document.getElementById('stat3Label').textContent = 'Pilar';
+        document.getElementById('stat3Val').textContent = session.darts;
+        banner.innerHTML = `Kasta 3 pilar mot <strong>${target}</strong>`;
+        controls.innerHTML = `
+          <div class="hit-grid">
+            <button class="miss" onclick="bobsHit(0)">0 träff</button>
+            <button class="hit" onclick="bobsHit(1)">1 träff</button>
+            <button class="hit" onclick="bobsHit(2)">2 träff</button>
+            <button class="hit" onclick="bobsHit(3)">3 träff</button>
+          </div>
+        `;
+      } else if (session.mode === 'checkout') {
+        const target = session.targets[Math.min(session.index, session.targets.length - 1)];
+        const hint = HINTS[target] || 'Valfri dubbel';
+        document.getElementById('trainMeta').textContent = `${Math.min(session.index + 1, 20)}/20`;
+        document.getElementById('stat1Label').textContent = 'Rest';
+        document.getElementById('stat1Val').textContent = target;
+        document.getElementById('stat2Label').textContent = 'Träff';
+        document.getElementById('stat2Val').textContent = session.hits;
+        document.getElementById('stat3Label').textContent = 'Kvar';
+        document.getElementById('stat3Val').textContent = 20 - session.index;
+        banner.innerHTML = session.showHint
+          ? `Förslag på <strong>${target}</strong>: <strong>${hint}</strong>`
+          : `Gå ut på <strong>${target}</strong> (3 pilar)`;
+        controls.innerHTML = `
+          <div class="hit-grid">
+            <button class="hit" onclick="checkoutResult(true)">Lyckad utgång</button>
+            <button class="miss" onclick="checkoutResult(false)">Miss</button>
+            <button onclick="toggleHint()" style="grid-column: span 2;">${session.showHint ? 'Dölj förslag' : 'Visa utgångsförslag'}</button>
+          </div>
+        `;
+      }
+
+      document.getElementById('logScroll').innerHTML = session.logs
+        .map(l => `<div class="log-row"><span class="${l.cls}">${l.text}</span></div>`)
+        .join('');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).style.display = 'none';
+    }
+
+    renderMenu();
+  </script>
+</body>
+</html>
