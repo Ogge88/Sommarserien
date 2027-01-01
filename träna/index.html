@@ -321,119 +321,142 @@
       color: var(--amber-bright);
     }
 
-    /* === SPELA-MATCHLAYOUT (X01 MOT AI) === */
-    .match-board {
-      background: #0d1e38;
+    /* === SPELA-MATCHTAVLA (X01 MOT AI) === */
+    .spela-board {
+      background: linear-gradient(180deg, #0b1930 0%, #102442 100%);
       border-bottom: 1px solid var(--border-subtle);
-      padding: 10px 12px;
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
+      padding: 10px 12px 11px;
+      display: flex;
+      flex-direction: column;
       gap: 8px;
-      align-items: stretch;
       flex-shrink: 0;
     }
 
-    .player-panel {
-      background: linear-gradient(180deg, rgba(23, 49, 88, 0.9) 0%, rgba(16, 36, 66, 0.95) 100%);
-      border: 1px solid var(--border-subtle);
+    .spela-header-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--text-muted);
+      padding: 0 2px;
+    }
+
+    .spela-header-strip .leg-badge {
+      color: var(--sky);
+    }
+
+    .spela-cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+
+    .spela-side {
+      background: linear-gradient(180deg, #17335c 0%, #102443 100%);
+      border: 1.5px solid var(--border-subtle);
       border-radius: 16px;
       padding: 10px 12px;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
       gap: 4px;
-      position: relative;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
 
-    .player-panel.active {
+    .spela-side.active {
       border-color: var(--amber-bright);
-      box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.35), 0 8px 20px rgba(0, 0, 0, 0.25);
+      box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.35), inset 0 0 24px rgba(251, 191, 36, 0.06);
     }
 
-    .player-top {
+    .spela-side-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 6px;
     }
 
-    .player-name {
+    .spela-name {
       font-size: 12px;
       font-weight: 900;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--silver);
+      letter-spacing: 0.04em;
+      color: #ffffff;
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
     }
 
-    .turn-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 999px;
-      background: var(--amber-bright);
-      box-shadow: 0 0 8px var(--amber-bright);
-    }
-
-    .player-legs {
-      font-size: 11px;
-      font-weight: 800;
-      color: var(--amber-bright);
-      background: rgba(251, 191, 36, 0.14);
-      border: 1px solid rgba(251, 191, 36, 0.3);
-      padding: 2px 7px;
-      border-radius: 999px;
-    }
-
-    .player-score {
-      font-size: clamp(28px, 4.8vh, 38px);
+    .starter-tag {
+      font-size: 9px;
       font-weight: 900;
-      line-height: 1.05;
-      color: #ffffff;
-      letter-spacing: -0.02em;
+      text-transform: uppercase;
+      color: #091324;
+      background: var(--sky);
+      padding: 1px 5px;
+      border-radius: 6px;
     }
 
-    .player-panel.active .player-score {
-      color: var(--amber-bright);
-    }
-
-    .player-sub {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--text-muted);
+    .leg-dots {
       display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .leg-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(251, 191, 36, 0.65);
+      background: transparent;
+    }
+
+    .leg-dot.won {
+      background: var(--amber-bright);
+      border-color: var(--amber-bright);
+      box-shadow: 0 0 6px rgba(251, 191, 36, 0.65);
+    }
+
+    .spela-score-row {
+      display: flex;
+      align-items: baseline;
       justify-content: space-between;
       gap: 6px;
+      margin-top: 2px;
     }
 
-    .match-center {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      padding: 0 2px;
-    }
-
-    .match-leg-pill {
-      font-size: 10px;
+    .spela-score {
+      font-size: clamp(32px, 5.2vh, 44px);
       font-weight: 900;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--sky);
-      background: rgba(56, 189, 248, 0.12);
-      border: 1px solid rgba(56, 189, 248, 0.28);
-      border-radius: 999px;
-      padding: 4px 8px;
+      line-height: 1;
+      letter-spacing: -0.03em;
+      color: #ffffff;
+    }
+
+    .spela-side.active .spela-score {
+      color: var(--amber-bright);
+    }
+
+    .spela-last {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--silver);
+      background: rgba(9, 19, 36, 0.45);
+      border: 1px solid rgba(186, 214, 245, 0.14);
+      padding: 3px 7px;
+      border-radius: 8px;
       white-space: nowrap;
     }
 
-    .match-bo {
-      font-size: 10px;
+    .spela-meta-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
       font-weight: 700;
       color: var(--text-muted);
-      white-space: nowrap;
+      border-top: 1px solid rgba(186, 214, 245, 0.1);
+      padding-top: 4px;
+      margin-top: 2px;
     }
 
     .target-banner {
@@ -858,7 +881,7 @@
         </div>
       </div>
 
-      <div id="matchBoard" class="match-board" style="display: none;"></div>
+      <div id="spelaBoard" class="spela-board" style="display: none;"></div>
 
       <div id="targetBanner" class="target-banner">Mata in din 3-pilarsvända (0–180)</div>
 
@@ -1158,8 +1181,12 @@
           playerLegs: 0,
           aiLegs: 0,
           legNumber: 1,
+          starter: 'player',
+          activeTurn: 'player',
           playerRem: cfg.startScore,
           aiRem: cfg.startScore,
+          playerLast: '–',
+          aiLast: '–',
           playerPoints: 0,
           playerDarts: 0,
           aiPoints: 0,
@@ -1178,6 +1205,39 @@
       document.getElementById('menuScreen').style.display = 'none';
       document.getElementById('trainScreen').style.display = 'flex';
       renderTrain();
+    }
+
+    function advanceLeg() {
+      session.legNumber += 1;
+      session.starter = session.starter === 'player' ? 'ai' : 'player';
+      session.activeTurn = session.starter;
+      session.playerRem = session.startScore;
+      session.aiRem = session.startScore;
+      session.playerLast = '–';
+      session.aiLast = '–';
+      session.showHint = false;
+
+      if (session.activeTurn === 'ai') {
+        const aiScore = computeAiTurn(session.aiRem, session.aiLevel);
+        session.aiDarts += 3;
+        const aiNext = session.aiRem - aiScore;
+        if (aiNext === 0) {
+          session.aiPoints += aiScore;
+          session.aiRem = 0;
+          session.aiLast = `${aiScore} ✓`;
+          session.aiLegs += 1;
+          session.logs.unshift({ text: `Leg ${session.legNumber}: AI startade och gick ut på ${aiScore}p!`, cls: 'miss' });
+          if (session.aiLegs >= session.legsToWin) return true;
+          advanceLeg();
+        } else {
+          session.aiPoints += aiScore;
+          session.aiRem = aiNext;
+          session.aiLast = String(aiScore);
+          session.activeTurn = 'player';
+          session.logs.unshift({ text: `Leg ${session.legNumber}: AI startar med ${aiScore}p → ${session.aiRem} kvar`, cls: '' });
+        }
+      }
+      return false;
     }
 
     function restartCurrentMode() {
@@ -1343,6 +1403,7 @@
       if (nextRem === 0) {
         session.playerPoints += val;
         session.playerRem = 0;
+        session.playerLast = `${val} ✓`;
         session.playerLegs += 1;
         session.logs.unshift({ text: `Leg ${session.legNumber}: Du gick ut på ${val}p!`, cls: 'ok' });
 
@@ -1351,22 +1412,23 @@
           finishSession(false);
           return;
         }
-        session.legNumber += 1;
-        session.playerRem = session.startScore;
-        session.aiRem = session.startScore;
-        session.showHint = false;
+        const matchOver = advanceLeg();
         renderTrain();
+        if (matchOver) finishSession(false);
         return;
       }
 
       if (nextRem < 0 || nextRem === 1) {
+        session.playerLast = 'BUST';
         session.logs.unshift({ text: `Leg ${session.legNumber}: Du bustade (${val}p) – kvar ${session.playerRem}`, cls: 'miss' });
       } else {
         session.playerPoints += val;
         session.playerRem = nextRem;
+        session.playerLast = String(val);
         session.logs.unshift({ text: `Leg ${session.legNumber}: Du ${val}p → ${session.playerRem} kvar`, cls: '' });
       }
 
+      session.activeTurn = 'ai';
       const aiScore = computeAiTurn(session.aiRem, session.aiLevel);
       session.aiDarts += 3;
       const aiNext = session.aiRem - aiScore;
@@ -1374,6 +1436,7 @@
       if (aiNext === 0) {
         session.aiPoints += aiScore;
         session.aiRem = 0;
+        session.aiLast = `${aiScore} ✓`;
         session.aiLegs += 1;
         session.logs.unshift({ text: `Leg ${session.legNumber}: AI gick ut på ${aiScore}p!`, cls: 'miss' });
 
@@ -1382,16 +1445,16 @@
           finishSession(false);
           return;
         }
-        session.legNumber += 1;
-        session.playerRem = session.startScore;
-        session.aiRem = session.startScore;
-        session.showHint = false;
+        const matchOver = advanceLeg();
         renderTrain();
+        if (matchOver) finishSession(false);
         return;
       }
 
       session.aiPoints += aiScore;
       session.aiRem = aiNext;
+      session.aiLast = String(aiScore);
+      session.activeTurn = 'player';
       session.logs.unshift({ text: `Leg ${session.legNumber}: AI ${aiScore}p → ${session.aiRem} kvar`, cls: '' });
       renderTrain();
     }
@@ -1517,17 +1580,23 @@
       document.getElementById('summaryModal').style.display = 'flex';
     }
 
+    function renderLegDots(wonCount, targetCount) {
+      return Array.from({ length: targetCount }, (_, i) =>
+        `<span class="leg-dot ${i < wonCount ? 'won' : ''}"></span>`
+      ).join('');
+    }
+
     function renderTrain() {
       const controls = document.getElementById('controlsArea');
       const banner = document.getElementById('targetBanner');
       const actionBar = document.getElementById('actionBar');
       const heroPanel = document.getElementById('heroPanel');
-      const matchBoard = document.getElementById('matchBoard');
+      const spelaBoard = document.getElementById('spelaBoard');
       document.getElementById('trainTitle').textContent = session.title;
 
       const isAiMatch = session.mode === 'ai501';
       heroPanel.style.display = isAiMatch ? 'none' : 'grid';
-      matchBoard.style.display = isAiMatch ? 'grid' : 'none';
+      spelaBoard.style.display = isAiMatch ? 'flex' : 'none';
 
       if (session.mode === 'game121') {
         actionBar.classList.add('four');
@@ -1600,39 +1669,48 @@
         const hint = getCheckoutSuggestion(session.playerRem);
         const pAvg = session.playerDarts ? ((session.playerPoints / session.playerDarts) * 3).toFixed(1) : '0.0';
         const aiAvg = session.aiDarts ? ((session.aiPoints / session.aiDarts) * 3).toFixed(1) : '0.0';
-        document.getElementById('trainMeta').textContent = `Först till ${session.legsToWin}`;
-        matchBoard.innerHTML = `
-          <div class="player-panel active">
-            <div class="player-top">
-              <span class="player-name"><span class="turn-dot"></span>Du</span>
-              <span class="player-legs">${session.playerLegs} leg</span>
-            </div>
-            <div class="player-score">${session.playerRem}</div>
-            <div class="player-sub">
-              <span>Snitt ${pAvg}</span>
-              <span>${session.playerDarts} pil</span>
-            </div>
+        document.getElementById('trainMeta').textContent = `BO${session.bestOf} • Först till ${session.legsToWin}`;
+        spelaBoard.innerHTML = `
+          <div class="spela-header-strip">
+            <span class="leg-badge">Leg ${session.legNumber}</span>
+            <span>${session.startScore} Double-out</span>
           </div>
-          <div class="match-center">
-            <span class="match-leg-pill">Leg ${session.legNumber}</span>
-            <span class="match-bo">BO${session.bestOf}</span>
-          </div>
-          <div class="player-panel">
-            <div class="player-top">
-              <span class="player-name">AI Lv.${session.aiLevel}</span>
-              <span class="player-legs">${session.aiLegs} leg</span>
+          <div class="spela-cards">
+            <div class="spela-side ${session.activeTurn === 'player' ? 'active' : ''}">
+              <div class="spela-side-top">
+                <span class="spela-name">Du ${session.starter === 'player' ? '<span class="starter-tag">Start</span>' : ''}</span>
+                <div class="leg-dots">${renderLegDots(session.playerLegs, session.legsToWin)}</div>
+              </div>
+              <div class="spela-score-row">
+                <span class="spela-score">${session.playerRem}</span>
+                <span class="spela-last">Sen: ${session.playerLast}</span>
+              </div>
+              <div class="spela-meta-row">
+                <span>Snitt ${pAvg}</span>
+                <span>${session.playerDarts} pil</span>
+              </div>
             </div>
-            <div class="player-score">${session.aiRem}</div>
-            <div class="player-sub">
-              <span>Snitt ${aiAvg}</span>
-              <span>${session.aiDarts} pil</span>
+
+            <div class="spela-side ${session.activeTurn === 'ai' ? 'active' : ''}">
+              <div class="spela-side-top">
+                <span class="spela-name">AI Lv.${session.aiLevel} ${session.starter === 'ai' ? '<span class="starter-tag">Start</span>' : ''}</span>
+                <div class="leg-dots">${renderLegDots(session.aiLegs, session.legsToWin)}</div>
+              </div>
+              <div class="spela-score-row">
+                <span class="spela-score">${session.aiRem}</span>
+                <span class="spela-last">Sen: ${session.aiLast}</span>
+              </div>
+              <div class="spela-meta-row">
+                <span>Snitt ${aiAvg}</span>
+                <span>${session.aiDarts} pil</span>
+              </div>
             </div>
           </div>
         `;
         banner.innerHTML = `
           <div>${session.showHint && hint !== 'Ingen utgång'
             ? `Utgångsförslag på <strong>${session.playerRem}</strong>: <strong>${hint}</strong>`
-            : `Din tur • Mata in 3-pilarsvända (${session.startScore}-start)`}</div>
+            : `Din tur • Mata in 3-pilarsvända`}</div>
           <button type="button" class="hint-toggle-btn" onclick="toggleHint()">${session.showHint ? 'Dölj förslag' : 'Visa utgångsförslag'}</button>
         `;
         controls.innerHTML = `
