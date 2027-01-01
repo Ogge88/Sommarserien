@@ -130,7 +130,7 @@
       cursor: pointer;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 10px;
       transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
       box-shadow: 0 8px 20px rgba(3, 10, 22, 0.28);
     }
@@ -152,11 +152,12 @@
       transform: scale(0.98);
     }
 
-    .mode-top {
+    .mode-head {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 8px;
+      gap: 11px;
+      flex: 1;
+      min-width: 0;
     }
 
     .mode-icon {
@@ -183,29 +184,15 @@
       height: 20px;
     }
 
-    .mode-body {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      min-width: 0;
-      flex: 1;
-    }
-
     .mode-card strong {
       font-size: 16px;
       font-weight: 800;
       color: #ffffff;
       letter-spacing: -0.01em;
-    }
-
-    .mode-card span {
-      font-size: 12px;
-      color: var(--text-muted);
-      line-height: 1.35;
+      line-height: 1.2;
     }
 
     .mode-card .pb {
-      margin-top: 4px;
       font-size: 11px;
       font-weight: 800;
       color: var(--amber-bright);
@@ -213,7 +200,6 @@
     }
 
     .mode-card.full .pb {
-      margin-top: 0;
       white-space: nowrap;
       padding: 6px 10px;
       border-radius: 999px;
@@ -226,7 +212,7 @@
       display: flex;
       align-items: center;
       gap: 6px;
-      padding-top: 4px;
+      padding-top: 8px;
       border-top: 1px solid rgba(186, 214, 245, 0.12);
     }
 
@@ -253,6 +239,37 @@
       background: rgba(251, 191, 36, 0.2);
       border-color: var(--amber-bright);
       color: var(--amber-bright);
+    }
+
+    .rules-card {
+      background: rgba(15, 33, 61, 0.72);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: 13px 15px;
+    }
+
+    .rules-title {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--silver);
+      margin-bottom: 8px;
+    }
+
+    .rules-list {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .rules-list strong {
+      color: #ffffff;
     }
 
     .records-card {
@@ -411,12 +428,18 @@
       flex-shrink: 0;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 5px;
       align-items: center;
     }
 
     .target-banner strong {
       color: var(--amber-bright);
+    }
+
+    .rule-note {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
     }
 
     .hint-toggle-btn {
@@ -660,74 +683,61 @@
 
       <div class="mode-grid">
         <button type="button" class="mode-card" onclick="startTraining('highscore')">
-          <div class="mode-top">
+          <div class="mode-head">
             <div class="mode-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/>
               </svg>
             </div>
-          </div>
-          <div class="mode-body">
             <strong>100 Darts</strong>
-            <span>33 vändor (99 pilar) – snitt och högsta score.</span>
-            <div id="pbHighscore" class="pb">PB: –</div>
           </div>
+          <div id="pbHighscore" class="pb">PB: –</div>
         </button>
 
         <button type="button" class="mode-card" onclick="startTraining('atc')">
-          <div class="mode-top">
+          <div class="mode-head">
             <div class="mode-icon sky" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>
               </svg>
             </div>
-          </div>
-          <div class="mode-body">
             <strong>Around the Clock</strong>
-            <span>1–20 + Bull i ordning. Räkna pilarna.</span>
-            <div id="pbAtc" class="pb">PB: –</div>
           </div>
+          <div id="pbAtc" class="pb">PB: –</div>
         </button>
 
         <button type="button" class="mode-card" onclick="startTraining('bobs27')">
-          <div class="mode-top">
+          <div class="mode-head">
             <div class="mode-icon sky" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="10" cy="12" r="6"/><circle cx="15.5" cy="12" r="5.5"/>
               </svg>
             </div>
-          </div>
-          <div class="mode-body">
             <strong>Bob's 27</strong>
-            <span>Starta på 27. Dubblar D1–D20 + Bull.</span>
-            <div id="pbBobs27" class="pb">PB: –</div>
           </div>
+          <div id="pbBobs27" class="pb">PB: –</div>
         </button>
 
         <button type="button" class="mode-card" onclick="startTraining('checkout')">
-          <div class="mode-top">
+          <div class="mode-head">
             <div class="mode-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V4s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/>
               </svg>
             </div>
-          </div>
-          <div class="mode-body">
             <strong>Utgångar</strong>
-            <span>20 finishar (40–170) med utgångsförslag.</span>
-            <div id="pbCheckout" class="pb">PB: –</div>
           </div>
+          <div id="pbCheckout" class="pb">PB: –</div>
         </button>
 
         <div class="mode-card full" role="button" tabindex="0" onclick="startTraining('game121', selectedStart121)">
-          <div class="mode-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>
-            </svg>
-          </div>
-          <div class="mode-body">
+          <div class="mode-head">
+            <div class="mode-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>
+              </svg>
+            </div>
             <strong>121</strong>
-            <span>9 pilar (3 vändor) per mål. Gå ut för +1, stanna kvar vid miss.</span>
           </div>
           <div id="pbGame121" class="pb">PB: –</div>
           <div class="preset-row" onclick="event.stopPropagation()">
@@ -737,6 +747,17 @@
             <button type="button" class="preset-chip" data-start="150" onclick="selectStart121(150, true)">150</button>
           </div>
         </div>
+      </div>
+
+      <div class="rules-card">
+        <div class="rules-title">Kort om träningsformerna</div>
+        <ul class="rules-list">
+          <li><strong>100 Darts:</strong> 33 vändor (99 pilar) – bygg snitt och högsta poäng.</li>
+          <li><strong>Around the Clock:</strong> 1–20 + Bull i ordning. Räkna pilarna.</li>
+          <li><strong>Bob's 27:</strong> Starta på 27. Dubblar D1–D20 + Bull.</li>
+          <li><strong>Utgångar:</strong> 20 finishar (40–170) med utgångsförslag.</li>
+          <li><strong>121:</strong> 9 pilar (3 vändor) per mål. Gå ut för +1, stanna kvar vid miss.</li>
+        </ul>
       </div>
 
       <div class="records-card">
@@ -1325,7 +1346,10 @@
         document.getElementById('stat2Val').textContent = avg;
         document.getElementById('stat3Label').textContent = 'Pilar';
         document.getElementById('stat3Val').textContent = session.darts;
-        banner.innerHTML = 'Mata in 3-pilars poäng (tomt = 0)';
+        banner.innerHTML = `
+          <div>Mata in 3-pilars poäng (tomt = 0)</div>
+          <div class="rule-note">33 vändor (99 pilar) – bygg snitt och högsta totalpoäng.</div>
+        `;
         controls.innerHTML = `
           <div class="input-preview">${session.input || '0'}</div>
           <div class="numpad">
@@ -1350,6 +1374,7 @@
           <div>${session.showHint
             ? `Förslag på <strong>${session.remaining}</strong>: <strong>${hint}</strong>`
             : `Mata in vad du kastade på 3 pilar (rest = <strong>${session.remaining}</strong>)`}</div>
+          <div class="rule-note">9 pilar per mål • Gå ut = +1 • Miss/bust = stanna kvar</div>
           <button type="button" class="hint-toggle-btn" onclick="toggleHint()">${session.showHint ? 'Dölj förslag' : 'Visa utgångsförslag'}</button>
         `;
         controls.innerHTML = `
@@ -1371,7 +1396,10 @@
         document.getElementById('stat2Val').textContent = `${session.step}/${ATC_TARGETS.length}`;
         document.getElementById('stat3Label').textContent = 'Pilar';
         document.getElementById('stat3Val').textContent = session.darts;
-        banner.innerHTML = `Träffa <strong>${target}</strong> – hur många pilar behövdes?`;
+        banner.innerHTML = `
+          <div>Träffa <strong>${target}</strong> – hur många pilar behövdes?</div>
+          <div class="rule-note">1–20 + Bull i ordning – färre pilar är bättre.</div>
+        `;
         controls.innerHTML = `
           <div class="hit-grid">
             <button type="button" class="hit" onclick="atcHit(1)">Träff (1 pil)</button>
@@ -1389,7 +1417,10 @@
         document.getElementById('stat2Val').textContent = target;
         document.getElementById('stat3Label').textContent = 'Pilar';
         document.getElementById('stat3Val').textContent = session.darts;
-        banner.innerHTML = `Kasta 3 pilar mot <strong>${target}</strong>`;
+        banner.innerHTML = `
+          <div>Kasta 3 pilar mot <strong>${target}</strong></div>
+          <div class="rule-note">Starta på 27 • Träff = +värde • Miss = -värde</div>
+        `;
         controls.innerHTML = `
           <div class="hit-grid">
             <button type="button" class="miss" onclick="bobsHit(0)">0 träff</button>
@@ -1408,9 +1439,13 @@
         document.getElementById('stat2Val').textContent = session.hits;
         document.getElementById('stat3Label').textContent = 'Kvar';
         document.getElementById('stat3Val').textContent = 20 - session.index;
-        banner.innerHTML = session.showHint
-          ? `Förslag på <strong>${target}</strong>: <strong>${hint}</strong>`
-          : `Gå ut på <strong>${target}</strong> (3 pilar)`;
+        banner.innerHTML = `
+          <div>${session.showHint
+            ? `Förslag på <strong>${target}</strong>: <strong>${hint}</strong>`
+            : `Gå ut på <strong>${target}</strong> (3 pilar)`}</div>
+          <div class="rule-note">20 finishar (40–170) med valfritt utgångsförslag.</div>
+          <button type="button" class="hint-toggle-btn" onclick="toggleHint()">${session.showHint ? 'Dölj förslag' : 'Visa utgångsförslag'}</button>
+        `;
         controls.innerHTML = `
           <div class="hit-grid">
             <button type="button" class="hit" onclick="checkoutResult(true)">Lyckad utgång</button>
