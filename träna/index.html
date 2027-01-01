@@ -659,7 +659,7 @@
       </div>
 
       <div class="mode-grid">
-        <button class="mode-card" onclick="startTraining('highscore')">
+        <button type="button" class="mode-card" onclick="startTraining('highscore')">
           <div class="mode-top">
             <div class="mode-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
@@ -674,7 +674,7 @@
           </div>
         </button>
 
-        <button class="mode-card" onclick="startTraining('atc')">
+        <button type="button" class="mode-card" onclick="startTraining('atc')">
           <div class="mode-top">
             <div class="mode-icon sky" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
@@ -689,7 +689,7 @@
           </div>
         </button>
 
-        <button class="mode-card" onclick="startTraining('bobs27')">
+        <button type="button" class="mode-card" onclick="startTraining('bobs27')">
           <div class="mode-top">
             <div class="mode-icon sky" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
@@ -704,7 +704,7 @@
           </div>
         </button>
 
-        <button class="mode-card" onclick="startTraining('checkout')">
+        <button type="button" class="mode-card" onclick="startTraining('checkout')">
           <div class="mode-top">
             <div class="mode-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
@@ -719,7 +719,7 @@
           </div>
         </button>
 
-        <button class="mode-card full" onclick="startTraining('game121', selectedStart121)">
+        <div class="mode-card full" role="button" tabindex="0" onclick="startTraining('game121', selectedStart121)">
           <div class="mode-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
               <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>
@@ -736,13 +736,13 @@
             <button type="button" class="preset-chip" data-start="141" onclick="selectStart121(141, true)">141</button>
             <button type="button" class="preset-chip" data-start="150" onclick="selectStart121(150, true)">150</button>
           </div>
-        </button>
+        </div>
       </div>
 
       <div class="records-card">
         <div class="records-top">
           <span>Senaste pass</span>
-          <button class="btn-mini" onclick="clearLocalData()">Rensa</button>
+          <button type="button" class="btn-mini" onclick="clearLocalData()">Rensa</button>
         </div>
         <div id="historyList" class="history-list"></div>
       </div>
@@ -779,9 +779,9 @@
       <div id="errorBanner" class="error-banner">Ogiltig inmatning!</div>
 
       <div id="actionBar" class="action-bar">
-        <button onclick="undoStep()">Ångra</button>
-        <button onclick="requestFinish()">Avsluta pass</button>
-        <button onclick="requestLeaveMenu()">Meny</button>
+        <button type="button" onclick="undoStep()">Ångra</button>
+        <button type="button" onclick="requestFinish()">Avsluta pass</button>
+        <button type="button" onclick="requestLeaveMenu()">Meny</button>
       </div>
 
       <div id="controlsArea" class="controls-area"></div>
@@ -809,8 +809,8 @@
       <div class="modal-card">
         <h2>Lämna passet?</h2>
         <p>Det pågående träningspasset sparas inte om du går tillbaka till menyn.</p>
-        <button class="modal-btn danger" onclick="goToMenu()">Ja, gå till menyn</button>
-        <button class="modal-btn secondary" onclick="closeModal('confirmMenuModal')">Nej, fortsätt träna</button>
+        <button type="button" class="modal-btn danger" onclick="goToMenu()">Ja, gå till menyn</button>
+        <button type="button" class="modal-btn secondary" onclick="closeModal('confirmMenuModal')">Nej, fortsätt träna</button>
       </div>
     </div>
 
@@ -819,8 +819,8 @@
       <div class="modal-card">
         <h2 id="summaryTitle">Pass klart!</h2>
         <p id="summaryText"></p>
-        <button class="modal-btn amber" onclick="restartCurrentMode()">Kör igen</button>
-        <button class="modal-btn secondary" onclick="goToMenu()">Till menyn</button>
+        <button type="button" class="modal-btn amber" onclick="restartCurrentMode()">Kör igen</button>
+        <button type="button" class="modal-btn secondary" onclick="goToMenu()">Till menyn</button>
       </div>
     </div>
   </div>
@@ -1302,17 +1302,17 @@
       if (session.mode === 'game121') {
         actionBar.classList.add('four');
         actionBar.innerHTML = `
-          <button onclick="undoStep()">Ångra</button>
-          <button onclick="openStart121Modal()">Byt start</button>
-          <button onclick="requestFinish()">Avsluta</button>
-          <button onclick="requestLeaveMenu()">Meny</button>
+          <button type="button" onclick="undoStep()">Ångra</button>
+          <button type="button" onclick="openStart121Modal()">Byt start</button>
+          <button type="button" onclick="requestFinish()">Avsluta</button>
+          <button type="button" onclick="requestLeaveMenu()">Meny</button>
         `;
       } else {
         actionBar.classList.remove('four');
         actionBar.innerHTML = `
-          <button onclick="undoStep()">Ångra</button>
-          <button onclick="requestFinish()">Avsluta pass</button>
-          <button onclick="requestLeaveMenu()">Meny</button>
+          <button type="button" onclick="undoStep()">Ångra</button>
+          <button type="button" onclick="requestFinish()">Avsluta pass</button>
+          <button type="button" onclick="requestLeaveMenu()">Meny</button>
         `;
       }
 
@@ -1329,11 +1329,11 @@
         controls.innerHTML = `
           <div class="input-preview">${session.input || '0'}</div>
           <div class="numpad">
-            <button onclick="pressKey('1')">1</button><button onclick="pressKey('2')">2</button><button onclick="pressKey('3')">3</button>
-            <button onclick="pressKey('4')">4</button><button onclick="pressKey('5')">5</button><button onclick="pressKey('6')">6</button>
-            <button onclick="pressKey('7')">7</button><button onclick="pressKey('8')">8</button><button onclick="pressKey('9')">9</button>
-            <button onclick="pressBack()">⌫</button><button onclick="pressKey('0')">0</button>
-            <button class="btn-enter" onclick="submitHighscore()">Enter</button>
+            <button type="button" onclick="pressKey('1')">1</button><button type="button" onclick="pressKey('2')">2</button><button type="button" onclick="pressKey('3')">3</button>
+            <button type="button" onclick="pressKey('4')">4</button><button type="button" onclick="pressKey('5')">5</button><button type="button" onclick="pressKey('6')">6</button>
+            <button type="button" onclick="pressKey('7')">7</button><button type="button" onclick="pressKey('8')">8</button><button type="button" onclick="pressKey('9')">9</button>
+            <button type="button" onclick="pressBack()">⌫</button><button type="button" onclick="pressKey('0')">0</button>
+            <button type="button" class="btn-enter" onclick="submitHighscore()">Enter</button>
           </div>
         `;
       } else if (session.mode === 'game121') {
@@ -1350,16 +1350,16 @@
           <div>${session.showHint
             ? `Förslag på <strong>${session.remaining}</strong>: <strong>${hint}</strong>`
             : `Mata in vad du kastade på 3 pilar (rest = <strong>${session.remaining}</strong>)`}</div>
-          <button class="hint-toggle-btn" onclick="toggleHint()">${session.showHint ? 'Dölj förslag' : 'Visa utgångsförslag'}</button>
+          <button type="button" class="hint-toggle-btn" onclick="toggleHint()">${session.showHint ? 'Dölj förslag' : 'Visa utgångsförslag'}</button>
         `;
         controls.innerHTML = `
           <div class="input-preview">${session.input || '0'}</div>
           <div class="numpad">
-            <button onclick="pressKey('1')">1</button><button onclick="pressKey('2')">2</button><button onclick="pressKey('3')">3</button>
-            <button onclick="pressKey('4')">4</button><button onclick="pressKey('5')">5</button><button onclick="pressKey('6')">6</button>
-            <button onclick="pressKey('7')">7</button><button onclick="pressKey('8')">8</button><button onclick="pressKey('9')">9</button>
-            <button onclick="pressBack()">⌫</button><button onclick="pressKey('0')">0</button>
-            <button class="btn-enter" onclick="submitGame121()">Enter</button>
+            <button type="button" onclick="pressKey('1')">1</button><button type="button" onclick="pressKey('2')">2</button><button type="button" onclick="pressKey('3')">3</button>
+            <button type="button" onclick="pressKey('4')">4</button><button type="button" onclick="pressKey('5')">5</button><button type="button" onclick="pressKey('6')">6</button>
+            <button type="button" onclick="pressKey('7')">7</button><button type="button" onclick="pressKey('8')">8</button><button type="button" onclick="pressKey('9')">9</button>
+            <button type="button" onclick="pressBack()">⌫</button><button type="button" onclick="pressKey('0')">0</button>
+            <button type="button" class="btn-enter" onclick="submitGame121()">Enter</button>
           </div>
         `;
       } else if (session.mode === 'atc') {
@@ -1374,10 +1374,10 @@
         banner.innerHTML = `Träffa <strong>${target}</strong> – hur många pilar behövdes?`;
         controls.innerHTML = `
           <div class="hit-grid">
-            <button class="hit" onclick="atcHit(1)">Träff (1 pil)</button>
-            <button class="hit" onclick="atcHit(2)">Träff (2 pilar)</button>
-            <button class="hit" onclick="atcHit(3)">Träff (3 pilar)</button>
-            <button class="miss" onclick="atcMiss()">Miss (3 pilar)</button>
+            <button type="button" class="hit" onclick="atcHit(1)">Träff (1 pil)</button>
+            <button type="button" class="hit" onclick="atcHit(2)">Träff (2 pilar)</button>
+            <button type="button" class="hit" onclick="atcHit(3)">Träff (3 pilar)</button>
+            <button type="button" class="miss" onclick="atcMiss()">Miss (3 pilar)</button>
           </div>
         `;
       } else if (session.mode === 'bobs27') {
@@ -1392,10 +1392,10 @@
         banner.innerHTML = `Kasta 3 pilar mot <strong>${target}</strong>`;
         controls.innerHTML = `
           <div class="hit-grid">
-            <button class="miss" onclick="bobsHit(0)">0 träff</button>
-            <button class="hit" onclick="bobsHit(1)">1 träff</button>
-            <button class="hit" onclick="bobsHit(2)">2 träff</button>
-            <button class="hit" onclick="bobsHit(3)">3 träff</button>
+            <button type="button" class="miss" onclick="bobsHit(0)">0 träff</button>
+            <button type="button" class="hit" onclick="bobsHit(1)">1 träff</button>
+            <button type="button" class="hit" onclick="bobsHit(2)">2 träff</button>
+            <button type="button" class="hit" onclick="bobsHit(3)">3 träff</button>
           </div>
         `;
       } else if (session.mode === 'checkout') {
@@ -1413,9 +1413,9 @@
           : `Gå ut på <strong>${target}</strong> (3 pilar)`;
         controls.innerHTML = `
           <div class="hit-grid">
-            <button class="hit" onclick="checkoutResult(true)">Lyckad utgång</button>
-            <button class="miss" onclick="checkoutResult(false)">Miss</button>
-            <button onclick="toggleHint()" style="grid-column: span 2;">${session.showHint ? 'Dölj förslag' : 'Visa utgångsförslag'}</button>
+            <button type="button" class="hit" onclick="checkoutResult(true)">Lyckad utgång</button>
+            <button type="button" class="miss" onclick="checkoutResult(false)">Miss</button>
+            <button type="button" onclick="toggleHint()" style="grid-column: span 2;">${session.showHint ? 'Dölj förslag' : 'Visa utgångsförslag'}</button>
           </div>
         `;
       }
