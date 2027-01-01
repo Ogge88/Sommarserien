@@ -447,6 +447,8 @@
         return;
       }
 
+      const normalizedEmail = email.toLowerCase();
+
       btn.disabled = true;
       btn.textContent = 'Skickar...';
 
@@ -463,17 +465,37 @@
           .select('id, first_name, last_name, phone, email, created_at')
           .single();
 
+        btn.disabled = false;
+        btn.textContent = 'Skicka anmälan';
+
         if (!error && data) {
           usingSupabase = true;
           registrations.push(data);
-          btn.disabled = false;
-          btn.textContent = 'Skicka anmälan';
           document.getElementById('registerForm').reset();
           okEl.textContent = `Tack ${first_name}! Du är nu anmäld till Torslanda Open.`;
           okEl.classList.remove('hidden');
           updateCountAndAdmin();
           return;
         }
+
+        if (error?.code === '23505') {
+          errEl.textContent = 'Den här e-postadressen är redan anmäld.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+
+        errEl.textContent = 'Kunde inte skicka anmälan just nu. Försök igen om en stund.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const localList = readLocal();
+      if (localList.some(r => String(r.email || '').toLowerCase() === normalizedEmail)) {
+        btn.disabled = false;
+        btn.textContent = 'Skicka anmälan';
+        errEl.textContent = 'Den här e-postadressen är redan anmäld.';
+        errEl.classList.remove('hidden');
+        return;
       }
 
       const localEntry = {
@@ -484,7 +506,6 @@
         email,
         created_at: new Date().toISOString()
       };
-      const localList = readLocal();
       localList.push(localEntry);
       writeLocal(localList);
       registrations = localList;
