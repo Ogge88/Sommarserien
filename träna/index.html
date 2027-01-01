@@ -138,7 +138,6 @@
     .mode-card.full {
       grid-column: span 2;
       flex-direction: row;
-      flex-wrap: wrap;
       align-items: center;
       gap: 12px;
     }
@@ -192,34 +191,17 @@
       line-height: 1.2;
     }
 
-    .preset-row {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      padding-top: 8px;
-      border-top: 1px solid rgba(186, 214, 245, 0.12);
-    }
-
-    .preset-label {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--text-muted);
-      margin-right: 2px;
-    }
-
     .preset-chip {
       background: var(--bg-elevated);
       border: 1px solid var(--border-subtle);
       color: #ffffff;
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 800;
-      padding: 5px 10px;
-      border-radius: 999px;
+      padding: 8px 10px;
+      border-radius: 11px;
       cursor: pointer;
     }
 
-    .preset-chip.active,
     .preset-chip:hover {
       background: rgba(251, 191, 36, 0.2);
       border-color: var(--amber-bright);
@@ -655,7 +637,7 @@
           </div>
         </button>
 
-        <div class="mode-card full" role="button" tabindex="0" onclick="startTraining('game121', selectedStart121)">
+        <button type="button" class="mode-card full" onclick="startTraining('game121', 121)">
           <div class="mode-head">
             <div class="mode-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
@@ -664,13 +646,7 @@
             </div>
             <strong>121</strong>
           </div>
-          <div class="preset-row" onclick="event.stopPropagation()">
-            <span class="preset-label">Startmål:</span>
-            <button type="button" class="preset-chip active" data-start="121" onclick="selectStart121(121, true)">121</button>
-            <button type="button" class="preset-chip" data-start="141" onclick="selectStart121(141, true)">141</button>
-            <button type="button" class="preset-chip" data-start="150" onclick="selectStart121(150, true)">150</button>
-          </div>
-        </div>
+        </button>
       </div>
 
       <div class="rules-card">
@@ -824,17 +800,6 @@
     const BOBS_TARGETS = [...Array.from({ length: 20 }, (_, i) => `D${i + 1}`), 'Bull'];
 
     let session = null;
-    let selectedStart121 = 121;
-
-    function selectStart121(val, startImmediately = false) {
-      selectedStart121 = val;
-      document.querySelectorAll('.preset-chip[data-start]').forEach(btn => {
-        btn.classList.toggle('active', parseInt(btn.dataset.start, 10) === val);
-      });
-      if (startImmediately) {
-        startTraining('game121', val);
-      }
-    }
 
     function openStart121Modal() {
       if (!session || session.mode !== 'game121') return;
@@ -843,8 +808,6 @@
     }
 
     function applyCustomStart121(val) {
-      selectedStart121 = val;
-      selectStart121(val, false);
       closeModal('start121Modal');
       startTraining('game121', val);
     }
@@ -870,7 +833,7 @@
         const targets = Array.from({ length: 20 }, () => CHECKOUT_POOL[Math.floor(Math.random() * CHECKOUT_POOL.length)]);
         session = { mode, title: 'Utgångar', targets, index: 0, hits: 0, showHint: false, logs: [], history: [] };
       } else if (mode === 'game121') {
-        const startTarget = customStart || selectedStart121 || 121;
+        const startTarget = customStart || 121;
         session = {
           mode,
           title: `121 (start ${startTarget})`,
@@ -897,7 +860,7 @@
 
     function restartCurrentMode() {
       if (!session) return;
-      startTraining(session.mode, session.startTarget || selectedStart121);
+      startTraining(session.mode, session.startTarget || 121);
     }
 
     function requestLeaveMenu() {
@@ -1278,7 +1241,6 @@
           <div class="hit-grid">
             <button type="button" class="hit" onclick="checkoutResult(true)">Lyckad utgång</button>
             <button type="button" class="miss" onclick="checkoutResult(false)">Miss</button>
-            <button type="button" onclick="toggleHint()" style="grid-column: span 2;">${session.showHint ? 'Dölj förslag' : 'Visa utgångsförslag'}</button>
           </div>
         `;
       }
