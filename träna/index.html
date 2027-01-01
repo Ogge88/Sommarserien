@@ -135,13 +135,6 @@
       box-shadow: 0 8px 20px rgba(3, 10, 22, 0.28);
     }
 
-    .mode-card.full {
-      grid-column: span 2;
-      flex-direction: row;
-      align-items: center;
-      gap: 12px;
-    }
-
     .mode-card:hover {
       border-color: var(--border-strong);
       box-shadow: 0 12px 26px rgba(3, 10, 22, 0.42);
@@ -155,7 +148,6 @@
       display: flex;
       align-items: center;
       gap: 11px;
-      flex: 1;
       min-width: 0;
     }
 
@@ -184,7 +176,7 @@
     }
 
     .mode-card strong {
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 800;
       color: #ffffff;
       letter-spacing: -0.01em;
@@ -197,11 +189,12 @@
       color: #ffffff;
       font-size: 12px;
       font-weight: 800;
-      padding: 8px 10px;
+      padding: 9px 10px;
       border-radius: 11px;
       cursor: pointer;
     }
 
+    .preset-chip.active,
     .preset-chip:hover {
       background: rgba(251, 191, 36, 0.2);
       border-color: var(--amber-bright);
@@ -524,17 +517,30 @@
     }
 
     .modal-card p {
-      margin: 0 0 16px 0;
+      margin: 0 0 14px 0;
       font-size: 14px;
       color: var(--silver);
       line-height: 1.45;
     }
 
+    .modal-section-label {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin: 6px 0 8px;
+    }
+
     .preset-grid {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(3, 1fr);
       gap: 8px;
       margin-bottom: 12px;
+    }
+
+    .preset-grid.four {
+      grid-template-columns: repeat(4, 1fr);
     }
 
     .modal-input {
@@ -637,7 +643,7 @@
           </div>
         </button>
 
-        <button type="button" class="mode-card full" onclick="startTraining('game121', 121)">
+        <button type="button" class="mode-card" onclick="startTraining('game121', 121)">
           <div class="mode-head">
             <div class="mode-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
@@ -645,6 +651,17 @@
               </svg>
             </div>
             <strong>121</strong>
+          </div>
+        </button>
+
+        <button type="button" class="mode-card" onclick="openAi501Modal()">
+          <div class="mode-head">
+            <div class="mode-icon sky" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="4" y="5" width="16" height="14" rx="3"/><path d="M9 12h.01M15 12h.01M12 2v3"/>
+              </svg>
+            </div>
+            <strong>501 mot AI</strong>
           </div>
         </button>
       </div>
@@ -657,6 +674,7 @@
           <li><strong>Bob's 27:</strong> Starta på 27. Dubblar D1–D20 + Bull.</li>
           <li><strong>Utgångar:</strong> 20 finishar (40–170) med utgångsförslag.</li>
           <li><strong>121:</strong> 9 pilar (3 vändor) per mål. Gå ut för +1, stanna kvar vid miss.</li>
+          <li><strong>501 mot AI:</strong> Välj antal legs och AI-nivå – först till målet vinner.</li>
         </ul>
       </div>
 
@@ -700,12 +718,37 @@
       <div id="controlsArea" class="controls-area"></div>
     </div>
 
+    <!-- MODAL: 501 MOT AI -->
+    <div id="ai501Modal" class="modal-overlay">
+      <div class="modal-card">
+        <h2>501 mot AI</h2>
+        <p>Välj matchlängd och hur tuff motståndaren ska vara.</p>
+
+        <div class="modal-section-label">Antal legs (Best of)</div>
+        <div class="preset-grid">
+          <button type="button" class="preset-chip" data-legs="1" onclick="selectAiLegs(1)">1 leg</button>
+          <button type="button" class="preset-chip active" data-legs="3" onclick="selectAiLegs(3)">Best of 3</button>
+          <button type="button" class="preset-chip" data-legs="5" onclick="selectAiLegs(5)">Best of 5</button>
+        </div>
+
+        <div class="modal-section-label">AI-nivå</div>
+        <div class="preset-grid">
+          <button type="button" class="preset-chip" data-ai="easy" onclick="selectAiLevel('easy')">Lätt (~40)</button>
+          <button type="button" class="preset-chip active" data-ai="medium" onclick="selectAiLevel('medium')">Medel (~62)</button>
+          <button type="button" class="preset-chip" data-ai="hard" onclick="selectAiLevel('hard')">Svår (~85)</button>
+        </div>
+
+        <button type="button" class="modal-btn amber" onclick="startAi501Match()">Starta 501</button>
+        <button type="button" class="modal-btn secondary" onclick="closeModal('ai501Modal')">Avbryt</button>
+      </div>
+    </div>
+
     <!-- MODAL: VÄLJ STARTMÅL 121 -->
     <div id="start121Modal" class="modal-overlay">
       <div class="modal-card">
         <h2>Välj startmål</h2>
         <p>Byt startmål för 121-passet (2–170). Aktuellt försök nollställs.</p>
-        <div class="preset-grid">
+        <div class="preset-grid four">
           <button type="button" class="preset-chip" onclick="applyCustomStart121(121)">121</button>
           <button type="button" class="preset-chip" onclick="applyCustomStart121(141)">141</button>
           <button type="button" class="preset-chip" onclick="applyCustomStart121(150)">150</button>
@@ -791,6 +834,12 @@
       3: '1 - D1', 2: 'D1'
     };
 
+    const AI_PROFILES = {
+      easy: { label: 'Lätt', avg: 42, spread: 18, checkoutProb: 0.14 },
+      medium: { label: 'Medel', avg: 62, spread: 22, checkoutProb: 0.28 },
+      hard: { label: 'Svår', avg: 85, spread: 26, checkoutProb: 0.45 }
+    };
+
     function getCheckoutSuggestion(rem) {
       if (rem < 2 || rem > 170 || IMPOSSIBLE_CHECKOUTS.has(rem)) return 'Ingen utgång';
       return CHECKOUT_TABLE[rem] || 'Ingen utgång';
@@ -800,6 +849,59 @@
     const BOBS_TARGETS = [...Array.from({ length: 20 }, (_, i) => `D${i + 1}`), 'Bull'];
 
     let session = null;
+    let aiLegsConfig = 3;
+    let aiLevelConfig = 'medium';
+
+    function openAi501Modal() {
+      document.querySelectorAll('.preset-chip[data-legs]').forEach(btn => {
+        btn.classList.toggle('active', parseInt(btn.dataset.legs, 10) === aiLegsConfig);
+      });
+      document.querySelectorAll('.preset-chip[data-ai]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.ai === aiLevelConfig);
+      });
+      document.getElementById('ai501Modal').style.display = 'flex';
+    }
+
+    function selectAiLegs(legs) {
+      aiLegsConfig = legs;
+      document.querySelectorAll('.preset-chip[data-legs]').forEach(btn => {
+        btn.classList.toggle('active', parseInt(btn.dataset.legs, 10) === legs);
+      });
+    }
+
+    function selectAiLevel(level) {
+      aiLevelConfig = level;
+      document.querySelectorAll('.preset-chip[data-ai]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.ai === level);
+      });
+    }
+
+    function startAi501Match() {
+      closeModal('ai501Modal');
+      startTraining('ai501', { legsToWin: Math.ceil(aiLegsConfig / 2), bestOf: aiLegsConfig, aiLevel: aiLevelConfig });
+    }
+
+    function randomNormal(mean, stdDev) {
+      const u = 1 - Math.random();
+      const v = Math.random();
+      const z = Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+      return mean + z * stdDev;
+    }
+
+    function computeAiTurn(remaining, level) {
+      const profile = AI_PROFILES[level] || AI_PROFILES.medium;
+      if (remaining <= 170 && !IMPOSSIBLE_CHECKOUTS.has(remaining) && Math.random() < profile.checkoutProb) {
+        return remaining;
+      }
+      let score = Math.round(randomNormal(profile.avg, profile.spread));
+      score = Math.max(0, Math.min(180, score));
+      if (BOGEY_SCORES.has(score)) score -= 1;
+      const nextRem = remaining - score;
+      if (nextRem < 0 || nextRem === 1) {
+        return Math.max(0, Math.min(remaining - 2, Math.round(score * 0.4)));
+      }
+      return score;
+    }
 
     function openStart121Modal() {
       if (!session || session.mode !== 'game121') return;
@@ -822,7 +924,7 @@
       applyCustomStart121(val);
     }
 
-    function startTraining(mode, customStart = 121) {
+    function startTraining(mode, extra = 121) {
       if (mode === 'highscore') {
         session = { mode, title: '100 Darts', maxRounds: 33, round: 0, total: 0, darts: 0, input: '', logs: [], history: [] };
       } else if (mode === 'atc') {
@@ -833,7 +935,7 @@
         const targets = Array.from({ length: 20 }, () => CHECKOUT_POOL[Math.floor(Math.random() * CHECKOUT_POOL.length)]);
         session = { mode, title: 'Utgångar', targets, index: 0, hits: 0, showHint: false, logs: [], history: [] };
       } else if (mode === 'game121') {
-        const startTarget = customStart || 121;
+        const startTarget = typeof extra === 'number' ? extra : 121;
         session = {
           mode,
           title: `121 (start ${startTarget})`,
@@ -848,11 +950,35 @@
           logs: [],
           history: []
         };
+      } else if (mode === 'ai501') {
+        const cfg = typeof extra === 'object' && extra ? extra : { legsToWin: 2, bestOf: 3, aiLevel: 'medium' };
+        const profile = AI_PROFILES[cfg.aiLevel] || AI_PROFILES.medium;
+        session = {
+          mode,
+          title: `501 • ${profile.label}`,
+          aiLevel: cfg.aiLevel,
+          bestOf: cfg.bestOf,
+          legsToWin: cfg.legsToWin,
+          playerLegs: 0,
+          aiLegs: 0,
+          legNumber: 1,
+          playerRem: 501,
+          aiRem: 501,
+          playerPoints: 0,
+          playerDarts: 0,
+          aiPoints: 0,
+          aiDarts: 0,
+          input: '',
+          showHint: false,
+          logs: [],
+          history: []
+        };
       }
 
       closeModal('summaryModal');
       closeModal('confirmMenuModal');
       closeModal('start121Modal');
+      closeModal('ai501Modal');
       document.getElementById('menuScreen').style.display = 'none';
       document.getElementById('trainScreen').style.display = 'flex';
       renderTrain();
@@ -860,7 +986,11 @@
 
     function restartCurrentMode() {
       if (!session) return;
-      startTraining(session.mode, session.startTarget || 121);
+      if (session.mode === 'ai501') {
+        startTraining('ai501', { legsToWin: session.legsToWin, bestOf: session.bestOf, aiLevel: session.aiLevel });
+      } else {
+        startTraining(session.mode, session.startTarget || 121);
+      }
     }
 
     function requestLeaveMenu() {
@@ -876,6 +1006,7 @@
       closeModal('confirmMenuModal');
       closeModal('summaryModal');
       closeModal('start121Modal');
+      closeModal('ai501Modal');
       document.getElementById('trainScreen').style.display = 'none';
       document.getElementById('menuScreen').style.display = 'flex';
     }
@@ -904,7 +1035,7 @@
     }
 
     function pressKey(d) {
-      if (!session || (session.mode !== 'highscore' && session.mode !== 'game121')) return;
+      if (!session || !['highscore', 'game121', 'ai501'].includes(session.mode)) return;
       if (session.input.length >= 3) return;
       if (session.input === '0' && d === '0') return;
       session.input = session.input === '0' ? d : session.input + d;
@@ -912,7 +1043,7 @@
     }
 
     function pressBack() {
-      if (!session || (session.mode !== 'highscore' && session.mode !== 'game121')) return;
+      if (!session || !['highscore', 'game121', 'ai501'].includes(session.mode)) return;
       session.input = session.input.slice(0, -1);
       renderTrain();
     }
@@ -990,6 +1121,80 @@
       renderTrain();
     }
 
+    function submitAi501() {
+      if (!session || session.mode !== 'ai501') return;
+      const val = session.input === '' ? 0 : parseInt(session.input, 10);
+      if (isNaN(val) || val < 0 || val > 180 || BOGEY_SCORES.has(val)) {
+        showError('Ogiltig 3-pilars poäng.');
+        session.input = '';
+        renderTrain();
+        return;
+      }
+
+      const prev = snapshot();
+      prev.history = [];
+      session.history.push(prev);
+
+      session.input = '';
+      session.playerDarts += 3;
+      const nextRem = session.playerRem - val;
+
+      if (nextRem === 0) {
+        session.playerPoints += val;
+        session.playerRem = 0;
+        session.playerLegs += 1;
+        session.logs.unshift({ text: `Leg ${session.legNumber}: Du gick ut på ${val}p!`, cls: 'ok' });
+
+        if (session.playerLegs >= session.legsToWin) {
+          renderTrain();
+          finishSession(false);
+          return;
+        }
+        session.legNumber += 1;
+        session.playerRem = 501;
+        session.aiRem = 501;
+        session.showHint = false;
+        renderTrain();
+        return;
+      }
+
+      if (nextRem < 0 || nextRem === 1) {
+        session.logs.unshift({ text: `Leg ${session.legNumber}: Du bustade (${val}p) – kvar ${session.playerRem}`, cls: 'miss' });
+      } else {
+        session.playerPoints += val;
+        session.playerRem = nextRem;
+        session.logs.unshift({ text: `Leg ${session.legNumber}: Du ${val}p → ${session.playerRem} kvar`, cls: '' });
+      }
+
+      const aiScore = computeAiTurn(session.aiRem, session.aiLevel);
+      session.aiDarts += 3;
+      const aiNext = session.aiRem - aiScore;
+
+      if (aiNext === 0) {
+        session.aiPoints += aiScore;
+        session.aiRem = 0;
+        session.aiLegs += 1;
+        session.logs.unshift({ text: `Leg ${session.legNumber}: AI gick ut på ${aiScore}p!`, cls: 'miss' });
+
+        if (session.aiLegs >= session.legsToWin) {
+          renderTrain();
+          finishSession(false);
+          return;
+        }
+        session.legNumber += 1;
+        session.playerRem = 501;
+        session.aiRem = 501;
+        session.showHint = false;
+        renderTrain();
+        return;
+      }
+
+      session.aiPoints += aiScore;
+      session.aiRem = aiNext;
+      session.logs.unshift({ text: `Leg ${session.legNumber}: AI ${aiScore}p → ${session.aiRem} kvar`, cls: '' });
+      renderTrain();
+    }
+
     function atcHit(dartsUsed) {
       if (!session || session.mode !== 'atc') return;
       const prev = snapshot();
@@ -1054,7 +1259,7 @@
     }
 
     function toggleHint() {
-      if (!session || (session.mode !== 'checkout' && session.mode !== 'game121')) return;
+      if (!session || !['checkout', 'game121', 'ai501'].includes(session.mode)) return;
       session.showHint = !session.showHint;
       renderTrain();
     }
@@ -1098,6 +1303,12 @@
         summary = session.bestCleared > 0
           ? `Högsta utgång: ${session.bestCleared} (${session.cleared} st)`
           : `Stannade på ${session.target}`;
+      } else if (session.mode === 'ai501') {
+        const avg = session.playerDarts ? ((session.playerPoints / session.playerDarts) * 3).toFixed(1) : '0.0';
+        if (!early) {
+          title = session.playerLegs >= session.legsToWin ? 'Vinst!' : 'AI vann';
+        }
+        summary = `Legs ${session.playerLegs}–${session.aiLegs} • Ditt snitt: ${avg}`;
       }
 
       document.getElementById('summaryTitle').textContent = title;
@@ -1176,6 +1387,33 @@
             <button type="button" onclick="pressKey('7')">7</button><button type="button" onclick="pressKey('8')">8</button><button type="button" onclick="pressKey('9')">9</button>
             <button type="button" onclick="pressBack()">⌫</button><button type="button" onclick="pressKey('0')">0</button>
             <button type="button" class="btn-enter" onclick="submitGame121()">Enter</button>
+          </div>
+        `;
+      } else if (session.mode === 'ai501') {
+        const hint = getCheckoutSuggestion(session.playerRem);
+        const avg = session.playerDarts ? ((session.playerPoints / session.playerDarts) * 3).toFixed(1) : '0.0';
+        document.getElementById('trainMeta').textContent = `Legs ${session.playerLegs}–${session.aiLegs} (först till ${session.legsToWin})`;
+        document.getElementById('stat1Label').textContent = 'Du kvar';
+        document.getElementById('stat1Val').textContent = session.playerRem;
+        document.getElementById('stat2Label').textContent = 'AI kvar';
+        document.getElementById('stat2Val').textContent = session.aiRem;
+        document.getElementById('stat3Label').textContent = 'Ditt snitt';
+        document.getElementById('stat3Val').textContent = avg;
+        banner.innerHTML = `
+          <div>${session.showHint && hint !== 'Ingen utgång'
+            ? `Utgångsförslag på <strong>${session.playerRem}</strong>: <strong>${hint}</strong>`
+            : `Leg ${session.legNumber} • Mata in din 3-pilarsvända`}</div>
+          <div class="rule-note">Best of ${session.bestOf} • AI spelar direkt efter din vända</div>
+          <button type="button" class="hint-toggle-btn" onclick="toggleHint()">${session.showHint ? 'Dölj förslag' : 'Visa utgångsförslag'}</button>
+        `;
+        controls.innerHTML = `
+          <div class="input-preview">${session.input || '0'}</div>
+          <div class="numpad">
+            <button type="button" onclick="pressKey('1')">1</button><button type="button" onclick="pressKey('2')">2</button><button type="button" onclick="pressKey('3')">3</button>
+            <button type="button" onclick="pressKey('4')">4</button><button type="button" onclick="pressKey('5')">5</button><button type="button" onclick="pressKey('6')">6</button>
+            <button type="button" onclick="pressKey('7')">7</button><button type="button" onclick="pressKey('8')">8</button><button type="button" onclick="pressKey('9')">9</button>
+            <button type="button" onclick="pressBack()">⌫</button><button type="button" onclick="pressKey('0')">0</button>
+            <button type="button" class="btn-enter" onclick="submitAi501()">Enter</button>
           </div>
         `;
       } else if (session.mode === 'atc') {
