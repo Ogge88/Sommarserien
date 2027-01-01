@@ -124,7 +124,7 @@
       background: linear-gradient(180deg, rgba(24, 51, 92, 0.92) 0%, rgba(17, 37, 68, 0.95) 100%);
       border: 1px solid var(--border-subtle);
       border-radius: 18px;
-      padding: 14px;
+      padding: 15px 14px;
       text-align: left;
       color: #ffffff;
       cursor: pointer;
@@ -192,21 +192,6 @@
       line-height: 1.2;
     }
 
-    .mode-card .pb {
-      font-size: 11px;
-      font-weight: 800;
-      color: var(--amber-bright);
-      letter-spacing: 0.02em;
-    }
-
-    .mode-card.full .pb {
-      white-space: nowrap;
-      padding: 6px 10px;
-      border-radius: 999px;
-      background: rgba(251, 191, 36, 0.12);
-      border: 1px solid rgba(251, 191, 36, 0.28);
-    }
-
     .preset-row {
       width: 100%;
       display: flex;
@@ -272,63 +257,6 @@
       color: #ffffff;
     }
 
-    .records-card {
-      background: rgba(15, 33, 61, 0.9);
-      border: 1px solid var(--border-subtle);
-      border-radius: 18px;
-      padding: 13px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-    }
-
-    .records-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 11px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--silver);
-    }
-
-    .btn-mini {
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-subtle);
-      color: #ffffff;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 5px 10px;
-      border-radius: 9px;
-      cursor: pointer;
-    }
-
-    .history-list {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      max-height: 140px;
-      overflow-y: auto;
-    }
-
-    .history-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 13px;
-      background: rgba(22, 47, 84, 0.85);
-      padding: 8px 11px;
-      border-radius: 12px;
-      border: 1px solid rgba(186, 214, 245, 0.12);
-    }
-
-    .history-item small {
-      color: var(--text-muted);
-      font-size: 11px;
-      margin-left: 6px;
-    }
-
     .back-link {
       text-align: center;
       color: var(--text-muted);
@@ -336,6 +264,7 @@
       font-size: 13px;
       font-weight: 600;
       padding: 6px;
+      margin-top: auto;
     }
 
     .back-link:hover {
@@ -677,7 +606,7 @@
         <a href="https://torslandadartklubb.se/" title="Till startsidan">
           <img src="../TDKpilar%20%281%29.svg" alt="Torslanda Dartklubb" class="brand-logo" onerror="this.style.display='none'">
         </a>
-        <div class="brand-sub">Torslanda Dartklubb • Lokalt läge</div>
+        <div class="brand-sub">Torslanda Dartklubb</div>
         <h1>Träna</h1>
       </div>
 
@@ -691,7 +620,6 @@
             </div>
             <strong>100 Darts</strong>
           </div>
-          <div id="pbHighscore" class="pb">PB: –</div>
         </button>
 
         <button type="button" class="mode-card" onclick="startTraining('atc')">
@@ -703,7 +631,6 @@
             </div>
             <strong>Around the Clock</strong>
           </div>
-          <div id="pbAtc" class="pb">PB: –</div>
         </button>
 
         <button type="button" class="mode-card" onclick="startTraining('bobs27')">
@@ -715,7 +642,6 @@
             </div>
             <strong>Bob's 27</strong>
           </div>
-          <div id="pbBobs27" class="pb">PB: –</div>
         </button>
 
         <button type="button" class="mode-card" onclick="startTraining('checkout')">
@@ -727,7 +653,6 @@
             </div>
             <strong>Utgångar</strong>
           </div>
-          <div id="pbCheckout" class="pb">PB: –</div>
         </button>
 
         <div class="mode-card full" role="button" tabindex="0" onclick="startTraining('game121', selectedStart121)">
@@ -739,7 +664,6 @@
             </div>
             <strong>121</strong>
           </div>
-          <div id="pbGame121" class="pb">PB: –</div>
           <div class="preset-row" onclick="event.stopPropagation()">
             <span class="preset-label">Startmål:</span>
             <button type="button" class="preset-chip active" data-start="121" onclick="selectStart121(121, true)">121</button>
@@ -758,14 +682,6 @@
           <li><strong>Utgångar:</strong> 20 finishar (40–170) med utgångsförslag.</li>
           <li><strong>121:</strong> 9 pilar (3 vändor) per mål. Gå ut för +1, stanna kvar vid miss.</li>
         </ul>
-      </div>
-
-      <div class="records-card">
-        <div class="records-top">
-          <span>Senaste pass</span>
-          <button type="button" class="btn-mini" onclick="clearLocalData()">Rensa</button>
-        </div>
-        <div id="historyList" class="history-list"></div>
       </div>
 
       <a href="https://torslandadartklubb.se/" class="back-link">← Tillbaka till startsidan</a>
@@ -829,7 +745,7 @@
     <div id="confirmMenuModal" class="modal-overlay">
       <div class="modal-card">
         <h2>Lämna passet?</h2>
-        <p>Det pågående träningspasset sparas inte om du går tillbaka till menyn.</p>
+        <p>Det pågående passet rensas om du går tillbaka till menyn.</p>
         <button type="button" class="modal-btn danger" onclick="goToMenu()">Ja, gå till menyn</button>
         <button type="button" class="modal-btn secondary" onclick="closeModal('confirmMenuModal')">Nej, fortsätt träna</button>
       </div>
@@ -847,7 +763,6 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'tdk_train_local_v1';
     const BOGEY_SCORES = new Set([163, 166, 169, 172, 173, 175, 176, 178, 179]);
     const IMPOSSIBLE_CHECKOUTS = new Set([169, 168, 166, 165, 163, 162, 159]);
     const CHECKOUT_POOL = [
@@ -908,7 +823,6 @@
     const ATC_TARGETS = [...Array.from({ length: 20 }, (_, i) => String(i + 1)), 'Bull'];
     const BOBS_TARGETS = [...Array.from({ length: 20 }, (_, i) => `D${i + 1}`), 'Bull'];
 
-    let localStore = loadStore();
     let session = null;
     let selectedStart121 = 121;
 
@@ -943,62 +857,6 @@
         return;
       }
       applyCustomStart121(val);
-    }
-
-    function loadStore() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return { pb: {}, history: [] };
-        const parsed = JSON.parse(raw);
-        return {
-          pb: parsed.pb || {},
-          history: Array.isArray(parsed.history) ? parsed.history : []
-        };
-      } catch {
-        return { pb: {}, history: [] };
-      }
-    }
-
-    function saveStore() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(localStore));
-      } catch {}
-    }
-
-    function clearLocalData() {
-      localStore = { pb: {}, history: [] };
-      saveStore();
-      renderMenu();
-    }
-
-    function renderMenu() {
-      const pb = localStore.pb;
-      document.getElementById('pbHighscore').textContent =
-        pb.highscore ? `PB: ${pb.highscore.avg} snitt (${pb.highscore.total}p)` : 'PB: –';
-      document.getElementById('pbAtc').textContent =
-        pb.atc ? `PB: ${pb.atc.darts} pilar` : 'PB: –';
-      document.getElementById('pbBobs27').textContent =
-        pb.bobs27 ? `PB: ${pb.bobs27.score} poäng` : 'PB: –';
-      document.getElementById('pbCheckout').textContent =
-        pb.checkout ? `PB: ${pb.checkout.hits}/20` : 'PB: –';
-      document.getElementById('pbGame121').textContent =
-        pb.game121 ? `PB: ${pb.game121.best}` : 'PB: –';
-
-      const list = document.getElementById('historyList');
-      if (!localStore.history.length) {
-        list.innerHTML = '<div class="history-item"><small>Inga sparade träningspass ännu.</small></div>';
-        return;
-      }
-
-      list.innerHTML = localStore.history.slice(0, 8).map(item => `
-        <div class="history-item">
-          <div>
-            <strong>${item.label}</strong>
-            <small>${item.date}</small>
-          </div>
-          <span>${item.summary}</span>
-        </div>
-      `).join('');
     }
 
     function startTraining(mode, customStart = 121) {
@@ -1057,7 +915,6 @@
       closeModal('start121Modal');
       document.getElementById('trainScreen').style.display = 'none';
       document.getElementById('menuScreen').style.display = 'flex';
-      renderMenu();
     }
 
     function requestFinish() {
@@ -1261,52 +1118,23 @@
 
     function finishSession(early) {
       if (!session) return;
-      const date = new Date().toLocaleDateString('sv-SE', { month: 'short', day: 'numeric' });
       let summary = '';
       let title = early ? 'Pass avbrutet' : 'Pass klart!';
 
       if (session.mode === 'highscore') {
         const avg = session.darts ? ((session.total / session.darts) * 3).toFixed(1) : '0.0';
         summary = `${avg} snitt (${session.total}p)`;
-        const prevPb = localStore.pb.highscore;
-        if (!prevPb || parseFloat(avg) > parseFloat(prevPb.avg)) {
-          localStore.pb.highscore = { avg, total: session.total };
-        }
       } else if (session.mode === 'atc') {
         summary = `${session.darts} pilar`;
-        const prevPb = localStore.pb.atc;
-        if (!early && (!prevPb || session.darts < prevPb.darts)) {
-          localStore.pb.atc = { darts: session.darts };
-        }
       } else if (session.mode === 'bobs27') {
         summary = session.busted ? 'Ute (0)' : `${session.score} poäng`;
-        const prevPb = localStore.pb.bobs27;
-        if (!session.busted && (!prevPb || session.score > prevPb.score)) {
-          localStore.pb.bobs27 = { score: session.score };
-        }
       } else if (session.mode === 'checkout') {
         summary = `${session.hits}/${session.index || 1} träff`;
-        const prevPb = localStore.pb.checkout;
-        if (!prevPb || session.hits > prevPb.hits) {
-          localStore.pb.checkout = { hits: session.hits };
-        }
       } else if (session.mode === 'game121') {
         title = session.bestCleared > 0 ? 'Bra kört!' : 'Pass avslutat';
         summary = session.bestCleared > 0
           ? `Högsta utgång: ${session.bestCleared} (${session.cleared} st)`
           : `Stannade på ${session.target}`;
-        if (session.bestCleared > 0) {
-          const prevPb = localStore.pb.game121;
-          if (!prevPb || session.bestCleared > prevPb.best) {
-            localStore.pb.game121 = { best: session.bestCleared };
-          }
-        }
-      }
-
-      if (session.logs.length > 0) {
-        localStore.history.unshift({ label: session.title, date, summary });
-        localStore.history = localStore.history.slice(0, 25);
-        saveStore();
       }
 
       document.getElementById('summaryTitle').textContent = title;
@@ -1463,8 +1291,6 @@
     function closeModal(id) {
       document.getElementById(id).style.display = 'none';
     }
-
-    renderMenu();
   </script>
 </body>
 </html>
