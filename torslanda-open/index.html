@@ -1,1 +1,533 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Torslanda Open – Torslanda Dartklubb</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            slate: {
+              950: '#040914',
+              900: '#091528',
+              800: '#122642',
+            },
+            sky: {
+              300: '#7dd3fc',
+              400: '#38bdf8',
+              500: '#0ea5e9',
+              600: '#0284c7',
+            },
+            amber: {
+              300: '#fcd34d',
+              400: '#f59e0b',
+              500: '#d97706',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    .watermark-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.06;
+      background-image: url('../TDKflygtorn%20%281%29.svg');
+      background-repeat: no-repeat;
+      background-position: center 45%;
+      background-size: min(70vw, 680px);
+      filter: brightness(0) saturate(100%) invert(78%) sepia(24%) saturate(1350%) hue-rotate(168deg) brightness(103%) contrast(96%);
+    }
+    .logo-silver {
+      filter: brightness(0) saturate(100%) invert(86%) sepia(8%) saturate(240%) hue-rotate(175deg) brightness(98%) contrast(94%) drop-shadow(0 1px 2px rgba(0, 0, 0, 0.75));
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen px-4 py-10 relative">
+  <div class="watermark-layer" aria-hidden="true"></div>
 
+  <main class="relative z-10 w-full max-w-2xl mx-auto bg-slate-900/95 border border-slate-800 rounded-3xl p-6 sm:p-10 shadow-2xl space-y-7">
+    <div class="flex items-center justify-between gap-3">
+      <a
+        href="../"
+        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-xs sm:text-sm font-bold text-slate-200 transition"
+      >
+        ← Startsidan
+      </a>
+      <button
+        type="button"
+        onclick="openAdminModal()"
+        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-300 hover:text-white transition"
+      >
+        🔒 Admin
+      </button>
+    </div>
+
+    <header class="text-center space-y-3">
+      <div class="flex justify-center">
+        <img
+          src="../TDKpilar%20%281%29.svg"
+          alt="Torslanda Dartklubb logotyp"
+          class="h-16 w-auto object-contain logo-silver"
+          onerror="this.style.display='none'"
+        >
+      </div>
+      <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/15 border border-amber-300/40 text-amber-300 text-xs font-extrabold uppercase tracking-wider">
+        🏆 Kommande tävling
+      </div>
+      <h1 class="text-3xl sm:text-5xl font-black text-white tracking-tight">
+        Torslanda Open
+      </h1>
+      <p class="text-slate-300 text-base sm:text-lg leading-relaxed">
+        Lördag <strong>13 mars 2027</strong> på Restaurang Hörnet. Öppen klass med plats för upp till 64 spelare.
+      </p>
+    </header>
+
+    <section class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+      <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-4 text-center">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Datum</div>
+        <div class="mt-1 text-base font-extrabold text-white">13 mars 2027</div>
+      </div>
+      <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-4 text-center">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Plats</div>
+        <div class="mt-1 text-base font-extrabold text-white">Restaurang Hörnet</div>
+      </div>
+      <div class="col-span-2 sm:col-span-1 bg-slate-950/90 border border-slate-800 rounded-2xl p-4 text-center">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Anmälda</div>
+        <div id="publicCount" class="mt-1 text-base font-extrabold text-amber-300">0 / 64</div>
+      </div>
+    </section>
+
+    <div class="pt-1 flex flex-col gap-3">
+      <button
+        type="button"
+        onclick="openRegisterModal()"
+        class="inline-flex items-center justify-center w-full px-7 py-4 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-lg shadow-lg shadow-amber-950/40 transition transform hover:-translate-y-0.5"
+      >
+        🎯 Anmäl dig till Torslanda Open
+      </button>
+    </div>
+
+    <!-- ADMIN-PANEL (visas när admin är upplåst) -->
+    <section id="adminPanel" class="hidden bg-slate-950/95 border border-sky-400/40 rounded-2xl p-5 sm:p-6 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-lg font-extrabold text-white">Admin – Anmälda spelare</h2>
+          <p id="adminStorageNote" class="text-xs text-slate-400"></p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            onclick="exportCsv()"
+            class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-sky-300 transition"
+          >
+            Exportera CSV
+          </button>
+          <button
+            type="button"
+            onclick="lockAdmin()"
+            class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-300 transition"
+          >
+            Lås
+          </button>
+        </div>
+      </div>
+
+      <div id="adminList" class="space-y-2 text-sm"></div>
+    </section>
+
+    <footer class="pt-5 border-t border-slate-800/80 text-center text-xs sm:text-sm text-slate-400 space-y-1">
+      <p>Restaurang Hörnet, Gamla Flygplatsvägen 18, Torslanda</p>
+      <p>
+        <a href="tel:0707561305" class="text-sky-400 hover:underline">0707561305</a>
+        <span class="mx-2 text-slate-700">•</span>
+        <a href="mailto:torslandadartklubb@gmail.com" class="text-sky-400 hover:underline">torslandadartklubb@gmail.com</a>
+      </p>
+    </footer>
+  </main>
+
+  <!-- MODAL: ANMÄLAN (utan betalning) -->
+  <div
+    id="registerModal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-sm p-4"
+    onclick="handleBackdropClick(event, 'registerModal')"
+  >
+    <div class="w-full max-w-md bg-slate-900 border border-slate-700 rounded-3xl p-6 sm:p-7 shadow-2xl relative max-h-[92vh] overflow-y-auto">
+      <button
+        type="button"
+        onclick="closeModal('registerModal')"
+        aria-label="Stäng"
+        class="absolute top-4 right-4 w-9 h-9 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white flex items-center justify-center font-bold"
+      >
+        ✕
+      </button>
+
+      <div class="text-center space-y-2 mb-5">
+        <h2 class="text-2xl font-extrabold text-white">Anmäl dig till Torslanda Open</h2>
+        <p class="text-sm text-slate-300">
+          Lördag 13 mars 2027 • Restaurang Hörnet. Ingen betalning i formuläret.
+        </p>
+      </div>
+
+      <form id="registerForm" class="space-y-4 text-left" onsubmit="submitRegistration(event)">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="regFirstName" class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">
+              Förnamn
+            </label>
+            <input
+              id="regFirstName"
+              type="text"
+              required
+              placeholder="Anders"
+              class="w-full px-4 py-3 rounded-xl bg-slate-800 border border-slate-700 text-white placeholder-slate-400 focus:outline-none focus:border-amber-400"
+            >
+          </div>
+
+          <div>
+            <label for="regLastName" class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">
+              Efternamn
+            </label>
+            <input
+              id="regLastName"
+              type="text"
+              required
+              placeholder="Andersson"
+              class="w-full px-4 py-3 rounded-xl bg-slate-800 border border-slate-700 text-white placeholder-slate-400 focus:outline-none focus:border-amber-400"
+            >
+          </div>
+        </div>
+
+        <div>
+          <label for="regPhone" class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">
+            Telefonnummer
+          </label>
+          <input
+            id="regPhone"
+            type="tel"
+            required
+            placeholder="070-123 45 67"
+            class="w-full px-4 py-3 rounded-xl bg-slate-800 border border-slate-700 text-white placeholder-slate-400 focus:outline-none focus:border-amber-400"
+          >
+        </div>
+
+        <div>
+          <label for="regEmail" class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">
+            E-postadress
+          </label>
+          <input
+            id="regEmail"
+            type="email"
+            required
+            placeholder="namn@exempel.se"
+            class="w-full px-4 py-3 rounded-xl bg-slate-800 border border-slate-700 text-white placeholder-slate-400 focus:outline-none focus:border-amber-400"
+          >
+        </div>
+
+        <div id="regError" class="hidden text-sm font-semibold text-red-300 bg-red-950/60 border border-red-800 rounded-xl p-3"></div>
+        <div id="regSuccess" class="hidden text-sm font-semibold text-emerald-300 bg-emerald-950/60 border border-emerald-800 rounded-xl p-3 text-center"></div>
+
+        <button
+          id="submitRegBtn"
+          type="submit"
+          class="w-full py-3.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-base shadow-lg transition disabled:opacity-50"
+        >
+          Skicka anmälan
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ADMIN-INLOGGNING -->
+  <div
+    id="adminModal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-sm p-4"
+    onclick="handleBackdropClick(event, 'adminModal')"
+  >
+    <div class="w-full max-w-sm bg-slate-900 border border-slate-700 rounded-3xl p-6 shadow-2xl relative space-y-4">
+      <button
+        type="button"
+        onclick="closeModal('adminModal')"
+        aria-label="Stäng"
+        class="absolute top-4 right-4 w-9 h-9 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white flex items-center justify-center font-bold"
+      >
+        ✕
+      </button>
+
+      <div class="text-center space-y-1">
+        <h2 class="text-xl font-extrabold text-white">Admin – Torslanda Open</h2>
+        <p class="text-xs text-slate-400">Ange adminkod för att se anmälda spelare.</p>
+      </div>
+
+      <form onsubmit="unlockAdmin(event)" class="space-y-3">
+        <input
+          id="adminPinInput"
+          type="password"
+          required
+          placeholder="Adminkod"
+          class="w-full px-4 py-3 rounded-xl bg-slate-800 border border-slate-700 text-white text-center placeholder-slate-400 focus:outline-none focus:border-sky-400"
+        >
+        <div id="adminError" class="hidden text-xs font-semibold text-red-300 bg-red-950/60 border border-red-800 rounded-xl p-2.5 text-center">
+          Fel kod. Försök igen.
+        </div>
+        <button
+          type="submit"
+          class="w-full py-3 rounded-2xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-sm transition"
+        >
+          Visa anmälda spelare
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'https://oeulqmuxtyvscebxyruw.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_NT-kLeXhDina-yYT4KB-2A_GNEnINje';
+    const TABLE_NAME = 'tournament_registrations';
+    const STORAGE_KEY = 'tdk_open_2027_registrations';
+    const ADMIN_PIN = 'tdk2027'; // Byt till din egen kod innan publicering
+
+    const supabaseClient = window.supabase?.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    let usingSupabase = false;
+    let adminUnlocked = false;
+    let registrations = [];
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    function handleBackdropClick(e, id) {
+      if (e.target.id === id) closeModal(id);
+    }
+
+    function openRegisterModal() {
+      document.getElementById('regError').classList.add('hidden');
+      document.getElementById('regSuccess').classList.add('hidden');
+      openModal('registerModal');
+    }
+
+    function openAdminModal() {
+      if (adminUnlocked) {
+        document.getElementById('adminPanel').classList.remove('hidden');
+        renderAdminList();
+        return;
+      }
+      document.getElementById('adminPinInput').value = '';
+      document.getElementById('adminError').classList.add('hidden');
+      openModal('adminModal');
+    }
+
+    function unlockAdmin(e) {
+      e.preventDefault();
+      const pin = document.getElementById('adminPinInput').value;
+      if (pin !== ADMIN_PIN) {
+        document.getElementById('adminError').classList.remove('hidden');
+        return;
+      }
+      adminUnlocked = true;
+      closeModal('adminModal');
+      document.getElementById('adminPanel').classList.remove('hidden');
+      loadRegistrations();
+    }
+
+    function lockAdmin() {
+      adminUnlocked = false;
+      document.getElementById('adminPanel').classList.add('hidden');
+    }
+
+    function readLocal() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      } catch {
+        return [];
+      }
+    }
+
+    function writeLocal(items) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    }
+
+    async function loadRegistrations() {
+      if (supabaseClient) {
+        const { data, error } = await supabaseClient
+          .from(TABLE_NAME)
+          .select('id, first_name, last_name, phone, email, created_at')
+          .eq('tournament', 'torslanda-open-2027')
+          .order('created_at', { ascending: true });
+
+        if (!error && Array.isArray(data)) {
+          usingSupabase = true;
+          registrations = data;
+          updateCountAndAdmin();
+          return;
+        }
+      }
+      usingSupabase = false;
+      registrations = readLocal();
+      updateCountAndAdmin();
+    }
+
+    function updateCountAndAdmin() {
+      document.getElementById('publicCount').textContent = `${registrations.length} / 64`;
+      document.getElementById('adminStorageNote').textContent = usingSupabase
+        ? `Synkad med Supabase (${registrations.length} / 64 platser)`
+        : `Lokal lista i denna webbläsare (${registrations.length} / 64 platser)`;
+      if (adminUnlocked) renderAdminList();
+    }
+
+    function renderAdminList() {
+      const box = document.getElementById('adminList');
+      if (!registrations.length) {
+        box.innerHTML = '<div class="text-slate-400 text-center py-4">Inga anmälda spelare ännu.</div>';
+        return;
+      }
+      box.innerHTML = registrations.map((r, i) => `
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 bg-slate-900 border border-slate-800 rounded-xl px-4 py-3">
+          <div>
+            <div class="font-bold text-white">${i + 1}. ${escapeHtml(r.first_name)} ${escapeHtml(r.last_name)}</div>
+            <div class="text-xs text-slate-400">${escapeHtml(r.phone)} • ${escapeHtml(r.email)}</div>
+          </div>
+          <button
+            type="button"
+            onclick="removeRegistration('${r.id}')"
+            class="px-3 py-1.5 rounded-lg bg-red-950/60 hover:bg-red-900/70 border border-red-800/70 text-xs font-bold text-red-200 self-start sm:self-center transition"
+          >
+            Ta bort
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    async function submitRegistration(e) {
+      e.preventDefault();
+      const first_name = document.getElementById('regFirstName').value.trim();
+      const last_name = document.getElementById('regLastName').value.trim();
+      const phone = document.getElementById('regPhone').value.trim();
+      const email = document.getElementById('regEmail').value.trim();
+
+      const errEl = document.getElementById('regError');
+      const okEl = document.getElementById('regSuccess');
+      const btn = document.getElementById('submitRegBtn');
+
+      errEl.classList.add('hidden');
+      okEl.classList.add('hidden');
+
+      if (!first_name || !last_name || !phone || !email) {
+        errEl.textContent = 'Fyll i förnamn, efternamn, telefonnummer och e-postadress.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      if (registrations.length >= 64) {
+        errEl.textContent = 'Turneringen är fulltecknad (64/64 spelare).';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Skickar...';
+
+      if (supabaseClient) {
+        const { data, error } = await supabaseClient
+          .from(TABLE_NAME)
+          .insert({
+            tournament: 'torslanda-open-2027',
+            first_name,
+            last_name,
+            phone,
+            email
+          })
+          .select('id, first_name, last_name, phone, email, created_at')
+          .single();
+
+        if (!error && data) {
+          usingSupabase = true;
+          registrations.push(data);
+          btn.disabled = false;
+          btn.textContent = 'Skicka anmälan';
+          document.getElementById('registerForm').reset();
+          okEl.textContent = `Tack ${first_name}! Du är nu anmäld till Torslanda Open.`;
+          okEl.classList.remove('hidden');
+          updateCountAndAdmin();
+          return;
+        }
+      }
+
+      const localEntry = {
+        id: String(Date.now()),
+        first_name,
+        last_name,
+        phone,
+        email,
+        created_at: new Date().toISOString()
+      };
+      const localList = readLocal();
+      localList.push(localEntry);
+      writeLocal(localList);
+      registrations = localList;
+
+      btn.disabled = false;
+      btn.textContent = 'Skicka anmälan';
+      document.getElementById('registerForm').reset();
+      okEl.textContent = `Tack ${first_name}! Din anmälan är sparad.`;
+      okEl.classList.remove('hidden');
+      updateCountAndAdmin();
+    }
+
+    async function removeRegistration(id) {
+      if (usingSupabase && supabaseClient) {
+        const { error } = await supabaseClient.from(TABLE_NAME).delete().eq('id', id);
+        if (!error) {
+          registrations = registrations.filter(r => String(r.id) !== String(id));
+          updateCountAndAdmin();
+          return;
+        }
+      }
+      const next = readLocal().filter(r => String(r.id) !== String(id));
+      writeLocal(next);
+      registrations = next;
+      updateCountAndAdmin();
+    }
+
+    function exportCsv() {
+      const headers = ['Förnamn', 'Efternamn', 'Telefon', 'E-post'];
+      const rows = registrations.map(r => [r.first_name, r.last_name, r.phone, r.email]);
+      const csv = [headers, ...rows]
+        .map(cols => cols.map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(';'))
+        .join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'torslanda-open-2027-anmalda.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    loadRegistrations();
+  </script>
+</body>
+</html>
