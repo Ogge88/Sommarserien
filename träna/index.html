@@ -137,6 +137,10 @@
       transition: transform 0.1s, border-color 0.15s;
     }
 
+    .mode-card.full {
+      grid-column: span 2;
+    }
+
     .mode-card:hover {
       border-color: var(--border-strong);
     }
@@ -310,10 +314,25 @@
       font-weight: 700;
       color: #bae6fd;
       flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      align-items: center;
     }
 
     .target-banner strong {
       color: var(--amber-bright);
+    }
+
+    .hint-toggle-btn {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 8px;
+      cursor: pointer;
     }
 
     .log-scroll {
@@ -543,6 +562,12 @@
           <strong>Utgångar</strong>
           <span>20 slumpmässiga finishar (40–170) med förslag.</span>
           <div id="pbCheckout" class="pb">PB: –</div>
+        </button>
+
+        <button class="mode-card full" onclick="startTraining('game121')">
+          <strong>121</strong>
+          <span>Starta på 121 med 9 pilar (3 vändor). Gå ut för +1, stanna kvar vid miss.</span>
+          <div id="pbGame121" class="pb">PB: –</div>
         </button>
       </div>
 
@@ -844,6 +869,8 @@
         pb.bobs27 ? `PB: ${pb.bobs27.score} poäng` : 'PB: –';
       document.getElementById('pbCheckout').textContent =
         pb.checkout ? `PB: ${pb.checkout.hits}/20` : 'PB: –';
+      document.getElementById('pbGame121').textContent =
+        pb.game121 ? `PB: ${pb.game121.best}` : 'PB: –';
 
       const list = document.getElementById('historyList');
       if (!localStore.history.length) {
@@ -872,6 +899,8 @@
       } else if (mode === 'checkout') {
         const targets = Array.from({ length: 20 }, () => CHECKOUT_POOL[Math.floor(Math.random() * CHECKOUT_POOL.length)]);
         session = { mode, title: 'Utgångar', targets, index: 0, hits: 0, showHint: false, logs: [], history: [] };
+      } else if (mode === 'game121') {
+        session = { mode, title: '121', target: 121, remaining: 121, dartsLeft: 9, bestCleared: 0, cleared: 0, input: '', showHint: false, logs: [], history: [] };
       }
 
       closeModal('summaryModal');
@@ -926,9 +955,9 @@
       renderTrain();
     }
 
-    /* === 100 DARTS === */
+    /* === NUMPAD (100 DARTS & 121) === */
     function pressKey(d) {
-      if (!session || session.mode !== 'highscore') return;
+      if (!session || (session.mode !== 'highscore' && session.mode !== 'game121')) return;
       if (session.input.length >= 3) return;
       if (session.input === '0' && d === '0') return;
       session.input = session.input === '0' ? d : session.input + d;
@@ -936,7 +965,7 @@
     }
 
     function pressBack() {
-      if (!session || session.mode !== 'highscore') return;
+      if (!session || (session.mode !== 'highscore' && session.mode !== 'game121')) return;
       session.input = session.input.slice(0, -1);
       renderTrain();
     }
@@ -966,6 +995,64 @@
         finishSession(false);
         return;
       }
+      renderTrain();
+    }
+
+    /* === 121 === */
+    function submitGame121() {
+      if (!session || session.mode !== 'game121') return;
+      const val = session.input === '' ? 0 : parseInt(session.input, 10);
+      if (isNaN(val) || val < 0 || val > 180 || BOGEY_SCORES.has(val)) {
+        showError('Ogiltig 3-pilars poäng.');
+        session.input = '';
+        renderTrain();
+        return;
+      }
+
+      const prev = snapshot();
+      prev.history = [];
+      session.history.push(prev);
+
+      const newRem = session.remaining - val;
+      const usedRound = (9 - session.dartsLeft) / 3 + 1;
+      session.input = '';
+
+      if (newRem === 0) {
+        session.logs.unshift({
+          text: `${session.target}: Utgång på ${val}p (vända ${usedRound}) ✓`,
+          cls: 'ok'
+        });
+        session.bestCleared = Math.max(session.bestCleared, session.target);
+        session.cleared += 1;
+        session.target += 1;
+        session.remaining = session.target;
+        session.dartsLeft = 9;
+        session.showHint = false;
+      } else if (newRem < 0 || newRem === 1) {
+        session.logs.unshift({
+          text: `${session.target}: Bust (${val}p) – stannar kvar`,
+          cls: 'miss'
+        });
+        session.remaining = session.target;
+        session.dartsLeft = 9;
+      } else {
+        session.remaining = newRem;
+        session.dartsLeft -= 3;
+        if (session.dartsLeft <= 0) {
+          session.logs.unshift({
+            text: `${session.target}: ${val}p (${newRem} kvar) – miss, stannar kvar`,
+            cls: 'miss'
+          });
+          session.remaining = session.target;
+          session.dartsLeft = 9;
+        } else {
+          session.logs.unshift({
+            text: `${session.target} • vända ${usedRound}: ${val}p (${newRem} kvar)`,
+            cls: ''
+          });
+        }
+      }
+
       renderTrain();
     }
 
@@ -1034,9 +1121,9 @@
       renderTrain();
     }
 
-    /* === UTGÅNGAR === */
+    /* === UTGÅNGAR & HINT === */
     function toggleHint() {
-      if (!session || session.mode !== 'checkout') return;
+      if (!session || (session.mode !== 'checkout' && session.mode !== 'game121')) return;
       session.showHint = !session.showHint;
       renderTrain();
     }
@@ -1095,6 +1182,17 @@
         if (!prevPb || session.hits > prevPb.hits) {
           localStore.pb.checkout = { hits: session.hits };
         }
+      } else if (session.mode === 'game121') {
+        title = session.bestCleared > 0 ? 'Bra kört!' : 'Pass avslutat';
+        summary = session.bestCleared > 0
+          ? `Högsta utgång: ${session.bestCleared} (${session.cleared} st)`
+          : `Stannade på ${session.target}`;
+        if (session.bestCleared > 0) {
+          const prevPb = localStore.pb.game121;
+          if (!prevPb || session.bestCleared > prevPb.best) {
+            localStore.pb.game121 = { best: session.bestCleared };
+          }
+        }
       }
 
       if (session.logs.length > 0) {
@@ -1122,7 +1220,7 @@
         document.getElementById('stat2Val').textContent = avg;
         document.getElementById('stat3Label').textContent = 'Pilar';
         document.getElementById('stat3Val').textContent = session.darts;
-        banner.textContent = 'Mata in 3-pilars poäng (tomt = 0)';
+        banner.innerHTML = 'Mata in 3-pilars poäng (tomt = 0)';
         controls.innerHTML = `
           <div class="input-preview">${session.input || '0'}</div>
           <div class="numpad">
@@ -1131,6 +1229,32 @@
             <button onclick="pressKey('7')">7</button><button onclick="pressKey('8')">8</button><button onclick="pressKey('9')">9</button>
             <button onclick="pressBack()">⌫</button><button onclick="pressKey('0')">0</button>
             <button class="btn-enter" onclick="submitHighscore()">Enter</button>
+          </div>
+        `;
+      } else if (session.mode === 'game121') {
+        const hint = getCheckoutSuggestion(session.remaining);
+        const roundNum = (9 - session.dartsLeft) / 3 + 1;
+        document.getElementById('trainMeta').textContent = `Vända ${roundNum}/3`;
+        document.getElementById('stat1Label').textContent = 'Rest';
+        document.getElementById('stat1Val').textContent = session.remaining;
+        document.getElementById('stat2Label').textContent = 'Mål';
+        document.getElementById('stat2Val').textContent = session.target;
+        document.getElementById('stat3Label').textContent = 'Pilar kvar';
+        document.getElementById('stat3Val').textContent = session.dartsLeft;
+        banner.innerHTML = `
+          <div>${session.showHint
+            ? `Förslag på <strong>${session.remaining}</strong>: <strong>${hint}</strong>`
+            : `Mata in vad du kastade på 3 pilar (rest = <strong>${session.remaining}</strong>)`}</div>
+          <button class="hint-toggle-btn" onclick="toggleHint()">${session.showHint ? 'Dölj förslag' : 'Visa utgångsförslag'}</button>
+        `;
+        controls.innerHTML = `
+          <div class="input-preview">${session.input || '0'}</div>
+          <div class="numpad">
+            <button onclick="pressKey('1')">1</button><button onclick="pressKey('2')">2</button><button onclick="pressKey('3')">3</button>
+            <button onclick="pressKey('4')">4</button><button onclick="pressKey('5')">5</button><button onclick="pressKey('6')">6</button>
+            <button onclick="pressKey('7')">7</button><button onclick="pressKey('8')">8</button><button onclick="pressKey('9')">9</button>
+            <button onclick="pressBack()">⌫</button><button onclick="pressKey('0')">0</button>
+            <button class="btn-enter" onclick="submitGame121()">Enter</button>
           </div>
         `;
       } else if (session.mode === 'atc') {
