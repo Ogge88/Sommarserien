@@ -628,6 +628,12 @@
       box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.28);
     }
 
+    .big-score-box.thinking {
+      border-color: var(--sky);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.35);
+      color: #e0f2fe;
+    }
+
     .big-score-box.can-pick-starter {
       cursor: pointer;
     }
@@ -690,7 +696,12 @@
       cursor: pointer;
     }
 
-    .action-bar button:active {
+    .action-bar button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .action-bar button:active:not(:disabled) {
       transform: scale(0.97);
     }
 
@@ -719,12 +730,17 @@
       transition: background 0.12s, transform 0.08s;
     }
 
-    .numpad button:hover {
+    .numpad button:hover:not(:disabled) {
       background: #2b5491;
       border-color: var(--border-strong);
     }
 
-    .numpad button:active {
+    .numpad button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .numpad button:active:not(:disabled) {
       transform: scale(0.96);
     }
 
@@ -883,6 +899,18 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
+    }
+
+    .checkout-darts-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .checkout-darts-grid .modal-btn {
+      margin-bottom: 0;
+      font-size: 22px;
     }
 
     .modal-btn {
@@ -1101,25 +1129,25 @@
       <div id="matchErrorBanner" class="error-banner">Ogiltig poäng!</div>
 
       <div class="action-bar">
-        <button type="button" onclick="openAiMatchModal()">Ny match</button>
-        <button type="button" onclick="undoAiThrow()">Ångra</button>
+        <button type="button" data-ai-lock onclick="openAiMatchModal()">Ny match</button>
+        <button type="button" data-ai-lock onclick="undoAiThrow()">Ångra</button>
         <button type="button" onclick="openAiStatsModal()">Stats</button>
         <button type="button" onclick="requestLeaveMenu()">Meny</button>
       </div>
 
       <div class="numpad">
-        <button type="button" onclick="pressAiKey('1')">1</button>
-        <button type="button" onclick="pressAiKey('2')">2</button>
-        <button type="button" onclick="pressAiKey('3')">3</button>
-        <button type="button" onclick="pressAiKey('4')">4</button>
-        <button type="button" onclick="pressAiKey('5')">5</button>
-        <button type="button" onclick="pressAiKey('6')">6</button>
-        <button type="button" onclick="pressAiKey('7')">7</button>
-        <button type="button" onclick="pressAiKey('8')">8</button>
-        <button type="button" onclick="pressAiKey('9')">9</button>
-        <button type="button" onclick="pressAiBackspace()">⌫</button>
-        <button type="button" onclick="pressAiKey('0')">0</button>
-        <button type="button" class="btn-enter" onclick="submitAiScore()">Enter</button>
+        <button type="button" data-ai-lock onclick="pressAiKey('1')">1</button>
+        <button type="button" data-ai-lock onclick="pressAiKey('2')">2</button>
+        <button type="button" data-ai-lock onclick="pressAiKey('3')">3</button>
+        <button type="button" data-ai-lock onclick="pressAiKey('4')">4</button>
+        <button type="button" data-ai-lock onclick="pressAiKey('5')">5</button>
+        <button type="button" data-ai-lock onclick="pressAiKey('6')">6</button>
+        <button type="button" data-ai-lock onclick="pressAiKey('7')">7</button>
+        <button type="button" data-ai-lock onclick="pressAiKey('8')">8</button>
+        <button type="button" data-ai-lock onclick="pressAiKey('9')">9</button>
+        <button type="button" data-ai-lock onclick="pressAiBackspace()">⌫</button>
+        <button type="button" data-ai-lock onclick="pressAiKey('0')">0</button>
+        <button type="button" data-ai-lock class="btn-enter" onclick="submitAiScore()">Enter</button>
       </div>
     </div>
 
@@ -1153,6 +1181,20 @@
 
         <button type="button" class="modal-btn amber" onclick="startAiMatch()">Starta match</button>
         <button type="button" class="modal-btn secondary" onclick="closeModal('aiMatchModal')">Avbryt</button>
+      </div>
+    </div>
+
+    <!-- MODAL: UTGÅNG (HUR MÅNGA PILAR) -->
+    <div id="checkoutModal" class="modal-overlay">
+      <div class="modal-card">
+        <h2>Hur många pilar</h2>
+        <p id="checkoutInfo">Utgång på sista vändan</p>
+        <div class="checkout-darts-grid">
+          <button type="button" class="modal-btn amber" onclick="confirmAiCheckout(1)">1</button>
+          <button type="button" class="modal-btn amber" onclick="confirmAiCheckout(2)">2</button>
+          <button type="button" class="modal-btn amber" onclick="confirmAiCheckout(3)">3</button>
+        </div>
+        <button type="button" class="modal-btn secondary" onclick="cancelAiCheckout()">Avbryt</button>
       </div>
     </div>
 
@@ -1242,6 +1284,7 @@
   <script>
     const BOGEY_SCORES = new Set([163, 166, 169, 172, 173, 175, 176, 178, 179]);
     const IMPOSSIBLE_CHECKOUTS = new Set([169, 168, 166, 165, 163, 162, 159]);
+    const AI_TURN_DELAY_MS = 550;
     const CHECKOUT_POOL = [
       40, 41, 42, 48, 50, 52, 56, 60, 61, 64, 65, 68, 70, 72, 75, 76, 80, 81, 84, 85,
       88, 90, 92, 95, 96, 100, 101, 104, 105, 108, 110, 112, 116, 120, 121, 124, 125,
@@ -1339,12 +1382,22 @@
     let session = null;
     let aiMatch = null;
     let editingCell = null;
+    let pendingAiCheckout = null;
+    let aiTimerId = null;
 
     let aiStartConfig = 501;
     let aiLegsConfig = 3;
     let aiLevelConfig = 5;
 
+    function clearAiTimer() {
+      if (aiTimerId !== null) {
+        clearTimeout(aiTimerId);
+        aiTimerId = null;
+      }
+    }
+
     function openAiMatchModal() {
+      if (aiMatch && (aiMatch.aiThinking || pendingAiCheckout)) return;
       document.querySelectorAll('.preset-chip[data-startx01]').forEach(btn => {
         btn.classList.toggle('active', parseInt(btn.dataset.startx01, 10) === aiStartConfig);
       });
@@ -1382,6 +1435,9 @@
     }
 
     function startAiMatch() {
+      clearAiTimer();
+      pendingAiCheckout = null;
+      editingCell = null;
       const profile = getAiProfile(aiLevelConfig);
       session = null;
       aiMatch = {
@@ -1393,6 +1449,7 @@
         legs: [0, 0],
         legStarter: 0,
         currentPlayer: 0,
+        aiThinking: false,
         rounds: [[], []],
         dartsLog: [[], []],
         currentInput: '',
@@ -1432,7 +1489,7 @@
     }
 
     function canPickAiStarter() {
-      return aiMatch && aiMatch.rounds[0].length === 0 && aiMatch.rounds[1].length === 0;
+      return aiMatch && !aiMatch.aiThinking && !pendingAiCheckout && aiMatch.rounds[0].length === 0 && aiMatch.rounds[1].length === 0;
     }
 
     function selectAiStarter(p) {
@@ -1451,7 +1508,7 @@
     }
 
     function pressAiKey(d) {
-      if (!aiMatch || editingCell || aiMatch.currentPlayer !== 0) return;
+      if (!aiMatch || aiMatch.aiThinking || pendingAiCheckout || editingCell || aiMatch.currentPlayer !== 0) return;
       if (aiMatch.currentInput.length >= 3) return;
       if (aiMatch.currentInput === '0' && d === '0') return;
       aiMatch.currentInput = aiMatch.currentInput === '0' ? d : aiMatch.currentInput + d;
@@ -1459,13 +1516,13 @@
     }
 
     function pressAiBackspace() {
-      if (!aiMatch || editingCell || aiMatch.currentPlayer !== 0) return;
+      if (!aiMatch || aiMatch.aiThinking || pendingAiCheckout || editingCell || aiMatch.currentPlayer !== 0) return;
       aiMatch.currentInput = aiMatch.currentInput.slice(0, -1);
       renderAiMatch();
     }
 
     function submitRemainingFromAiCell(p) {
-      if (!aiMatch || editingCell || p !== 0 || aiMatch.currentPlayer !== 0) return;
+      if (!aiMatch || aiMatch.aiThinking || pendingAiCheckout || editingCell || p !== 0 || aiMatch.currentPlayer !== 0) return;
       if (aiMatch.currentInput === '') {
         showMatchError('Skriv vad som är kvar först, tryck sedan på Kvar.');
         return;
@@ -1482,9 +1539,39 @@
     }
 
     function submitAiScore() {
-      if (!aiMatch || editingCell || aiMatch.currentPlayer !== 0) return;
+      if (!aiMatch || aiMatch.aiThinking || pendingAiCheckout || editingCell || aiMatch.currentPlayer !== 0) return;
       const score = aiMatch.currentInput === '' ? 0 : parseInt(aiMatch.currentInput, 10);
       applyAiPlayerScore(score);
+    }
+
+    function scheduleAiTurn() {
+      clearAiTimer();
+      aiMatch.currentPlayer = 1;
+      aiMatch.aiThinking = true;
+      renderAiMatch();
+
+      const matchRef = aiMatch;
+      aiTimerId = setTimeout(() => {
+        aiTimerId = null;
+        if (!aiMatch || aiMatch !== matchRef) return;
+
+        const aiRem = getAiRemaining(1);
+        const aiScore = computeAiTurn(aiRem, aiMatch.aiLevel);
+        const aiNext = aiRem - aiScore;
+
+        aiMatch.rounds[1].push(aiScore);
+        aiMatch.dartsLog[1].push(3);
+        aiMatch.aiThinking = false;
+        recalculateAiStats();
+
+        if (aiNext === 0) {
+          awardAiLeg(1);
+          return;
+        }
+
+        aiMatch.currentPlayer = 0;
+        renderAiMatch();
+      }, AI_TURN_DELAY_MS);
     }
 
     function applyAiPlayerScore(score) {
@@ -1504,6 +1591,14 @@
         return;
       }
 
+      if (nextRem === 0) {
+        pendingAiCheckout = { player: 0, score, inputBackup: aiMatch.currentInput };
+        document.getElementById('checkoutInfo').textContent =
+          `Du gick ut på ${score}. Hur många pilar?`;
+        document.getElementById('checkoutModal').style.display = 'flex';
+        return;
+      }
+
       aiMatch.history.push(JSON.parse(JSON.stringify({
         currentPlayer: aiMatch.currentPlayer,
         legStarter: aiMatch.legStarter,
@@ -1517,29 +1612,49 @@
       aiMatch.currentInput = '';
       recalculateAiStats();
 
-      if (nextRem === 0) {
-        awardAiLeg(0);
-        return;
-      }
+      scheduleAiTurn();
+    }
 
-      const aiRem = getAiRemaining(1);
-      const aiScore = computeAiTurn(aiRem, aiMatch.aiLevel);
-      const aiNext = aiRem - aiScore;
-
-      aiMatch.rounds[1].push(aiScore);
-      aiMatch.dartsLog[1].push(3);
-      recalculateAiStats();
-
-      if (aiNext === 0) {
-        awardAiLeg(1);
-        return;
-      }
-
-      aiMatch.currentPlayer = 0;
+    function cancelAiCheckout() {
+      if (!pendingAiCheckout || !aiMatch) return;
+      aiMatch.currentInput = pendingAiCheckout.inputBackup;
+      pendingAiCheckout = null;
+      closeModal('checkoutModal');
       renderAiMatch();
     }
 
+    function confirmAiCheckout(dartsUsed) {
+      if (!pendingAiCheckout || !aiMatch) return;
+      const { player: p, score } = pendingAiCheckout;
+      pendingAiCheckout = null;
+      closeModal('checkoutModal');
+
+      aiMatch.history.push(JSON.parse(JSON.stringify({
+        currentPlayer: aiMatch.currentPlayer,
+        legStarter: aiMatch.legStarter,
+        rounds: aiMatch.rounds,
+        dartsLog: aiMatch.dartsLog,
+        stats: aiMatch.stats
+      })));
+
+      if (aiMatch.rounds[p][aiMatch.rounds[p].length - 1] !== score) {
+        aiMatch.rounds[p].push(score);
+        aiMatch.dartsLog[p].push(dartsUsed);
+      } else {
+        aiMatch.dartsLog[p][aiMatch.dartsLog[p].length - 1] = dartsUsed;
+      }
+      aiMatch.currentInput = '';
+      recalculateAiStats();
+
+      renderAiMatch();
+      setTimeout(() => awardAiLeg(p), 120);
+    }
+
     function awardAiLeg(winnerIdx) {
+      clearAiTimer();
+      aiMatch.aiThinking = false;
+      pendingAiCheckout = null;
+      editingCell = null;
       aiMatch.legs[winnerIdx] += 1;
       renderAiMatch();
 
@@ -1560,29 +1675,32 @@
       recalculateAiStats();
 
       if (nextStarter === 1) {
-        const aiScore = computeAiTurn(aiMatch.startScore, aiMatch.aiLevel);
-        aiMatch.rounds[1].push(aiScore);
-        aiMatch.dartsLog[1].push(3);
-        aiMatch.currentPlayer = 0;
-        recalculateAiStats();
+        scheduleAiTurn();
+        return;
       }
       renderAiMatch();
     }
 
     function undoAiThrow() {
-      if (!aiMatch || aiMatch.history.length === 0) return;
+      if (pendingAiCheckout) {
+        cancelAiCheckout();
+        return;
+      }
+      if (!aiMatch || aiMatch.aiThinking || aiMatch.history.length === 0) return;
+      clearAiTimer();
       const prev = aiMatch.history.pop();
       aiMatch.currentPlayer = prev.currentPlayer;
       aiMatch.legStarter = prev.legStarter;
       aiMatch.rounds = prev.rounds;
       aiMatch.dartsLog = prev.dartsLog;
       aiMatch.stats = prev.stats;
+      aiMatch.aiThinking = false;
       aiMatch.currentInput = '';
       renderAiMatch();
     }
 
     function openEditAiScore(player, roundIndex) {
-      if (!aiMatch || aiMatch.rounds[player][roundIndex] === undefined) return;
+      if (!aiMatch || aiMatch.aiThinking || pendingAiCheckout || aiMatch.rounds[player][roundIndex] === undefined) return;
       const currentVal = aiMatch.rounds[player][roundIndex];
       editingCell = { player, roundIndex, input: String(currentVal) };
       document.getElementById('editScoreInfo').textContent =
@@ -1647,11 +1765,19 @@
       })));
 
       aiMatch.rounds[player] = candidate;
+      if (running !== 0 && aiMatch.dartsLog[player][roundIndex] < 3) {
+        aiMatch.dartsLog[player][roundIndex] = 3;
+      }
       recalculateAiStats();
       closeEditModal();
       renderAiMatch();
 
-      if (running === 0) awardAiLeg(player);
+      if (running === 0) {
+        pendingAiCheckout = { player, score: newScore, inputBackup: '' };
+        document.getElementById('checkoutInfo').textContent =
+          `${player === 0 ? 'Du' : aiMatch.aiName} gick ut på ${newScore}. Hur många pilar?`;
+        document.getElementById('checkoutModal').style.display = 'flex';
+      }
     }
 
     function openAiStatsModal() {
@@ -1674,6 +1800,11 @@
     }
 
     function renderAiMatch() {
+      const locked = aiMatch.aiThinking;
+      document.querySelectorAll('#matchScreen [data-ai-lock]').forEach(btn => {
+        btn.disabled = locked;
+      });
+
       const allowPick = canPickAiStarter();
       const p1El = document.getElementById('headerP1');
       const p2El = document.getElementById('headerP2');
@@ -1692,14 +1823,17 @@
       const bigP2 = document.getElementById('bigP2');
       bigP1.textContent = rem0;
       bigP2.textContent = rem1;
-      bigP1.classList.toggle('active', aiMatch.currentPlayer === 0);
+      bigP1.classList.toggle('active', !locked && aiMatch.currentPlayer === 0);
       bigP2.classList.toggle('active', aiMatch.currentPlayer === 1);
+      bigP2.classList.toggle('thinking', locked);
       bigP1.classList.toggle('can-pick-starter', allowPick && aiMatch.currentPlayer !== 0);
       bigP2.classList.toggle('can-pick-starter', allowPick && aiMatch.currentPlayer !== 1);
 
       const hintEl = document.getElementById('checkoutHint');
       const checkout = getCheckoutSuggestion(rem0);
-      if (aiMatch.currentInput !== '') {
+      if (locked) {
+        hintEl.innerHTML = `<strong>${aiMatch.aiName}</strong> kastar...`;
+      } else if (aiMatch.currentInput !== '') {
         const previewScore = rem0 - parseInt(aiMatch.currentInput, 10);
         hintEl.innerHTML = previewScore >= 0 && previewScore <= 180
           ? `Tryck <strong>Kvar</strong> för rest ${aiMatch.currentInput} (= <strong>${previewScore}</strong> kastat)`
@@ -1736,7 +1870,7 @@
         if (has0) running0 -= s0;
         if (has1) running1 -= s1;
 
-        const isActive0 = aiMatch.currentPlayer === 0 && i === aiMatch.rounds[0].length;
+        const isActive0 = !locked && aiMatch.currentPlayer === 0 && i === aiMatch.rounds[0].length;
         const d0 = has0 ? s0 : (isActive0 ? aiMatch.currentInput : '');
         const d1 = has1 ? s1 : '';
 
@@ -1744,15 +1878,15 @@
         let attr0 = '';
         if (isActive0) class0 += ' active-input';
         if (has0) {
-          class0 += ' editable-score';
-          attr0 = `onclick="openEditAiScore(0, ${i})"`;
+          class0 += locked ? '' : ' editable-score';
+          attr0 = locked ? '' : `onclick="openEditAiScore(0, ${i})"`;
         } else if (allowPick && i === 0 && aiMatch.currentPlayer !== 0) {
           class0 += ' can-pick-starter';
           attr0 = 'onclick="selectAiStarter(0)"';
         }
 
-        const class1 = has1 ? 'cell-scored editable-score' : 'cell-scored';
-        const attr1 = has1 ? `onclick="openEditAiScore(1, ${i})"` : '';
+        const class1 = has1 ? (locked ? 'cell-scored' : 'cell-scored editable-score') : 'cell-scored';
+        const attr1 = has1 && !locked ? `onclick="openEditAiScore(1, ${i})"` : '';
 
         const remClass0 = isActive0 ? (aiMatch.currentInput !== '' ? 'remaining-entry-ready' : 'remaining-entry-target') : '';
         const remAttr0 = isActive0 ? 'onclick="submitRemainingFromAiCell(0)"' : '';
@@ -1776,6 +1910,8 @@
 
     /* === ÖVRIGA TRÄNINGSLÄGEN === */
     function startTraining(mode, customStart = 121) {
+      clearAiTimer();
+      pendingAiCheckout = null;
       aiMatch = null;
       if (mode === 'highscore') {
         session = { mode, title: '100 Darts', maxRounds: 33, round: 0, total: 0, darts: 0, input: '', logs: [], history: [] };
@@ -1842,6 +1978,8 @@
     }
 
     function goToMenu() {
+      clearAiTimer();
+      pendingAiCheckout = null;
       session = null;
       aiMatch = null;
       editingCell = null;
