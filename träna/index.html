@@ -321,6 +321,121 @@
       color: var(--amber-bright);
     }
 
+    /* === SPELA-MATCHLAYOUT (X01 MOT AI) === */
+    .match-board {
+      background: #0d1e38;
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 10px 12px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 8px;
+      align-items: stretch;
+      flex-shrink: 0;
+    }
+
+    .player-panel {
+      background: linear-gradient(180deg, rgba(23, 49, 88, 0.9) 0%, rgba(16, 36, 66, 0.95) 100%);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 4px;
+      position: relative;
+    }
+
+    .player-panel.active {
+      border-color: var(--amber-bright);
+      box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.35), 0 8px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    .player-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .player-name {
+      font-size: 12px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--silver);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .turn-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--amber-bright);
+      box-shadow: 0 0 8px var(--amber-bright);
+    }
+
+    .player-legs {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--amber-bright);
+      background: rgba(251, 191, 36, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.3);
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .player-score {
+      font-size: clamp(28px, 4.8vh, 38px);
+      font-weight: 900;
+      line-height: 1.05;
+      color: #ffffff;
+      letter-spacing: -0.02em;
+    }
+
+    .player-panel.active .player-score {
+      color: var(--amber-bright);
+    }
+
+    .player-sub {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .match-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 0 2px;
+    }
+
+    .match-leg-pill {
+      font-size: 10px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--sky);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: 999px;
+      padding: 4px 8px;
+      white-space: nowrap;
+    }
+
+    .match-bo {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
     .target-banner {
       background: #142a4c;
       border-bottom: 1px solid rgba(186, 214, 245, 0.14);
@@ -502,7 +617,7 @@
 
     .modal-card {
       width: 100%;
-      max-width: 380px;
+      max-width: 390px;
       background: var(--bg-surface);
       border: 1px solid var(--border-strong);
       border-radius: 22px;
@@ -529,18 +644,58 @@
       text-transform: uppercase;
       letter-spacing: 0.08em;
       color: var(--text-muted);
-      margin: 6px 0 8px;
+      margin: 8px 0 7px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
     }
 
     .preset-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
+    }
+
+    .preset-grid.two {
+      grid-template-columns: repeat(2, 1fr);
     }
 
     .preset-grid.four {
       grid-template-columns: repeat(4, 1fr);
+    }
+
+    .level-box {
+      background: var(--bg-table);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+
+    .level-readout {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 8px;
+    }
+
+    .level-readout strong {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--amber-bright);
+    }
+
+    .level-readout span {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--sky);
+    }
+
+    .level-slider {
+      width: 100%;
+      accent-color: var(--amber-bright);
+      cursor: pointer;
     }
 
     .modal-input {
@@ -661,7 +816,7 @@
                 <rect x="4" y="5" width="16" height="14" rx="3"/><path d="M9 12h.01M15 12h.01M12 2v3"/>
               </svg>
             </div>
-            <strong>501 mot AI</strong>
+            <strong>X01 mot AI</strong>
           </div>
         </button>
       </div>
@@ -674,7 +829,7 @@
           <li><strong>Bob's 27:</strong> Starta på 27. Dubblar D1–D20 + Bull.</li>
           <li><strong>Utgångar:</strong> 20 finishar (40–170) med utgångsförslag.</li>
           <li><strong>121:</strong> 9 pilar (3 vändor) per mål. Gå ut för +1, stanna kvar vid miss.</li>
-          <li><strong>501 mot AI:</strong> Välj antal legs och AI-nivå – först till målet vinner.</li>
+          <li><strong>X01 mot AI:</strong> 301 eller 501, valfria legs och AI-nivå 1–10.</li>
         </ul>
       </div>
 
@@ -688,7 +843,7 @@
         <div id="trainMeta" class="top-meta">Vända 1/33</div>
       </div>
 
-      <div class="hero-panel">
+      <div id="heroPanel" class="hero-panel">
         <div class="stat-box accent">
           <small id="stat1Label">Poäng</small>
           <strong id="stat1Val">0</strong>
@@ -702,6 +857,8 @@
           <strong id="stat3Val">0</strong>
         </div>
       </div>
+
+      <div id="matchBoard" class="match-board" style="display: none;"></div>
 
       <div id="targetBanner" class="target-banner">Mata in din 3-pilarsvända (0–180)</div>
 
@@ -718,27 +875,35 @@
       <div id="controlsArea" class="controls-area"></div>
     </div>
 
-    <!-- MODAL: 501 MOT AI -->
+    <!-- MODAL: X01 MOT AI -->
     <div id="ai501Modal" class="modal-overlay">
       <div class="modal-card">
-        <h2>501 mot AI</h2>
-        <p>Välj matchlängd och hur tuff motståndaren ska vara.</p>
+        <h2>X01 mot AI</h2>
+        <p>Välj startpoäng, matchlängd och AI-nivå 1–10.</p>
 
-        <div class="modal-section-label">Antal legs (Best of)</div>
+        <div class="modal-section-label"><span>Startpoäng</span></div>
+        <div class="preset-grid two">
+          <button type="button" class="preset-chip" data-startx01="301" onclick="selectAiStart(301)">301</button>
+          <button type="button" class="preset-chip active" data-startx01="501" onclick="selectAiStart(501)">501</button>
+        </div>
+
+        <div class="modal-section-label"><span>Antal legs (Best of)</span></div>
         <div class="preset-grid">
           <button type="button" class="preset-chip" data-legs="1" onclick="selectAiLegs(1)">1 leg</button>
           <button type="button" class="preset-chip active" data-legs="3" onclick="selectAiLegs(3)">Best of 3</button>
           <button type="button" class="preset-chip" data-legs="5" onclick="selectAiLegs(5)">Best of 5</button>
         </div>
 
-        <div class="modal-section-label">AI-nivå</div>
-        <div class="preset-grid">
-          <button type="button" class="preset-chip" data-ai="easy" onclick="selectAiLevel('easy')">Lätt (~40)</button>
-          <button type="button" class="preset-chip active" data-ai="medium" onclick="selectAiLevel('medium')">Medel (~62)</button>
-          <button type="button" class="preset-chip" data-ai="hard" onclick="selectAiLevel('hard')">Svår (~85)</button>
+        <div class="modal-section-label"><span>AI-nivå</span></div>
+        <div class="level-box">
+          <div class="level-readout">
+            <strong id="aiLevelLabel">Nivå 5</strong>
+            <span id="aiLevelAvg">Snitt ~50</span>
+          </div>
+          <input id="aiLevelSlider" type="range" min="1" max="10" value="5" class="level-slider" oninput="selectAiLevel(parseInt(this.value, 10))">
         </div>
 
-        <button type="button" class="modal-btn amber" onclick="startAi501Match()">Starta 501</button>
+        <button type="button" class="modal-btn amber" onclick="startAi501Match()">Starta match</button>
         <button type="button" class="modal-btn secondary" onclick="closeModal('ai501Modal')">Avbryt</button>
       </div>
     </div>
@@ -834,11 +999,19 @@
       3: '1 - D1', 2: 'D1'
     };
 
-    const AI_PROFILES = {
-      easy: { label: 'Lätt', avg: 42, spread: 18, checkoutProb: 0.14 },
-      medium: { label: 'Medel', avg: 62, spread: 22, checkoutProb: 0.28 },
-      hard: { label: 'Svår', avg: 85, spread: 26, checkoutProb: 0.45 }
-    };
+    function getAiProfile(level) {
+      const clamped = Math.max(1, Math.min(10, parseInt(level, 10) || 5));
+      const avg = clamped === 10 ? 105 : clamped * 10;
+      const spread = clamped <= 2 ? 9 : clamped <= 6 ? 16 : 22;
+      const checkoutProb = clamped === 10 ? 0.62 : Math.min(0.55, 0.06 + clamped * 0.048);
+      return {
+        level: clamped,
+        avg,
+        spread,
+        checkoutProb,
+        label: clamped === 10 ? 'Snitt ~100+' : `Snitt ~${avg}`
+      };
+    }
 
     function getCheckoutSuggestion(rem) {
       if (rem < 2 || rem > 170 || IMPOSSIBLE_CHECKOUTS.has(rem)) return 'Ingen utgång';
@@ -849,17 +1022,28 @@
     const BOBS_TARGETS = [...Array.from({ length: 20 }, (_, i) => `D${i + 1}`), 'Bull'];
 
     let session = null;
+    let aiStartConfig = 501;
     let aiLegsConfig = 3;
-    let aiLevelConfig = 'medium';
+    let aiLevelConfig = 5;
 
     function openAi501Modal() {
+      document.querySelectorAll('.preset-chip[data-startx01]').forEach(btn => {
+        btn.classList.toggle('active', parseInt(btn.dataset.startx01, 10) === aiStartConfig);
+      });
       document.querySelectorAll('.preset-chip[data-legs]').forEach(btn => {
         btn.classList.toggle('active', parseInt(btn.dataset.legs, 10) === aiLegsConfig);
       });
-      document.querySelectorAll('.preset-chip[data-ai]').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.ai === aiLevelConfig);
-      });
+      const slider = document.getElementById('aiLevelSlider');
+      slider.value = aiLevelConfig;
+      updateAiLevelReadout();
       document.getElementById('ai501Modal').style.display = 'flex';
+    }
+
+    function selectAiStart(startScore) {
+      aiStartConfig = startScore;
+      document.querySelectorAll('.preset-chip[data-startx01]').forEach(btn => {
+        btn.classList.toggle('active', parseInt(btn.dataset.startx01, 10) === startScore);
+      });
     }
 
     function selectAiLegs(legs) {
@@ -870,15 +1054,24 @@
     }
 
     function selectAiLevel(level) {
-      aiLevelConfig = level;
-      document.querySelectorAll('.preset-chip[data-ai]').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.ai === level);
-      });
+      aiLevelConfig = Math.max(1, Math.min(10, parseInt(level, 10) || 5));
+      updateAiLevelReadout();
+    }
+
+    function updateAiLevelReadout() {
+      const profile = getAiProfile(aiLevelConfig);
+      document.getElementById('aiLevelLabel').textContent = `Nivå ${profile.level}`;
+      document.getElementById('aiLevelAvg').textContent = profile.label;
     }
 
     function startAi501Match() {
       closeModal('ai501Modal');
-      startTraining('ai501', { legsToWin: Math.ceil(aiLegsConfig / 2), bestOf: aiLegsConfig, aiLevel: aiLevelConfig });
+      startTraining('ai501', {
+        startScore: aiStartConfig,
+        legsToWin: Math.ceil(aiLegsConfig / 2),
+        bestOf: aiLegsConfig,
+        aiLevel: aiLevelConfig
+      });
     }
 
     function randomNormal(mean, stdDev) {
@@ -889,7 +1082,7 @@
     }
 
     function computeAiTurn(remaining, level) {
-      const profile = AI_PROFILES[level] || AI_PROFILES.medium;
+      const profile = getAiProfile(level);
       if (remaining <= 170 && !IMPOSSIBLE_CHECKOUTS.has(remaining) && Math.random() < profile.checkoutProb) {
         return remaining;
       }
@@ -951,19 +1144,22 @@
           history: []
         };
       } else if (mode === 'ai501') {
-        const cfg = typeof extra === 'object' && extra ? extra : { legsToWin: 2, bestOf: 3, aiLevel: 'medium' };
-        const profile = AI_PROFILES[cfg.aiLevel] || AI_PROFILES.medium;
+        const cfg = typeof extra === 'object' && extra
+          ? extra
+          : { startScore: 501, legsToWin: 2, bestOf: 3, aiLevel: 5 };
+        const profile = getAiProfile(cfg.aiLevel);
         session = {
           mode,
-          title: `501 • ${profile.label}`,
-          aiLevel: cfg.aiLevel,
+          title: `${cfg.startScore} • AI Lv.${profile.level}`,
+          startScore: cfg.startScore,
+          aiLevel: profile.level,
           bestOf: cfg.bestOf,
           legsToWin: cfg.legsToWin,
           playerLegs: 0,
           aiLegs: 0,
           legNumber: 1,
-          playerRem: 501,
-          aiRem: 501,
+          playerRem: cfg.startScore,
+          aiRem: cfg.startScore,
           playerPoints: 0,
           playerDarts: 0,
           aiPoints: 0,
@@ -987,7 +1183,12 @@
     function restartCurrentMode() {
       if (!session) return;
       if (session.mode === 'ai501') {
-        startTraining('ai501', { legsToWin: session.legsToWin, bestOf: session.bestOf, aiLevel: session.aiLevel });
+        startTraining('ai501', {
+          startScore: session.startScore,
+          legsToWin: session.legsToWin,
+          bestOf: session.bestOf,
+          aiLevel: session.aiLevel
+        });
       } else {
         startTraining(session.mode, session.startTarget || 121);
       }
@@ -1151,8 +1352,8 @@
           return;
         }
         session.legNumber += 1;
-        session.playerRem = 501;
-        session.aiRem = 501;
+        session.playerRem = session.startScore;
+        session.aiRem = session.startScore;
         session.showHint = false;
         renderTrain();
         return;
@@ -1182,8 +1383,8 @@
           return;
         }
         session.legNumber += 1;
-        session.playerRem = 501;
-        session.aiRem = 501;
+        session.playerRem = session.startScore;
+        session.aiRem = session.startScore;
         session.showHint = false;
         renderTrain();
         return;
@@ -1320,7 +1521,13 @@
       const controls = document.getElementById('controlsArea');
       const banner = document.getElementById('targetBanner');
       const actionBar = document.getElementById('actionBar');
+      const heroPanel = document.getElementById('heroPanel');
+      const matchBoard = document.getElementById('matchBoard');
       document.getElementById('trainTitle').textContent = session.title;
+
+      const isAiMatch = session.mode === 'ai501';
+      heroPanel.style.display = isAiMatch ? 'none' : 'grid';
+      matchBoard.style.display = isAiMatch ? 'grid' : 'none';
 
       if (session.mode === 'game121') {
         actionBar.classList.add('four');
@@ -1391,19 +1598,41 @@
         `;
       } else if (session.mode === 'ai501') {
         const hint = getCheckoutSuggestion(session.playerRem);
-        const avg = session.playerDarts ? ((session.playerPoints / session.playerDarts) * 3).toFixed(1) : '0.0';
-        document.getElementById('trainMeta').textContent = `Legs ${session.playerLegs}–${session.aiLegs} (först till ${session.legsToWin})`;
-        document.getElementById('stat1Label').textContent = 'Du kvar';
-        document.getElementById('stat1Val').textContent = session.playerRem;
-        document.getElementById('stat2Label').textContent = 'AI kvar';
-        document.getElementById('stat2Val').textContent = session.aiRem;
-        document.getElementById('stat3Label').textContent = 'Ditt snitt';
-        document.getElementById('stat3Val').textContent = avg;
+        const pAvg = session.playerDarts ? ((session.playerPoints / session.playerDarts) * 3).toFixed(1) : '0.0';
+        const aiAvg = session.aiDarts ? ((session.aiPoints / session.aiDarts) * 3).toFixed(1) : '0.0';
+        document.getElementById('trainMeta').textContent = `Först till ${session.legsToWin}`;
+        matchBoard.innerHTML = `
+          <div class="player-panel active">
+            <div class="player-top">
+              <span class="player-name"><span class="turn-dot"></span>Du</span>
+              <span class="player-legs">${session.playerLegs} leg</span>
+            </div>
+            <div class="player-score">${session.playerRem}</div>
+            <div class="player-sub">
+              <span>Snitt ${pAvg}</span>
+              <span>${session.playerDarts} pil</span>
+            </div>
+          </div>
+          <div class="match-center">
+            <span class="match-leg-pill">Leg ${session.legNumber}</span>
+            <span class="match-bo">BO${session.bestOf}</span>
+          </div>
+          <div class="player-panel">
+            <div class="player-top">
+              <span class="player-name">AI Lv.${session.aiLevel}</span>
+              <span class="player-legs">${session.aiLegs} leg</span>
+            </div>
+            <div class="player-score">${session.aiRem}</div>
+            <div class="player-sub">
+              <span>Snitt ${aiAvg}</span>
+              <span>${session.aiDarts} pil</span>
+            </div>
+          </div>
+        `;
         banner.innerHTML = `
           <div>${session.showHint && hint !== 'Ingen utgång'
             ? `Utgångsförslag på <strong>${session.playerRem}</strong>: <strong>${hint}</strong>`
-            : `Leg ${session.legNumber} • Mata in din 3-pilarsvända`}</div>
-          <div class="rule-note">Best of ${session.bestOf} • AI spelar direkt efter din vända</div>
+            : `Din tur • Mata in 3-pilarsvända (${session.startScore}-start)`}</div>
           <button type="button" class="hint-toggle-btn" onclick="toggleHint()">${session.showHint ? 'Dölj förslag' : 'Visa utgångsförslag'}</button>
         `;
         controls.innerHTML = `
