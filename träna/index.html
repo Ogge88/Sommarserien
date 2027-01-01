@@ -6,22 +6,19 @@
   <title>Träna - Torslanda Dartklubb</title>
   <style>
     :root {
-      --bg-outer: #0b1930;
-      --bg-shell: #102442;
-      --bg-surface: #17325a;
-      --bg-elevated: #214375;
-      --bg-table: #13294a;
-      --bg-table-alt: #1a355e;
-      --border-subtle: rgba(186, 214, 245, 0.24);
-      --border-strong: rgba(125, 211, 252, 0.55);
+      --bg-outer: #091324;
+      --bg-shell: #0e203b;
+      --bg-surface: #142b4d;
+      --bg-elevated: #1d3c68;
+      --bg-table: #102442;
+      --border-subtle: rgba(186, 214, 245, 0.16);
+      --border-strong: rgba(251, 191, 36, 0.55);
       --text-main: #f8fafc;
-      --text-muted: #cbd5e1;
+      --text-muted: #9fb3c8;
       --sky: #38bdf8;
-      --sky-soft: rgba(56, 189, 248, 0.2);
       --silver: #e2e8f0;
       --amber: #f59e0b;
       --amber-bright: #fbbf24;
-      --amber-soft: rgba(251, 191, 36, 0.25);
       --ok: #22c55e;
       --danger: #ef4444;
     }
@@ -39,7 +36,7 @@
       height: 100%;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background:
-        radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.22), transparent 55%),
+        radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.18), transparent 55%),
         var(--bg-outer);
       color: var(--text-main);
       overflow: hidden;
@@ -51,7 +48,7 @@
       inset: 0;
       pointer-events: none;
       z-index: 0;
-      opacity: 0.06;
+      opacity: 0.05;
       background-image: url('../TDKflygtorn%20%281%29.svg');
       background-repeat: no-repeat;
       background-position: center 45%;
@@ -79,12 +76,12 @@
     .menu-screen {
       flex: 1;
       min-height: 0;
-      padding: 20px 18px;
+      padding: 20px 16px 18px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 14px;
       overflow-y: auto;
-      background: linear-gradient(180deg, #163058 0%, #102442 100%);
+      background: linear-gradient(180deg, #132849 0%, #0d1d36 100%);
     }
 
     .brand-header {
@@ -92,20 +89,20 @@
       flex-direction: column;
       align-items: center;
       gap: 6px;
-      margin-bottom: 2px;
+      padding-bottom: 2px;
     }
 
     .brand-logo {
-      height: 48px;
+      height: 44px;
       width: auto;
       object-fit: contain;
       filter: brightness(0) saturate(100%) invert(90%) sepia(8%) saturate(220%) hue-rotate(175deg) brightness(103%) contrast(95%) drop-shadow(0 2px 6px rgba(0, 0, 0, 0.45));
     }
 
     .brand-sub {
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 800;
-      letter-spacing: 0.09em;
+      letter-spacing: 0.11em;
       text-transform: uppercase;
       color: var(--sky);
     }
@@ -124,35 +121,81 @@
     }
 
     .mode-card {
-      background: rgba(23, 50, 90, 0.9);
+      background: linear-gradient(180deg, rgba(24, 51, 92, 0.92) 0%, rgba(17, 37, 68, 0.95) 100%);
       border: 1px solid var(--border-subtle);
-      border-radius: 16px;
-      padding: 14px 12px;
+      border-radius: 18px;
+      padding: 14px;
       text-align: left;
       color: #ffffff;
       cursor: pointer;
       display: flex;
       flex-direction: column;
-      gap: 5px;
-      transition: transform 0.1s, border-color 0.15s;
+      gap: 8px;
+      transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      box-shadow: 0 8px 20px rgba(3, 10, 22, 0.28);
     }
 
     .mode-card.full {
       grid-column: span 2;
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
     }
 
     .mode-card:hover {
       border-color: var(--border-strong);
+      box-shadow: 0 12px 26px rgba(3, 10, 22, 0.42);
     }
 
     .mode-card:active {
       transform: scale(0.98);
     }
 
+    .mode-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .mode-icon {
+      width: 38px;
+      height: 38px;
+      flex-shrink: 0;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(251, 191, 36, 0.12);
+      border: 1px solid rgba(251, 191, 36, 0.28);
+      color: var(--amber-bright);
+    }
+
+    .mode-icon.sky {
+      background: rgba(56, 189, 248, 0.12);
+      border-color: rgba(56, 189, 248, 0.28);
+      color: var(--sky);
+    }
+
+    .mode-icon svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .mode-body {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+      flex: 1;
+    }
+
     .mode-card strong {
       font-size: 16px;
-      font-weight: 900;
-      color: var(--amber-bright);
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: -0.01em;
     }
 
     .mode-card span {
@@ -162,31 +205,74 @@
     }
 
     .mode-card .pb {
-      margin-top: auto;
-      padding-top: 6px;
+      margin-top: 4px;
       font-size: 11px;
       font-weight: 800;
-      color: #bae6fd;
+      color: var(--amber-bright);
+      letter-spacing: 0.02em;
+    }
+
+    .mode-card.full .pb {
+      margin-top: 0;
+      white-space: nowrap;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(251, 191, 36, 0.12);
+      border: 1px solid rgba(251, 191, 36, 0.28);
+    }
+
+    .preset-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding-top: 4px;
+      border-top: 1px solid rgba(186, 214, 245, 0.12);
+    }
+
+    .preset-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-right: 2px;
+    }
+
+    .preset-chip {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .preset-chip.active,
+    .preset-chip:hover {
+      background: rgba(251, 191, 36, 0.2);
+      border-color: var(--amber-bright);
+      color: var(--amber-bright);
     }
 
     .records-card {
-      background: rgba(19, 41, 74, 0.9);
+      background: rgba(15, 33, 61, 0.9);
       border: 1px solid var(--border-subtle);
-      border-radius: 16px;
-      padding: 12px 14px;
+      border-radius: 18px;
+      padding: 13px 14px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 9px;
     }
 
     .records-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.08em;
       color: var(--silver);
     }
 
@@ -196,8 +282,8 @@
       color: #ffffff;
       font-size: 11px;
       font-weight: 700;
-      padding: 4px 8px;
-      border-radius: 8px;
+      padding: 5px 10px;
+      border-radius: 9px;
       cursor: pointer;
     }
 
@@ -214,24 +300,29 @@
       justify-content: space-between;
       align-items: center;
       font-size: 13px;
-      background: var(--bg-surface);
-      padding: 7px 10px;
-      border-radius: 10px;
-      border: 1px solid rgba(186, 214, 245, 0.14);
+      background: rgba(22, 47, 84, 0.85);
+      padding: 8px 11px;
+      border-radius: 12px;
+      border: 1px solid rgba(186, 214, 245, 0.12);
     }
 
     .history-item small {
       color: var(--text-muted);
       font-size: 11px;
+      margin-left: 6px;
     }
 
     .back-link {
       text-align: center;
-      color: var(--silver);
+      color: var(--text-muted);
       text-decoration: none;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 600;
       padding: 6px;
+    }
+
+    .back-link:hover {
+      color: var(--silver);
     }
 
     /* === TRÄNINGSSKÄRM === */
@@ -244,9 +335,9 @@
     }
 
     .top-bar {
-      background: linear-gradient(180deg, #1d3c6b 0%, #132849 100%);
+      background: linear-gradient(180deg, #1a3763 0%, #112442 100%);
       border-bottom: 1px solid var(--border-subtle);
-      padding: 10px 12px;
+      padding: 11px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -261,15 +352,19 @@
     }
 
     .top-meta {
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 800;
       color: var(--amber-bright);
+      background: rgba(251, 191, 36, 0.12);
+      border: 1px solid rgba(251, 191, 36, 0.25);
+      padding: 4px 9px;
+      border-radius: 999px;
     }
 
     .hero-panel {
-      background: #122645;
+      background: #102340;
       border-bottom: 1px solid var(--border-subtle);
-      padding: 12px 14px;
+      padding: 11px 14px;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
@@ -279,7 +374,7 @@
     .stat-box {
       background: var(--bg-surface);
       border: 1px solid var(--border-subtle);
-      border-radius: 12px;
+      border-radius: 14px;
       padding: 8px 6px;
       text-align: center;
     }
@@ -288,7 +383,7 @@
       display: block;
       font-size: 10px;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.07em;
       color: var(--text-muted);
       font-weight: 700;
     }
@@ -306,9 +401,9 @@
     }
 
     .target-banner {
-      background: #152c4f;
-      border-bottom: 1px solid rgba(186, 214, 245, 0.16);
-      padding: 8px 12px;
+      background: #142a4c;
+      border-bottom: 1px solid rgba(186, 214, 245, 0.14);
+      padding: 9px 12px;
       text-align: center;
       font-size: 13px;
       font-weight: 700;
@@ -331,7 +426,7 @@
       font-size: 12px;
       font-weight: 700;
       padding: 5px 12px;
-      border-radius: 8px;
+      border-radius: 9px;
       cursor: pointer;
     }
 
@@ -352,8 +447,8 @@
       justify-content: space-between;
       align-items: center;
       background: var(--bg-surface);
-      border: 1px solid rgba(186, 214, 245, 0.14);
-      border-radius: 10px;
+      border: 1px solid rgba(186, 214, 245, 0.12);
+      border-radius: 11px;
       padding: 8px 12px;
       font-size: 14px;
       font-weight: 700;
@@ -384,19 +479,23 @@
       flex-shrink: 0;
     }
 
+    .action-bar.four {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
     .action-bar button {
       background: var(--bg-elevated);
       border: 1px solid var(--border-subtle);
-      border-radius: 10px;
+      border-radius: 11px;
       color: #ffffff;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 800;
       padding: 8px 4px;
       cursor: pointer;
     }
 
     .controls-area {
-      background: #102340;
+      background: #0d1e38;
       border-top: 1px solid var(--border-subtle);
       padding: 8px 8px 10px 8px;
       flex-shrink: 0;
@@ -465,7 +564,7 @@
     .modal-overlay {
       position: absolute;
       inset: 0;
-      background: rgba(11, 25, 48, 0.84);
+      background: rgba(9, 19, 36, 0.84);
       backdrop-filter: blur(5px);
       display: none;
       align-items: center;
@@ -479,7 +578,7 @@
       max-width: 380px;
       background: var(--bg-surface);
       border: 1px solid var(--border-strong);
-      border-radius: 20px;
+      border-radius: 22px;
       padding: 22px 18px;
       text-align: center;
     }
@@ -497,11 +596,31 @@
       line-height: 1.45;
     }
 
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .modal-input {
+      width: 100%;
+      padding: 11px 12px;
+      margin-bottom: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-table);
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 700;
+      text-align: center;
+    }
+
     .modal-btn {
       width: 100%;
       padding: 13px;
       margin-bottom: 10px;
-      border-radius: 12px;
+      border-radius: 13px;
       border: 1px solid transparent;
       font-size: 16px;
       font-weight: 800;
@@ -541,39 +660,88 @@
 
       <div class="mode-grid">
         <button class="mode-card" onclick="startTraining('highscore')">
-          <strong>100 Darts</strong>
-          <span>33 vändor (99 pilar) – bygg snitt och högsta score.</span>
-          <div id="pbHighscore" class="pb">PB: –</div>
+          <div class="mode-top">
+            <div class="mode-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/>
+              </svg>
+            </div>
+          </div>
+          <div class="mode-body">
+            <strong>100 Darts</strong>
+            <span>33 vändor (99 pilar) – snitt och högsta score.</span>
+            <div id="pbHighscore" class="pb">PB: –</div>
+          </div>
         </button>
 
         <button class="mode-card" onclick="startTraining('atc')">
-          <strong>Around the Clock</strong>
-          <span>1–20 + Bull i ordning. Räkna hur många pilar det tar.</span>
-          <div id="pbAtc" class="pb">PB: –</div>
+          <div class="mode-top">
+            <div class="mode-icon sky" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>
+              </svg>
+            </div>
+          </div>
+          <div class="mode-body">
+            <strong>Around the Clock</strong>
+            <span>1–20 + Bull i ordning. Räkna pilarna.</span>
+            <div id="pbAtc" class="pb">PB: –</div>
+          </div>
         </button>
 
         <button class="mode-card" onclick="startTraining('bobs27')">
-          <strong>Bob's 27</strong>
-          <span>Starta på 27. Träffa dubblar D1–D20 + Bull.</span>
-          <div id="pbBobs27" class="pb">PB: –</div>
+          <div class="mode-top">
+            <div class="mode-icon sky" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="10" cy="12" r="6"/><circle cx="15.5" cy="12" r="5.5"/>
+              </svg>
+            </div>
+          </div>
+          <div class="mode-body">
+            <strong>Bob's 27</strong>
+            <span>Starta på 27. Dubblar D1–D20 + Bull.</span>
+            <div id="pbBobs27" class="pb">PB: –</div>
+          </div>
         </button>
 
         <button class="mode-card" onclick="startTraining('checkout')">
-          <strong>Utgångar</strong>
-          <span>20 slumpmässiga finishar (40–170) med förslag.</span>
-          <div id="pbCheckout" class="pb">PB: –</div>
+          <div class="mode-top">
+            <div class="mode-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V4s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/>
+              </svg>
+            </div>
+          </div>
+          <div class="mode-body">
+            <strong>Utgångar</strong>
+            <span>20 finishar (40–170) med utgångsförslag.</span>
+            <div id="pbCheckout" class="pb">PB: –</div>
+          </div>
         </button>
 
-        <button class="mode-card full" onclick="startTraining('game121')">
-          <strong>121</strong>
-          <span>Starta på 121 med 9 pilar (3 vändor). Gå ut för +1, stanna kvar vid miss.</span>
+        <button class="mode-card full" onclick="startTraining('game121', selectedStart121)">
+          <div class="mode-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>
+            </svg>
+          </div>
+          <div class="mode-body">
+            <strong>121</strong>
+            <span>9 pilar (3 vändor) per mål. Gå ut för +1, stanna kvar vid miss.</span>
+          </div>
           <div id="pbGame121" class="pb">PB: –</div>
+          <div class="preset-row" onclick="event.stopPropagation()">
+            <span class="preset-label">Startmål:</span>
+            <button type="button" class="preset-chip active" data-start="121" onclick="selectStart121(121, true)">121</button>
+            <button type="button" class="preset-chip" data-start="141" onclick="selectStart121(141, true)">141</button>
+            <button type="button" class="preset-chip" data-start="150" onclick="selectStart121(150, true)">150</button>
+          </div>
         </button>
       </div>
 
       <div class="records-card">
         <div class="records-top">
-          <span>Senaste pass (denna enhet)</span>
+          <span>Senaste pass</span>
           <button class="btn-mini" onclick="clearLocalData()">Rensa</button>
         </div>
         <div id="historyList" class="history-list"></div>
@@ -610,13 +778,30 @@
 
       <div id="errorBanner" class="error-banner">Ogiltig inmatning!</div>
 
-      <div class="action-bar">
+      <div id="actionBar" class="action-bar">
         <button onclick="undoStep()">Ångra</button>
         <button onclick="requestFinish()">Avsluta pass</button>
         <button onclick="requestLeaveMenu()">Meny</button>
       </div>
 
       <div id="controlsArea" class="controls-area"></div>
+    </div>
+
+    <!-- MODAL: VÄLJ STARTMÅL 121 -->
+    <div id="start121Modal" class="modal-overlay">
+      <div class="modal-card">
+        <h2>Välj startmål</h2>
+        <p>Byt startmål för 121-passet (2–170). Aktuellt försök nollställs.</p>
+        <div class="preset-grid">
+          <button type="button" class="preset-chip" onclick="applyCustomStart121(121)">121</button>
+          <button type="button" class="preset-chip" onclick="applyCustomStart121(141)">141</button>
+          <button type="button" class="preset-chip" onclick="applyCustomStart121(150)">150</button>
+          <button type="button" class="preset-chip" onclick="applyCustomStart121(170)">170</button>
+        </div>
+        <input id="customStart121Input" type="number" min="2" max="170" placeholder="Eget mål (2–170)" class="modal-input">
+        <button type="button" class="modal-btn amber" onclick="applyInputStart121()">Starta med valt mål</button>
+        <button type="button" class="modal-btn secondary" onclick="closeModal('start121Modal')">Avbryt</button>
+      </div>
     </div>
 
     <!-- MODAL: BEKRÄFTA MENY -->
@@ -650,170 +835,48 @@
       128, 130, 132, 135, 136, 140, 141, 144, 145, 150, 152, 156, 160, 164, 167, 170
     ];
 
-    // Komplett standardtabell (2–170) med fokus på D20, D16, D12, D10 och D8
     const CHECKOUT_TABLE = {
-      170: 'T20 - T20 - Bull',
-      167: 'T20 - T19 - Bull',
-      164: 'T20 - T18 - Bull',
-      161: 'T20 - T17 - Bull',
-      160: 'T20 - T20 - D20',
-      158: 'T20 - T20 - D19',
-      157: 'T20 - T19 - D20',
-      156: 'T20 - T20 - D18',
-      155: 'T20 - T19 - D19',
-      154: 'T20 - T18 - D20',
-      153: 'T20 - T19 - D18',
-      152: 'T20 - T20 - D16',
-      151: 'T20 - T17 - D20',
-      150: 'T20 - T18 - D18',
-      149: 'T20 - T19 - D16',
-      148: 'T20 - T16 - D20',
-      147: 'T20 - T17 - D18',
-      146: 'T20 - T18 - D16',
-      145: 'T20 - T15 - D20',
-      144: 'T20 - T20 - D12',
-      143: 'T20 - T17 - D16',
-      142: 'T20 - T14 - D20',
-      141: 'T20 - T19 - D12',
-      140: 'T20 - T20 - D10',
-      139: 'T20 - T13 - D20',
-      138: 'T20 - T18 - D12',
-      137: 'T20 - T19 - D10',
-      136: 'T20 - T20 - D8',
-      135: 'T20 - T17 - D12',
-      134: 'T20 - T14 - D16',
-      133: 'T20 - T19 - D8',
-      132: 'T20 - T16 - D12',
-      131: 'T20 - T13 - D16',
-      130: 'T20 - T18 - D8',
-      129: 'T19 - T16 - D12',
-      128: 'T18 - T14 - D16',
-      127: 'T20 - T17 - D8',
-      126: 'T19 - T19 - D6',
-      125: '25 - T20 - D20',
-      124: 'T20 - T16 - D8',
-      123: 'T19 - T16 - D9',
-      122: 'T18 - T18 - D7',
-      121: 'T20 - T15 - D8',
-      120: 'T20 - 20 - D20',
-      119: 'T19 - T12 - D13',
-      118: 'T20 - 18 - D20',
-      117: 'T20 - 17 - D20',
-      116: 'T20 - 16 - D20',
-      115: 'T20 - 15 - D20',
-      114: 'T20 - 14 - D20',
-      113: 'T20 - 13 - D20',
-      112: 'T20 - 12 - D20',
-      111: 'T20 - 11 - D20',
-      110: 'T20 - Bull',
-      109: 'T20 - 9 - D20',
-      108: 'T20 - 16 - D16',
-      107: 'T19 - Bull',
-      106: 'T20 - 14 - D16',
-      105: 'T20 - 13 - D16',
-      104: 'T18 - Bull',
-      103: 'T20 - 11 - D16',
-      102: 'T20 - 10 - D16',
-      101: 'T17 - Bull',
-      100: 'T20 - D20',
-      99:  'T19 - 10 - D16',
-      98:  'T20 - D19',
-      97:  'T19 - D20',
-      96:  'T20 - D18',
-      95:  'T19 - D19',
-      94:  'T18 - D20',
-      93:  'T19 - D18',
-      92:  'T20 - D16',
-      91:  'T17 - D20',
-      90:  'T20 - D15',
-      89:  'T19 - D16',
-      88:  'T16 - D20',
-      87:  'T17 - D18',
-      86:  'T18 - D16',
-      85:  'T15 - D20',
-      84:  'T20 - D12',
-      83:  'T17 - D16',
-      82:  'Bull - D16',
-      81:  'T19 - D12',
-      80:  'T20 - D10',
-      79:  'T19 - D11',
-      78:  'T18 - D12',
-      77:  'T19 - D10',
-      76:  'T20 - D8',
-      75:  'T17 - D12',
-      74:  'T14 - D16',
-      73:  'T19 - D8',
-      72:  'T16 - D12',
-      71:  'T13 - D16',
-      70:  'T18 - D8',
-      69:  'T19 - D6',
-      68:  'T20 - D4',
-      67:  'T17 - D8',
-      66:  'T10 - D18',
-      65:  '25 - D20',
-      64:  'T16 - D8',
-      63:  'T13 - D12',
-      62:  'T10 - D16',
-      61:  '25 - D18',
-      60:  '20 - D20',
-      59:  '19 - D20',
-      58:  '18 - D20',
-      57:  '17 - D20',
-      56:  '16 - D20',
-      55:  '15 - D20',
-      54:  '14 - D20',
-      53:  '13 - D20',
-      52:  '20 - D16',
-      51:  '19 - D16',
-      50:  'Bull',
-      49:  '17 - D16',
-      48:  '16 - D16',
-      47:  '15 - D16',
-      46:  '14 - D16',
-      45:  '13 - D16',
-      44:  '12 - D16',
-      43:  '11 - D16',
-      42:  '10 - D16',
-      41:  '9 - D16',
-      40:  'D20',
-      39:  '7 - D16',
-      38:  'D19',
-      37:  '5 - D16',
-      36:  'D18',
-      35:  '3 - D16',
-      34:  'D17',
-      33:  '1 - D16',
-      32:  'D16',
-      31:  '15 - D8',
-      30:  'D15',
-      29:  '13 - D8',
-      28:  'D14',
-      27:  '11 - D8',
-      26:  'D13',
-      25:  '9 - D8',
-      24:  'D12',
-      23:  '7 - D8',
-      22:  'D11',
-      21:  '5 - D8',
-      20:  'D10',
-      19:  '3 - D8',
-      18:  'D9',
-      17:  '1 - D8',
-      16:  'D8',
-      15:  '7 - D4',
-      14:  'D7',
-      13:  '5 - D4',
-      12:  'D6',
-      11:  '3 - D4',
-      10:  'D5',
-      9:   '1 - D4',
-      8:   'D4',
-      7:   '3 - D2',
-      6:   'D3',
-      5:   '1 - D2',
-      4:   'D2',
-      3:   '1 - D1',
-      2:   'D1'
+      170: 'T20 - T20 - Bull', 167: 'T20 - T19 - Bull', 164: 'T20 - T18 - Bull', 161: 'T20 - T17 - Bull',
+      160: 'T20 - T20 - D20', 158: 'T20 - T20 - D19', 157: 'T20 - T19 - D20', 156: 'T20 - T20 - D18',
+      155: 'T20 - T19 - D19', 154: 'T20 - T18 - D20', 153: 'T20 - T19 - D18', 152: 'T20 - T20 - D16',
+      151: 'T20 - T17 - D20', 150: 'T20 - T18 - D18', 149: 'T20 - T19 - D16', 148: 'T20 - T16 - D20',
+      147: 'T20 - T17 - D18', 146: 'T20 - T18 - D16', 145: 'T20 - T15 - D20', 144: 'T20 - T20 - D12',
+      143: 'T20 - T17 - D16', 142: 'T20 - T14 - D20', 141: 'T20 - T19 - D12', 140: 'T20 - T20 - D10',
+      139: 'T20 - T13 - D20', 138: 'T20 - T18 - D12', 137: 'T20 - T19 - D10', 136: 'T20 - T20 - D8',
+      135: 'T20 - T17 - D12', 134: 'T20 - T14 - D16', 133: 'T20 - T19 - D8', 132: 'T20 - T16 - D12',
+      131: 'T20 - T13 - D16', 130: 'T20 - T18 - D8', 129: 'T19 - T16 - D12', 128: 'T18 - T14 - D16',
+      127: 'T20 - T17 - D8', 126: 'T19 - T19 - D6', 125: '25 - T20 - D20', 124: 'T20 - T16 - D8',
+      123: 'T19 - T16 - D9', 122: 'T18 - T18 - D7', 121: 'T20 - T15 - D8', 120: 'T20 - 20 - D20',
+      119: 'T19 - T12 - D13', 118: 'T20 - 18 - D20', 117: 'T20 - 17 - D20', 116: 'T20 - 16 - D20',
+      115: 'T20 - 15 - D20', 114: 'T20 - 14 - D20', 113: 'T20 - 13 - D20', 112: 'T20 - 12 - D20',
+      111: 'T20 - 11 - D20', 110: 'T20 - Bull', 109: 'T20 - 9 - D20', 108: 'T20 - 16 - D16',
+      107: 'T19 - Bull', 106: 'T20 - 14 - D16', 105: 'T20 - 13 - D16', 104: 'T18 - Bull',
+      103: 'T20 - 11 - D16', 102: 'T20 - 10 - D16', 101: 'T17 - Bull', 100: 'T20 - D20',
+      99: 'T19 - 10 - D16', 98: 'T20 - D19', 97: 'T19 - D20', 96: 'T20 - D18',
+      95: 'T19 - D19', 94: 'T18 - D20', 93: 'T19 - D18', 92: 'T20 - D16',
+      91: 'T17 - D20', 90: 'T20 - D15', 89: 'T19 - D16', 88: 'T16 - D20',
+      87: 'T17 - D18', 86: 'T18 - D16', 85: 'T15 - D20', 84: 'T20 - D12',
+      83: 'T17 - D16', 82: 'Bull - D16', 81: 'T19 - D12', 80: 'T20 - D10',
+      79: 'T19 - D11', 78: 'T18 - D12', 77: 'T19 - D10', 76: 'T20 - D8',
+      75: 'T17 - D12', 74: 'T14 - D16', 73: 'T19 - D8', 72: 'T16 - D12',
+      71: 'T13 - D16', 70: 'T18 - D8', 69: 'T19 - D6', 68: 'T20 - D4',
+      67: 'T17 - D8', 66: 'T10 - D18', 65: '25 - D20', 64: 'T16 - D8',
+      63: 'T13 - D12', 62: 'T10 - D16', 61: '25 - D18', 60: '20 - D20',
+      59: '19 - D20', 58: '18 - D20', 57: '17 - D20', 56: '16 - D20',
+      55: '15 - D20', 54: '14 - D20', 53: '13 - D20', 52: '20 - D16',
+      51: '19 - D16', 50: 'Bull', 49: '17 - D16', 48: '16 - D16',
+      47: '15 - D16', 46: '14 - D16', 45: '13 - D16', 44: '12 - D16',
+      43: '11 - D16', 42: '10 - D16', 41: '9 - D16', 40: 'D20',
+      39: '7 - D16', 38: 'D19', 37: '5 - D16', 36: 'D18',
+      35: '3 - D16', 34: 'D17', 33: '1 - D16', 32: 'D16',
+      31: '15 - D8', 30: 'D15', 29: '13 - D8', 28: 'D14',
+      27: '11 - D8', 26: 'D13', 25: '9 - D8', 24: 'D12',
+      23: '7 - D8', 22: 'D11', 21: '5 - D8', 20: 'D10',
+      19: '3 - D8', 18: 'D9', 17: '1 - D8', 16: 'D8',
+      15: '7 - D4', 14: 'D7', 13: '5 - D4', 12: 'D6',
+      11: '3 - D4', 10: 'D5', 9: '1 - D4', 8: 'D4',
+      7: '3 - D2', 6: 'D3', 5: '1 - D2', 4: 'D2',
+      3: '1 - D1', 2: 'D1'
     };
 
     function getCheckoutSuggestion(rem) {
@@ -821,17 +884,45 @@
       return CHECKOUT_TABLE[rem] || 'Ingen utgång';
     }
 
-    const ATC_TARGETS = [
-      ...Array.from({ length: 20 }, (_, i) => String(i + 1)),
-      'Bull'
-    ];
-    const BOBS_TARGETS = [
-      ...Array.from({ length: 20 }, (_, i) => `D${i + 1}`),
-      'Bull'
-    ];
+    const ATC_TARGETS = [...Array.from({ length: 20 }, (_, i) => String(i + 1)), 'Bull'];
+    const BOBS_TARGETS = [...Array.from({ length: 20 }, (_, i) => `D${i + 1}`), 'Bull'];
 
     let localStore = loadStore();
     let session = null;
+    let selectedStart121 = 121;
+
+    function selectStart121(val, startImmediately = false) {
+      selectedStart121 = val;
+      document.querySelectorAll('.preset-chip[data-start]').forEach(btn => {
+        btn.classList.toggle('active', parseInt(btn.dataset.start, 10) === val);
+      });
+      if (startImmediately) {
+        startTraining('game121', val);
+      }
+    }
+
+    function openStart121Modal() {
+      if (!session || session.mode !== 'game121') return;
+      document.getElementById('customStart121Input').value = session.startTarget;
+      document.getElementById('start121Modal').style.display = 'flex';
+    }
+
+    function applyCustomStart121(val) {
+      selectedStart121 = val;
+      selectStart121(val, false);
+      closeModal('start121Modal');
+      startTraining('game121', val);
+    }
+
+    function applyInputStart121() {
+      const val = parseInt(document.getElementById('customStart121Input').value, 10);
+      if (isNaN(val) || val < 2 || val > 170 || IMPOSSIBLE_CHECKOUTS.has(val)) {
+        showError('Ange ett giltigt startmål (2–170).');
+        closeModal('start121Modal');
+        return;
+      }
+      applyCustomStart121(val);
+    }
 
     function loadStore() {
       try {
@@ -889,7 +980,7 @@
       `).join('');
     }
 
-    function startTraining(mode) {
+    function startTraining(mode, customStart = 121) {
       if (mode === 'highscore') {
         session = { mode, title: '100 Darts', maxRounds: 33, round: 0, total: 0, darts: 0, input: '', logs: [], history: [] };
       } else if (mode === 'atc') {
@@ -900,11 +991,26 @@
         const targets = Array.from({ length: 20 }, () => CHECKOUT_POOL[Math.floor(Math.random() * CHECKOUT_POOL.length)]);
         session = { mode, title: 'Utgångar', targets, index: 0, hits: 0, showHint: false, logs: [], history: [] };
       } else if (mode === 'game121') {
-        session = { mode, title: '121', target: 121, remaining: 121, dartsLeft: 9, bestCleared: 0, cleared: 0, input: '', showHint: false, logs: [], history: [] };
+        const startTarget = customStart || selectedStart121 || 121;
+        session = {
+          mode,
+          title: `121 (start ${startTarget})`,
+          startTarget,
+          target: startTarget,
+          remaining: startTarget,
+          dartsLeft: 9,
+          bestCleared: 0,
+          cleared: 0,
+          input: '',
+          showHint: false,
+          logs: [],
+          history: []
+        };
       }
 
       closeModal('summaryModal');
       closeModal('confirmMenuModal');
+      closeModal('start121Modal');
       document.getElementById('menuScreen').style.display = 'none';
       document.getElementById('trainScreen').style.display = 'flex';
       renderTrain();
@@ -912,7 +1018,7 @@
 
     function restartCurrentMode() {
       if (!session) return;
-      startTraining(session.mode);
+      startTraining(session.mode, session.startTarget || selectedStart121);
     }
 
     function requestLeaveMenu() {
@@ -927,6 +1033,7 @@
       session = null;
       closeModal('confirmMenuModal');
       closeModal('summaryModal');
+      closeModal('start121Modal');
       document.getElementById('trainScreen').style.display = 'none';
       document.getElementById('menuScreen').style.display = 'flex';
       renderMenu();
@@ -955,7 +1062,6 @@
       renderTrain();
     }
 
-    /* === NUMPAD (100 DARTS & 121) === */
     function pressKey(d) {
       if (!session || (session.mode !== 'highscore' && session.mode !== 'game121')) return;
       if (session.input.length >= 3) return;
@@ -998,7 +1104,6 @@
       renderTrain();
     }
 
-    /* === 121 === */
     function submitGame121() {
       if (!session || session.mode !== 'game121') return;
       const val = session.input === '' ? 0 : parseInt(session.input, 10);
@@ -1018,10 +1123,7 @@
       session.input = '';
 
       if (newRem === 0) {
-        session.logs.unshift({
-          text: `${session.target}: Utgång på ${val}p (vända ${usedRound}) ✓`,
-          cls: 'ok'
-        });
+        session.logs.unshift({ text: `${session.target}: Utgång på ${val}p (vända ${usedRound}) ✓`, cls: 'ok' });
         session.bestCleared = Math.max(session.bestCleared, session.target);
         session.cleared += 1;
         session.target += 1;
@@ -1029,34 +1131,24 @@
         session.dartsLeft = 9;
         session.showHint = false;
       } else if (newRem < 0 || newRem === 1) {
-        session.logs.unshift({
-          text: `${session.target}: Bust (${val}p) – stannar kvar`,
-          cls: 'miss'
-        });
+        session.logs.unshift({ text: `${session.target}: Bust (${val}p) – stannar kvar`, cls: 'miss' });
         session.remaining = session.target;
         session.dartsLeft = 9;
       } else {
         session.remaining = newRem;
         session.dartsLeft -= 3;
         if (session.dartsLeft <= 0) {
-          session.logs.unshift({
-            text: `${session.target}: ${val}p (${newRem} kvar) – miss, stannar kvar`,
-            cls: 'miss'
-          });
+          session.logs.unshift({ text: `${session.target}: ${val}p (${newRem} kvar) – miss, stannar kvar`, cls: 'miss' });
           session.remaining = session.target;
           session.dartsLeft = 9;
         } else {
-          session.logs.unshift({
-            text: `${session.target} • vända ${usedRound}: ${val}p (${newRem} kvar)`,
-            cls: ''
-          });
+          session.logs.unshift({ text: `${session.target} • vända ${usedRound}: ${val}p (${newRem} kvar)`, cls: '' });
         }
       }
 
       renderTrain();
     }
 
-    /* === AROUND THE CLOCK === */
     function atcHit(dartsUsed) {
       if (!session || session.mode !== 'atc') return;
       const prev = snapshot();
@@ -1088,7 +1180,6 @@
       renderTrain();
     }
 
-    /* === BOB'S 27 === */
     function bobsHit(hits) {
       if (!session || session.mode !== 'bobs27' || session.busted) return;
       const prev = snapshot();
@@ -1121,7 +1212,6 @@
       renderTrain();
     }
 
-    /* === UTGÅNGAR & HINT === */
     function toggleHint() {
       if (!session || (session.mode !== 'checkout' && session.mode !== 'game121')) return;
       session.showHint = !session.showHint;
@@ -1136,10 +1226,7 @@
 
       const target = session.targets[session.index];
       if (success) session.hits += 1;
-      session.logs.unshift({
-        text: `${target}: ${success ? 'Lyckad' : 'Miss'}`,
-        cls: success ? 'ok' : 'miss'
-      });
+      session.logs.unshift({ text: `${target}: ${success ? 'Lyckad' : 'Miss'}`, cls: success ? 'ok' : 'miss' });
       session.index += 1;
       session.showHint = false;
 
@@ -1209,7 +1296,25 @@
     function renderTrain() {
       const controls = document.getElementById('controlsArea');
       const banner = document.getElementById('targetBanner');
+      const actionBar = document.getElementById('actionBar');
       document.getElementById('trainTitle').textContent = session.title;
+
+      if (session.mode === 'game121') {
+        actionBar.classList.add('four');
+        actionBar.innerHTML = `
+          <button onclick="undoStep()">Ångra</button>
+          <button onclick="openStart121Modal()">Byt start</button>
+          <button onclick="requestFinish()">Avsluta</button>
+          <button onclick="requestLeaveMenu()">Meny</button>
+        `;
+      } else {
+        actionBar.classList.remove('four');
+        actionBar.innerHTML = `
+          <button onclick="undoStep()">Ångra</button>
+          <button onclick="requestFinish()">Avsluta pass</button>
+          <button onclick="requestLeaveMenu()">Meny</button>
+        `;
+      }
 
       if (session.mode === 'highscore') {
         const avg = session.darts ? ((session.total / session.darts) * 3).toFixed(1) : '0.0';
